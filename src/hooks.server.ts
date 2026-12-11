@@ -1,8 +1,9 @@
+import { error, json, redirect } from '@sveltejs/kit';
+import type { Handle } from '@sveltejs/kit/hooks';
 import { canAccessAdmin, isProtectedAdminPath } from '$lib/auth/requireAdmin.server';
 import { hasBetterAuthCookie } from '$lib/auth/hasBetterAuthCookie';
 import { loadSessionFromEvent } from '$lib/auth/loadSession.server';
 import { hrefWithCallback } from '$lib/auth/returnTo';
-import { error, json, type Handle, redirect } from '@sveltejs/kit';
 
 export const handle: Handle = async ({ event, resolve }) => {
 	const start = Date.now();
