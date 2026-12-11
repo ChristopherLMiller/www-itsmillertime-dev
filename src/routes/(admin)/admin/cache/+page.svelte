@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { browser } from '$app/environment';
+	import { browser } from '$app/env';
 	import { onMount } from 'svelte';
 	import {
 		QUERY_CACHE_STORAGE_KEY,
@@ -12,7 +12,7 @@
 		removePersistedQuery,
 		unregisterServiceWorkers,
 		type CacheStorageBucket
-	} from '$lib/query/idbPersister';
+	} from '#lib/query/idbPersister.ts';
 
 	type QueryRow = {
 		hash: string;

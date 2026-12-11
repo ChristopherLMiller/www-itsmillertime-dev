@@ -1,4 +1,4 @@
-import { unzoomedPointerIntent } from '$lib/utils/lightbox-swipe/lightbox-swipe';
+import { unzoomedPointerIntent } from '#lib/utils/lightbox-swipe/lightbox-swipe.ts';
 
 export type ImageZoomPanHandle = {
 	reset: () => void;

@@ -1,5 +1,5 @@
-import { getParentSession } from '$lib/auth/parentSession';
-import { isAdminRole } from '$lib/auth/isAdminRole';
+import { getParentSession } from '#lib/auth/parentSession.ts';
+import { isAdminRole } from '#lib/auth/isAdminRole.ts';
 import { error } from '@sveltejs/kit';
 import type { LayoutServerLoad } from './$types';
 

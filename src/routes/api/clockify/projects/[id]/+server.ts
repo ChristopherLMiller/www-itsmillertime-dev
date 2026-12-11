@@ -1,9 +1,8 @@
-import { env } from '$env/dynamic/private';
+import { CLOCKIFY_API_KEY, CLOCKIFY_WORKSPACE_ID } from '$app/env/private';
 import { error, isHttpError, json } from '@sveltejs/kit';
 
 /** @type {import('./$types').RequestHandler} */
 export async function GET({ params }) {
-	const { CLOCKIFY_API_KEY, CLOCKIFY_WORKSPACE_ID } = env;
 	if (!CLOCKIFY_API_KEY || !CLOCKIFY_WORKSPACE_ID) {
 		throw error(500, 'Clockify credentials not configured');
 	}

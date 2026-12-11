@@ -1,6 +1,6 @@
 <script lang="ts">
-	import SecretField from '$lib/components/admin/SecretField.svelte';
-	import { cloneSiteSettings, patchSiteSettings } from '$lib/settings/client';
+	import SecretField from '#lib/components/admin/SecretField.svelte';
+	import { cloneSiteSettings, patchSiteSettings } from '#lib/settings/client.ts';
 	import type { PageData } from './$types';
 
 	let { data }: { data: PageData } = $props();

@@ -2,7 +2,7 @@
 	import { defineMeta } from '@storybook/addon-svelte-csf';
 	import GalleryAlbumPolaroid from './GalleryAlbumPolaroid.svelte';
 	import { storybookImageMedia } from '../../../../storybook/fixtures';
-	import type { GalleryGridMedia } from '$lib/utils/gallery-image-display';
+	import type { GalleryGridMedia } from '#lib/utils/gallery-image-display/index.ts';
 
 	const cachedMedia: GalleryGridMedia = {
 		...storybookImageMedia,

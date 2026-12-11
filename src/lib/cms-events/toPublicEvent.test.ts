@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { queryKeysForCmsEvent } from '$lib/cms-events/queryKeysForEvent';
-import { toPublicCmsEvent } from '$lib/cms-events/toPublicEvent';
+import { queryKeysForCmsEvent } from '#lib/cms-events/queryKeysForEvent.ts';
+import { toPublicCmsEvent } from '#lib/cms-events/toPublicEvent.ts';
 
 describe('toPublicCmsEvent', () => {
 	it('drops connected and read events', () => {

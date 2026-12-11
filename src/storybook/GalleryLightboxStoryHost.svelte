@@ -1,7 +1,7 @@
 <script lang="ts">
-	import GalleryLightboxContent from '$lib/components/gallery/GalleryLightboxContent';
-	import { getMediaUrl } from '$lib/utils/media-url';
-	import type { GalleryAlbum, Media } from '$lib/types/payload-types';
+	import GalleryLightboxContent from '#lib/components/gallery/GalleryLightboxContent/index.ts';
+	import { getMediaUrl } from '#lib/utils/media-url/index.ts';
+	import type { GalleryAlbum, Media } from '#lib/types/payload-types.ts';
 	import { fn } from 'storybook/test';
 
 	let {

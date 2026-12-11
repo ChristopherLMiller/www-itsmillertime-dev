@@ -1,8 +1,8 @@
-import { browser } from '$app/environment';
-import { loadSession } from '$lib/auth/loadSession';
-import { stabilizeSession } from '$lib/auth/stabilizeSession';
-import type { SessionShape } from '$lib/auth/sessionShape';
-import type { LayoutCacheData } from '$lib/cache/layoutCache';
+import { browser } from '$app/env';
+import { loadSession } from '#lib/auth/loadSession.ts';
+import { stabilizeSession } from '#lib/auth/stabilizeSession.ts';
+import type { SessionShape } from '#lib/auth/sessionShape.ts';
+import type { LayoutCacheData } from '#lib/cache/layoutCache.ts';
 import type { LayoutLoad } from './$types';
 
 export type { LayoutCacheData };

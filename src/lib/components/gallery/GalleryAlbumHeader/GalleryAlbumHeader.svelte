@@ -1,6 +1,6 @@
 <script lang="ts">
-	import Lexical from '$lib/components/Lexical';
-	import type { GalleryAlbum, GalleryCategory, GalleryTag } from '$lib/types/payload-types';
+	import Lexical from '#lib/components/Lexical/index.ts';
+	import type { GalleryAlbum, GalleryCategory, GalleryTag } from '#lib/types/payload-types.ts';
 
 	let {
 		gallery,
@@ -70,9 +70,10 @@
 					</svg>
 				</span>
 				<span class="album-header__meta-label">Photos</span>
-				<span class="album-header__meta-value"
-					>{imageCount} {imageCount === 1 ? 'photo' : 'photos'}</span
-				>
+				<span class="album-header__meta-value">
+					{imageCount}
+					{imageCount === 1 ? 'photo' : 'photos'}
+				</span>
 			</div>
 
 			{#if dateFormatted}

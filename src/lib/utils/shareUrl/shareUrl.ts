@@ -1,4 +1,4 @@
-import { PUBLIC_FACEBOOK_APP_ID } from '$env/static/public';
+import { PUBLIC_FACEBOOK_APP_ID } from '$app/env/public';
 
 /** Facebook Share Dialog when `facebookAppId` is set; otherwise the legacy sharer URL. */
 export function buildFacebookShareUrl(pageUrl: string, facebookAppId: string | undefined): string {

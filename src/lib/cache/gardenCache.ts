@@ -1,4 +1,4 @@
-import type { Garden } from '$lib/types/payload-types';
+import type { Garden } from '#lib/types/payload-types.ts';
 
 export interface GardensListCacheData {
 	gardens: Garden[];

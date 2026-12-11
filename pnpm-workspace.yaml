@@ -5,3 +5,6 @@ minimumReleaseAgeExclude:
   - '@payloadcms/sdk@3.88.0'
   - '@payloadcms/translations@3.88.0'
   - payload@3.88.0
+overrides:
+  # Security: fflate infinite loop on malformed ZIP (fixed in 0.7.5).
+  'satori>fflate': 0.7.5

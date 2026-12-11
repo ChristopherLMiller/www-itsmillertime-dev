@@ -1,8 +1,8 @@
 <script lang="ts">
-	import Lexical from '$lib/components/Lexical';
-	import Panel from '$lib/components/Panel';
-	import Image from '$lib/components/Image';
-	import type { Garden } from '$lib/types/payload-types';
+	import Lexical from '#lib/components/Lexical/index.ts';
+	import Panel from '#lib/components/Panel/index.ts';
+	import Image from '#lib/components/Image/index.ts';
+	import type { Garden } from '#lib/types/payload-types.ts';
 
 	let {
 		garden,

@@ -97,55 +97,57 @@
 			<h6>Follow Me</h6>
 			<p>Be sure to see the latest and greatest content from me:</p>
 			<div class="icons">
-				<a href="https://github.com/ChristopherLMiller" target="_blank" aria-label="GitHub profile"
-					><img
+				<a href="https://github.com/ChristopherLMiller" target="_blank" aria-label="GitHub profile">
+					<img
 						src="https://cdn.itsmillertime.dev/6/github_a145b04078.svg"
 						alt="github icon"
 						width="50"
 						height="50"
 						decoding="async"
-					/></a
-				>
+					/>
+				</a>
 				<a
 					href="https://www.linkedin.com/in/christopher-l-miller/"
 					target="_blank"
 					aria-label="LinkedIn profile"
-					><img
+				>
+					<img
 						src="https://cdn.itsmillertime.dev/6/linkedin_3376a13066.svg"
 						alt="linkedin icon"
 						width="50"
 						height="50"
 						decoding="async"
-					/></a
-				>
-				<a href="https://www.instagram.com/moose51789/" target="_blank" aria-label="Instagram"
-					><img
+					/>
+				</a>
+				<a href="https://www.instagram.com/moose51789/" target="_blank" aria-label="Instagram">
+					<img
 						src="https://cdn.itsmillertime.dev/6/instagram_a24a931e4d.svg"
 						alt="instagram icon"
 						width="50"
 						height="50"
 						decoding="async"
-					/></a
-				>
+					/>
+				</a>
 				<a
 					href="https://www.youtube.com/channel/UCn0P6xSTSYMML80hwj7FDZg"
 					target="_blank"
 					aria-label="YouTube Channel"
-					><img
+				>
+					<img
 						src="https://cdn.itsmillertime.dev/6/youtube_df6751d4bb.svg"
 						alt="youtube icon"
 						width="50"
 						height="50"
 						decoding="async"
-					/></a
-				>
+					/>
+				</a>
 			</div>
 
 			<h6>Usage</h6>
 			<p>
-				Use of this site constitutes your agreement to our <a href="/privacy-policy"
-					>Privacy Policy</a
-				>. The material on this site may not be reproduced, distributed, transmitted, cached or
+				Use of this site constitutes your agreement to our <a href="/privacy-policy">
+					Privacy Policy
+				</a>. The material on this site may not be reproduced, distributed, transmitted, cached or
 				otherwise used, except with prior written permission of Its Miller Time Dev.
 			</p>
 

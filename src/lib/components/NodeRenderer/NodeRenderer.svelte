@@ -1,8 +1,8 @@
 <!-- NodeRenderer.svelte -->
 <script lang="ts">
-	import Image from '$lib/components/Image';
+	import Image from '#lib/components/Image/index.ts';
 	import NodeRenderer from './NodeRenderer.svelte';
-	import type { Media } from '$lib/types/payload-types';
+	import type { Media } from '#lib/types/payload-types.ts';
 
 	/**
 	 * @typedef {Object} TextNode

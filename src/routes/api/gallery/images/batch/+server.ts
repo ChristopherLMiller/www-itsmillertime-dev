@@ -1,12 +1,12 @@
-import { getMergedSessionUser } from '$lib/auth/requireAdmin.server';
-import { getStoreConfig, getStoreProduct } from '$lib/medusa/store.server';
-import { getPayloadSDK } from '$lib/payload/sdk.server';
-import type { GalleryImage } from '$lib/types/payload-types';
-import { canAccessGallerySettings } from '$lib/utils/gallery-access';
+import { getMergedSessionUser } from '#lib/auth/requireAdmin.server.ts';
+import { getStoreConfig, getStoreProduct } from '#lib/medusa/store.server.ts';
+import { getPayloadSDK } from '#lib/payload/sdk.server.ts';
+import type { GalleryImage } from '#lib/types/payload-types.ts';
+import { canAccessGallerySettings } from '#lib/utils/gallery-access/index.ts';
 import {
 	commerceFromStoreProduct,
 	stampPrintPixelsAndRedactMaster
-} from '$lib/utils/gallery-image-display';
+} from '#lib/utils/gallery-image-display/index.ts';
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 

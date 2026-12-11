@@ -1,10 +1,10 @@
 <script lang="ts">
-	import { browser } from '$app/environment';
-	import Lexical from '$lib/components/Lexical';
-	import Panel from '$lib/components/Panel';
-	import { cmsPageQueryOptions, queryKeys } from '$lib/query/queries';
-	import { queryPersistRestored, seedServerQueryData } from '$lib/query/seedServerQuery';
-	import { pageMetaOverride } from '$lib/stores/pageMeta';
+	import { browser } from '$app/env';
+	import Lexical from '#lib/components/Lexical/index.ts';
+	import Panel from '#lib/components/Panel/index.ts';
+	import { cmsPageQueryOptions, queryKeys } from '#lib/query/queries.ts';
+	import { queryPersistRestored, seedServerQueryData } from '#lib/query/seedServerQuery.ts';
+	import { pageMetaOverride } from '#lib/stores/pageMeta.ts';
 	import { createQuery, useQueryClient } from '@tanstack/svelte-query';
 	import type { PageProps } from './$types';
 
@@ -27,6 +27,7 @@
 		pageMetaOverride.set(
 			(query.isPlaceholderData ? data.initialPage : (query.data ?? data.initialPage))?.meta ?? null
 		);
+
 		return () => pageMetaOverride.set(null);
 	});
 </script>

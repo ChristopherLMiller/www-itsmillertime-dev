@@ -1,4 +1,4 @@
-import type { ImageZoomPanTransform } from '$lib/utils/image-zoom-pan';
+import type { ImageZoomPanTransform } from '#lib/utils/image-zoom-pan.ts';
 
 export type LightboxZoomCanvasPaintInput = {
 	canvas: HTMLCanvasElement;

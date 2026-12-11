@@ -1,11 +1,11 @@
 <script lang="ts">
-	import { browser } from '$app/environment';
-	import Image from '$lib/components/Image';
-	import Lexical from '$lib/components/Lexical';
-	import Panel from '$lib/components/Panel';
-	import { gardenQueryOptions, queryKeys } from '$lib/query/queries';
-	import { queryPersistRestored, seedServerQueryData } from '$lib/query/seedServerQuery';
-	import { pageMetaOverride } from '$lib/stores/pageMeta';
+	import { browser } from '$app/env';
+	import Image from '#lib/components/Image/index.ts';
+	import Lexical from '#lib/components/Lexical/index.ts';
+	import Panel from '#lib/components/Panel/index.ts';
+	import { gardenQueryOptions, queryKeys } from '#lib/query/queries.ts';
+	import { queryPersistRestored, seedServerQueryData } from '#lib/query/seedServerQuery.ts';
+	import { pageMetaOverride } from '#lib/stores/pageMeta.ts';
 	import { createQuery, useQueryClient } from '@tanstack/svelte-query';
 	import type { PageProps } from './$types';
 

@@ -1,4 +1,4 @@
-import type { ShareTargetDestination } from '$lib/share-target/destination';
+import type { ShareTargetDestination } from '#lib/share-target/destination.ts';
 
 export function isImageFile(f: File): boolean {
 	if (typeof f.type === 'string' && f.type.startsWith('image/')) return true;

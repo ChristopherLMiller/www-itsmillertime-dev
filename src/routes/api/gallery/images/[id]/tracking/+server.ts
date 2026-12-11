@@ -1,11 +1,11 @@
 import {
 	fetchGalleryImageTracking,
 	incrementGalleryImageTracking
-} from '$lib/utils/gallery-image-tracking/server';
+} from '#lib/utils/gallery-image-tracking/server.ts';
 import {
 	GALLERY_IMAGE_TRACKING_EVENTS,
 	type GalleryImageTrackingEvent
-} from '$lib/utils/gallery-image-tracking/types';
+} from '#lib/utils/gallery-image-tracking/types.ts';
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 

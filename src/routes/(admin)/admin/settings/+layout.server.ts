@@ -1,5 +1,5 @@
-import { SettingsEncryptionError } from '$lib/settings/encryption.server';
-import { loadSiteSettings } from '$lib/settings/site-settings.server';
+import { SettingsEncryptionError } from '#lib/settings/encryption.server.ts';
+import { loadSiteSettings } from '#lib/settings/site-settings.server.ts';
 import type { LayoutServerLoad } from './$types';
 
 export const load: LayoutServerLoad = async ({ fetch, request }) => {

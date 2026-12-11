@@ -1,5 +1,9 @@
 <script lang="ts">
-	import { getAvatarUrl, gravatarProfileUrl, hashEmailForGravatar } from '$lib/utils/avatar';
+	import {
+		getAvatarUrl,
+		gravatarProfileUrl,
+		hashEmailForGravatar
+	} from '#lib/utils/avatar/index.ts';
 
 	let {
 		image = null,

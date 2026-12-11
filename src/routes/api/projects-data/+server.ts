@@ -1,4 +1,4 @@
-import { loadProjectsPageData } from '$lib/cache/projectCache.server';
+import { loadProjectsPageData } from '#lib/cache/projectCache.server.ts';
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 

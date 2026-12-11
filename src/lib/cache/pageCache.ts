@@ -1,4 +1,4 @@
-import type { Page } from '$lib/types/payload-types';
+import type { Page } from '#lib/types/payload-types.ts';
 
 export type CmsPageMeta = NonNullable<Page['meta']> & {
 	canonicalURL: string;

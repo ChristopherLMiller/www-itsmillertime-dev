@@ -1,20 +1,20 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { page } from '$app/state';
-	import { addVariantsToCart } from '$lib/commerce/add-to-cart';
-	import { clampQuantity, MAX_CART_QTY, type CartLine } from '$lib/commerce/cart-items';
-	import { cartUi } from '$lib/commerce/cart-session.svelte';
+	import { addVariantsToCart } from '#lib/commerce/add-to-cart.ts';
+	import { clampQuantity, MAX_CART_QTY, type CartLine } from '#lib/commerce/cart-items.ts';
+	import { cartUi } from '#lib/commerce/cart-session.svelte.ts';
 	import {
 		shopEnvironment,
 		hydrateShopEnvironment
-	} from '$lib/commerce/ecommerce-environment.svelte';
-	import { SHOP_CART_WINDOW } from '$lib/commerce/cart-session';
+	} from '#lib/commerce/ecommerce-environment.svelte.ts';
+	import { SHOP_CART_WINDOW } from '#lib/commerce/cart-session.ts';
 	import {
 		printCropCopy,
 		printDpiCopy,
 		printFitDetails,
 		type PrintFitDetails
-	} from '$lib/commerce/print-size';
+	} from '#lib/commerce/print-size.ts';
 	import {
 		defaultFinishForOffers,
 		finishOptionsForOffers,
@@ -28,8 +28,8 @@
 		type ShopOffer,
 		type ShopOfferGroup,
 		type ShopSizeListing
-	} from '$lib/commerce/shop-offers';
-	import type { GalleryCommerceVariant } from '$lib/utils/gallery-image-display';
+	} from '#lib/commerce/shop-offers.ts';
+	import type { GalleryCommerceVariant } from '#lib/utils/gallery-image-display/index.ts';
 
 	let {
 		variants,
@@ -504,9 +504,9 @@
 										{#if typeof offer.priceUSD === 'number'}
 											<span class="shop-panel__price">{formatUsd(offer.priceUSD)}</span>
 										{:else if !purchasable}
-											<span class="shop-panel__price shop-panel__price--unavailable"
-												>Unavailable</span
-											>
+											<span class="shop-panel__price shop-panel__price--unavailable">
+												Unavailable
+											</span>
 										{:else}
 											<span class="shop-panel__price shop-panel__price--pending">—</span>
 										{/if}

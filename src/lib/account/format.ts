@@ -1,4 +1,4 @@
-import { convertDate } from '$lib/utils/convertDate/convertDate';
+import { convertDate } from '#lib/utils/convertDate/convertDate.ts';
 
 export function formatMemberSince(value: string | null | undefined): string | null {
 	if (!value) return null;

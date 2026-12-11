@@ -1,7 +1,7 @@
-import { ADMIN_RETURN_COOKIE, sanitizeAdminReturnPath } from '$lib/admin/returnTo';
-import { loadSessionFromEvent } from '$lib/auth/loadSession.server';
-import { canAccessAdmin } from '$lib/auth/requireAdmin.server';
-import { hrefWithCallback } from '$lib/auth/returnTo';
+import { ADMIN_RETURN_COOKIE, sanitizeAdminReturnPath } from '#lib/admin/returnTo.ts';
+import { loadSessionFromEvent } from '#lib/auth/loadSession.server.ts';
+import { canAccessAdmin } from '#lib/auth/requireAdmin.server.ts';
+import { hrefWithCallback } from '#lib/auth/returnTo.ts';
 import { error, redirect } from '@sveltejs/kit';
 import type { LayoutServerLoad } from './$types';
 

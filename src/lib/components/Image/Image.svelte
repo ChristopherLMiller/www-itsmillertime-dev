@@ -1,11 +1,11 @@
 <script lang="ts">
 	import { onDestroy } from 'svelte';
 	import { page } from '$app/state';
-	import type { Media } from '$lib/types/payload-types';
-	import Icon from '$lib/components/Icon';
-	import { getMediaUrl, isGifMedia } from '$lib/utils/media-url';
-	import { mediaToPhotoSwipeSlide } from '$lib/utils/photoswipe/media-to-slide';
-	import { preventContextMenu } from '$lib/utils/prevent-context-menu';
+	import type { Media } from '#lib/types/payload-types.ts';
+	import Icon from '#lib/components/Icon/index.ts';
+	import { getMediaUrl, isGifMedia } from '#lib/utils/media-url/index.ts';
+	import { mediaToPhotoSwipeSlide } from '#lib/utils/photoswipe/media-to-slide.ts';
+	import { preventContextMenu } from '#lib/utils/prevent-context-menu.ts';
 	import type PhotoSwipe from 'photoswipe';
 
 	// All size keys to inspect — mimeType on each entry determines which <source> it belongs to

@@ -1,5 +1,9 @@
-import type { GardenCacheData, GardenPageMeta, GardensListCacheData } from '$lib/cache/gardenCache';
-import { getPayloadSDK } from '$lib/payload/sdk.server';
+import type {
+	GardenCacheData,
+	GardenPageMeta,
+	GardensListCacheData
+} from '#lib/cache/gardenCache.ts';
+import { getPayloadSDK } from '#lib/payload/sdk.server.ts';
 
 export type GardenLoadOptions = {
 	fetch?: typeof globalThis.fetch;

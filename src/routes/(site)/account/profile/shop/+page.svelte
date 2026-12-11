@@ -1,17 +1,17 @@
 <script lang="ts">
-	import { invalidateAll } from '$app/navigation';
-	import { env } from '$env/dynamic/public';
-	import { jsonErrorMessage } from '$lib/account/authMessage';
-	import { formatDateTime, formatMemberSince } from '$lib/account/format';
-	import { emptyShopLinkStatus } from '$lib/account/shopLink';
-	import AccountField from '$lib/components/account/AccountField.svelte';
-	import AccountMessage from '$lib/components/account/AccountMessage.svelte';
+	import { refreshAll } from '$app/navigation';
+	import { PUBLIC_SHOP_URL, PUBLIC_STOREFRONT_URL } from '$app/env/public';
+	import { jsonErrorMessage } from '#lib/account/authMessage.ts';
+	import { formatDateTime, formatMemberSince } from '#lib/account/format.ts';
+	import { emptyShopLinkStatus } from '#lib/account/shopLink.ts';
+	import AccountField from '#lib/components/account/AccountField.svelte';
+	import AccountMessage from '#lib/components/account/AccountMessage.svelte';
 	import type { PageData } from './$types';
 
 	let { data }: { data: PageData } = $props();
 
 	const shop = $derived(data.shopLink ?? emptyShopLinkStatus());
-	const shopUrl = $derived(env.PUBLIC_SHOP_URL || env.PUBLIC_STOREFRONT_URL || null);
+	const shopUrl = $derived(PUBLIC_SHOP_URL || PUBLIC_STOREFRONT_URL || null);
 
 	let shopEmail = $state('');
 	let shopOtp = $state('');
@@ -66,7 +66,7 @@
 			shopOtp = '';
 			shopEmail = '';
 			shopNote = 'Store account linked.';
-			await invalidateAll();
+			await refreshAll();
 		} catch (err) {
 			shopError = err instanceof Error ? err.message : 'Could not confirm shop linking.';
 		} finally {
@@ -83,7 +83,7 @@
 			const payload = (await res.json().catch(() => ({}))) as Record<string, unknown>;
 			if (!res.ok) throw new Error(jsonErrorMessage(payload, 'Could not unlink shop account.'));
 			shopNote = 'Store account unlinked.';
-			await invalidateAll();
+			await refreshAll();
 		} catch (err) {
 			shopError = err instanceof Error ? err.message : 'Could not unlink shop account.';
 		} finally {
@@ -106,8 +106,10 @@
 						class="account-btn account-btn--ghost"
 						href={shopUrl}
 						target="_blank"
-						rel="noopener noreferrer">Open store</a
+						rel="noopener noreferrer"
 					>
+						Open store
+					</a>
 				{/if}
 				<button
 					type="button"
@@ -148,9 +150,11 @@
 						required
 					/>
 				</AccountField>
+
 				<button type="submit" class="account-btn" disabled={shopBusy}>
 					{shopBusy ? 'Confirming…' : 'Confirm'}
 				</button>
+
 				<button
 					type="button"
 					class="account-btn account-btn--ghost"

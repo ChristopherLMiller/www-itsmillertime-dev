@@ -1,5 +1,5 @@
-import { galleriesListQueryFromUrl } from '$lib/cache/galleryCache';
-import { loadGalleriesListPageData } from '$lib/cache/galleryCache.server';
+import { galleriesListQueryFromUrl } from '#lib/cache/galleryCache.ts';
+import { loadGalleriesListPageData } from '#lib/cache/galleryCache.server.ts';
 import type { PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ fetch, request, url, depends }) => {

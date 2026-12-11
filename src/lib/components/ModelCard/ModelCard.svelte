@@ -1,8 +1,8 @@
 <script lang="ts">
-	import Image from '$lib/components/Image';
-	import type { Kit, Media, Model, ModelsTag } from '$lib/types/payload-types';
-	import { convertDate } from '$lib/utils/convertDate';
-	import { formatBuildTime } from '$lib/utils/formatBuildTime';
+	import Image from '#lib/components/Image/index.ts';
+	import type { Kit, Media, Model, ModelsTag } from '#lib/types/payload-types.ts';
+	import { convertDate } from '#lib/utils/convertDate/index.ts';
+	import { formatBuildTime } from '#lib/utils/formatBuildTime/index.ts';
 
 	let { model }: { model: Model } = $props();
 	let completionDate = $derived(convertDate(model.model_meta.completionDate));
@@ -86,9 +86,9 @@
 					objectFit="cover"
 					sizes="(min-width: 768px) 350px, 100vw"
 				/>
-				<span class={`status ${model.model_meta.status.toLowerCase()}`}
-					>{model.model_meta.status.replace('_', ' ').toLowerCase()}</span
-				>
+				<span class={`status ${model.model_meta.status.toLowerCase()}`}>
+					{model.model_meta.status.replace('_', ' ').toLowerCase()}
+				</span>
 			</div>
 			<a href={`/models/${model.slug}`} class="name">{kit?.title ?? ''}</a>
 		</div>

@@ -1,5 +1,5 @@
-import type { GalleryImage, Media } from '$lib/types/payload-types';
-import { mediaRequiresAuthProxy } from '$lib/utils/gallery-access';
+import type { GalleryImage, Media } from '#lib/types/payload-types.ts';
+import { mediaRequiresAuthProxy } from '#lib/utils/gallery-access/index.ts';
 
 /**
  * Commerce data attached to a sellable gallery image. Resolved server-side from

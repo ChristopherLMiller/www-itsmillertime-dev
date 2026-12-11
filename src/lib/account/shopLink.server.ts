@@ -1,5 +1,5 @@
-import { getPayloadApiBaseUrl } from '$lib/payload/api-base-url.server';
-import { createPayloadFetch } from '$lib/payload';
+import { getPayloadApiBaseUrl } from '#lib/payload/api-base-url.server.ts';
+import { createPayloadFetch } from '#lib/payload.ts';
 import type { RequestEvent } from '@sveltejs/kit';
 import {
 	CMS_ACCOUNT_LINK,

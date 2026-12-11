@@ -1,5 +1,11 @@
-import { env } from '$env/dynamic/private';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+const env = vi.hoisted(() => ({ SETTINGS_ENCRYPTION_KEY: '' }));
+vi.mock('$app/env/private', () => ({
+	get SETTINGS_ENCRYPTION_KEY() {
+		return env.SETTINGS_ENCRYPTION_KEY;
+	}
+}));
 
 import {
 	decryptSecret,

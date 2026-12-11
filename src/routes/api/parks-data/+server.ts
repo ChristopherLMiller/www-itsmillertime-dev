@@ -1,4 +1,4 @@
-import { loadParksPageData } from '$lib/cache/parksCache.server';
+import { loadParksPageData } from '#lib/cache/parksCache.server.ts';
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 

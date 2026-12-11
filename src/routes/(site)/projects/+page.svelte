@@ -1,14 +1,14 @@
 <script lang="ts">
-	import { browser } from '$app/environment';
+	import { browser } from '$app/env';
 	import { page } from '$app/state';
 	import { createQuery, useQueryClient } from '@tanstack/svelte-query';
-	import Lexical from '$lib/components/Lexical';
-	import { PUBLIC_PAYLOAD_URL } from '$env/static/public';
-	import { projectsQueryOptions, queryKeys } from '$lib/query/queries';
-	import { getMediaUrl } from '$lib/utils/media-url';
-	import { queryPersistRestored, seedServerQueryData } from '$lib/query/seedServerQuery';
+	import Lexical from '#lib/components/Lexical/index.ts';
+	import { PUBLIC_PAYLOAD_URL } from '$app/env/public';
+	import { projectsQueryOptions, queryKeys } from '#lib/query/queries.ts';
+	import { getMediaUrl } from '#lib/utils/media-url/index.ts';
+	import { queryPersistRestored, seedServerQueryData } from '#lib/query/seedServerQuery.ts';
 	import type { PageData } from './$types';
-	import type { Project } from '$lib/types/payload-types';
+	import type { Project } from '#lib/types/payload-types.ts';
 
 	let { data }: { data: PageData } = $props();
 	const queryClient = useQueryClient();

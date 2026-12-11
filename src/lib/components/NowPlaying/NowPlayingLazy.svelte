@@ -3,7 +3,7 @@
 	 * Defers the now-playing widget JS/network until after first paint so it stays off
 	 * the critical path on every (site) page.
 	 */
-	import { browser } from '$app/environment';
+	import { browser } from '$app/env';
 	import type { Component } from 'svelte';
 	import { onMount } from 'svelte';
 
@@ -18,7 +18,7 @@
 
 		function load() {
 			if (cancelled) return;
-			void import('$lib/components/NowPlaying/NowPlaying.svelte').then((mod) => {
+			void import('#lib/components/NowPlaying/NowPlaying.svelte').then((mod) => {
 				if (!cancelled) Widget = mod.default;
 			});
 		}

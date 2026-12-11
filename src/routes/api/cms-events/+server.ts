@@ -1,4 +1,4 @@
-import { subscribeCmsWebhookHub } from '$lib/cms-events/hub.server';
+import { subscribeCmsWebhookHub } from '#lib/cms-events/hub.server.ts';
 import type { RequestHandler } from './$types';
 
 function encodeSse(data: unknown): Uint8Array {

@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { page } from '$app/state';
-	import type { SiteMeta } from '$lib/types/payload-types';
-	import { getSiteLayoutContext } from '$lib/query/siteLayoutContext';
+	import type { SiteMeta } from '#lib/types/payload-types.ts';
+	import { getSiteLayoutContext } from '#lib/query/siteLayoutContext.ts';
 
 	const siteLayout = getSiteLayoutContext();
 	const siteMeta: SiteMeta | undefined = $derived(

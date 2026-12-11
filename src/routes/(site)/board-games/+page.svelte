@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
-	import Panel from '$lib/components/Panel';
+	import Panel from '#lib/components/Panel/index.ts';
 
 	type BggGame = {
 		id: number;
@@ -995,6 +995,7 @@
 		overflow: hidden;
 		-webkit-box-orient: vertical;
 		-webkit-line-clamp: 2;
+		line-clamp: 2;
 	}
 
 	.wheel-result {

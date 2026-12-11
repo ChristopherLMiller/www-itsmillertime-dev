@@ -1,6 +1,6 @@
-import { loadSessionFromEvent } from '$lib/auth/loadSession.server';
-import { cmsAccountLinkUrl } from '$lib/account/shopLink.server';
-import { createPayloadFetch } from '$lib/payload';
+import { loadSessionFromEvent } from '#lib/auth/loadSession.server.ts';
+import { cmsAccountLinkUrl } from '#lib/account/shopLink.server.ts';
+import { createPayloadFetch } from '#lib/payload.ts';
 import { error, json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 

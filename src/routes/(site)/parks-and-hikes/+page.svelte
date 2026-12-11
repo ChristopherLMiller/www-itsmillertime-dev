@@ -1,11 +1,11 @@
 <script lang="ts">
-	import { browser } from '$app/environment';
-	import { parksQueryOptions, queryKeys } from '$lib/query/queries';
-	import { queryPersistRestored, seedServerQueryData } from '$lib/query/seedServerQuery';
+	import { browser } from '$app/env';
+	import { parksQueryOptions, queryKeys } from '#lib/query/queries.ts';
+	import { queryPersistRestored, seedServerQueryData } from '#lib/query/seedServerQuery.ts';
 	import { createQuery, useQueryClient } from '@tanstack/svelte-query';
 	import { onMount } from 'svelte';
 	import type { PageData } from './$types';
-	import type { GalleryAlbum, MapMarker } from '$lib/types/payload-types';
+	import type { GalleryAlbum, MapMarker } from '#lib/types/payload-types.ts';
 
 	let { data }: { data: PageData } = $props();
 	let mapContainer: HTMLDivElement;
@@ -23,7 +23,6 @@
 		(query.isPlaceholderData ? data.initialParks : (query.data ?? data.initialParks))?.mapMarkers ??
 			[]
 	);
-
 	const placeCount = $derived(mapMarkers.length);
 	const totalVisits = $derived(mapMarkers.reduce((sum, m) => sum + (m.visits ?? 0), 0));
 	const ratedMarkers = $derived(
@@ -85,6 +84,7 @@
 				if (link.album) {
 					const album =
 						typeof link.album.value === 'object' ? (link.album.value as GalleryAlbum) : null;
+
 					if (album?.slug) {
 						return `<a class="trail-popup__link" href="/galleries/${escapeHtml(album.slug)}">${escapeHtml(link.title)}</a>`;
 					}

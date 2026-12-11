@@ -1,4 +1,4 @@
-import type { SiteNavigation, User } from '$lib/types/payload-types';
+import type { SiteNavigation, User } from '#lib/types/payload-types.ts';
 
 type NavItem = NonNullable<SiteNavigation['navItems']>[number];
 type ChildNode = NonNullable<NavItem['childNodes']>[number];

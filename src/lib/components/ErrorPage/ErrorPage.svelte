@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { page } from '$app/state';
-	import Panel from '$lib/components/Panel';
+	import Panel from '#lib/components/Panel/index.ts';
 
 	const status = $derived(page.status);
 	const technicalMessage = $derived(page.error?.message?.trim() || null);
@@ -96,9 +96,9 @@
 		<nav class="actions" aria-label="What to do next">
 			<a class="btn primary" href="/">Home</a>
 			<button type="button" class="btn secondary" onclick={() => history.back()}>Go back</button>
-			<button type="button" class="btn secondary" onclick={() => window.location.reload()}
-				>Retry</button
-			>
+			<button type="button" class="btn secondary" onclick={() => window.location.reload()}>
+				Retry
+			</button>
 		</nav>
 	</Panel>
 </div>

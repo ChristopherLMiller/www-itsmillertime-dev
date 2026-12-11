@@ -1,4 +1,4 @@
-import { PAYLOAD_INTERNAL_URL } from '$env/static/private';
+import { PAYLOAD_INTERNAL_URL } from '$app/env/private';
 
 /**
  * Direct CMS REST base URL for server-side fetches (never the SvelteKit /api proxy).

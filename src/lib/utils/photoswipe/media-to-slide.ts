@@ -1,5 +1,5 @@
-import type { Media } from '$lib/types/payload-types';
-import { getMediaUrl } from '$lib/utils/media-url';
+import type { Media } from '#lib/types/payload-types.ts';
+import { getMediaUrl } from '#lib/utils/media-url/index.ts';
 import type { SlideData } from 'photoswipe';
 
 const SIZE_KEYS = ['xlarge', 'large', 'medium', 'small', 'thumbnail'] as const;

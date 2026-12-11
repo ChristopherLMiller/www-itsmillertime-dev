@@ -1,6 +1,6 @@
-import type { LayoutCacheData } from '$lib/cache/layoutCache';
-import { getPayloadSDK } from '$lib/payload/sdk.server';
-import type { SiteMeta, SiteNavigation } from '$lib/types/payload-types';
+import type { LayoutCacheData } from '#lib/cache/layoutCache.ts';
+import { getPayloadSDK } from '#lib/payload/sdk.server.ts';
+import type { SiteMeta, SiteNavigation } from '#lib/types/payload-types.ts';
 
 /** Short in-process TTL — nav/meta change rarely; cuts Payload on focus revalidate. */
 const LAYOUT_TTL_MS = 60_000;

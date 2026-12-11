@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ensureGalleryImageTrackingOnOpen, recordGalleryImageTracking } from './client';
 import { normalizeGalleryImageTracking, TRACKING_EVENT_TO_FIELD } from './types';
 
-vi.mock('$app/environment', () => ({
+vi.mock('$app/env', () => ({
 	browser: true,
 	building: false,
 	dev: true,

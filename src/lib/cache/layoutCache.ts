@@ -1,4 +1,4 @@
-import type { SiteMeta, SiteNavigation } from '$lib/types/payload-types';
+import type { SiteMeta, SiteNavigation } from '#lib/types/payload-types.ts';
 
 export interface LayoutCacheData {
 	navigation: SiteNavigation;

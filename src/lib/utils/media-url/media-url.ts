@@ -1,4 +1,4 @@
-import { PUBLIC_PAYLOAD_URL, PUBLIC_URL } from '$env/static/public';
+import { PUBLIC_PAYLOAD_URL, PUBLIC_URL } from '$app/env/public';
 
 /** Upload collections served from Cloudflare edge hostnames `{collection}.{apex}`. */
 const CDN_UPLOAD_COLLECTIONS = new Set(['media', 'gallery-images']);

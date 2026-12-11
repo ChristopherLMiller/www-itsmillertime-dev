@@ -1,6 +1,6 @@
-import { isAdminRole } from '$lib/auth/isAdminRole';
-import { mergeSessionUser } from '$lib/auth/mergePayloadUser';
-import type { SessionShape } from '$lib/auth/sessionShape';
+import { isAdminRole } from '#lib/auth/isAdminRole.ts';
+import { mergeSessionUser } from '#lib/auth/mergePayloadUser.ts';
+import type { SessionShape } from '#lib/auth/sessionShape.ts';
 
 /**
  * Keep the client session from flickering when a background refetch fails or

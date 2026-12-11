@@ -1,5 +1,5 @@
 <script lang="ts">
-	import VideoPlayer from '$lib/components/VideoPlayer';
+	import VideoPlayer from '#lib/components/VideoPlayer/index.ts';
 
 	type YouTubeEmbedProps = {
 		title?: string;

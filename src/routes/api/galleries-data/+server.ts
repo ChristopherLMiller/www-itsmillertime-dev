@@ -1,5 +1,5 @@
-import { galleriesListQueryFromUrl } from '$lib/cache/galleryCache';
-import { loadGalleriesListPageData } from '$lib/cache/galleryCache.server';
+import { galleriesListQueryFromUrl } from '#lib/cache/galleryCache.ts';
+import { loadGalleriesListPageData } from '#lib/cache/galleryCache.server.ts';
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 

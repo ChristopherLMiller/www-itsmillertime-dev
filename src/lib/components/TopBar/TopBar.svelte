@@ -1,14 +1,21 @@
 <script lang="ts">
 	import { page } from '$app/state';
-	import { env } from '$env/dynamic/public';
-	import { PUBLIC_PAYLOAD_URL } from '$env/static/public';
+
+	import {
+		PUBLIC_STOREFRONT_URL,
+		PUBLIC_MEDUSA_ADMIN_URL,
+		PUBLIC_COOLIFY_URL,
+		PUBLIC_PLAUSIBLE_URL,
+		PUBLIC_PAYLOAD_URL
+	} from '$app/env/public';
+
 	import { onMount } from 'svelte';
-	import { rememberAdminReturnTo } from '$lib/admin/returnTo';
-	import { isAdminRole } from '$lib/auth/isAdminRole';
+	import { rememberAdminReturnTo } from '#lib/admin/returnTo.ts';
+	import { isAdminRole } from '#lib/auth/isAdminRole.ts';
 	import { navStore, type NavState } from '../../../stores/navigation';
-	import { filterNavItems } from '$lib/components/navigation/visibility';
-	import { getSiteLayoutContext } from '$lib/query/siteLayoutContext';
-	import CartDock from '$lib/components/commerce/CartDock.svelte';
+	import { filterNavItems } from '#lib/components/navigation/visibility.ts';
+	import { getSiteLayoutContext } from '#lib/query/siteLayoutContext.ts';
+	import CartDock from '#lib/components/commerce/CartDock.svelte';
 
 	type MenuLink = {
 		title: string;
@@ -30,10 +37,10 @@
 
 	const menuOpen = $derived(navState.isOpen && navState.activeDropdown === 'mobile');
 	const cmsAdminUrl = `${PUBLIC_PAYLOAD_URL}/admin`;
-	const storefrontUrl = env.PUBLIC_STOREFRONT_URL || 'https://store.itsmillertime.dev';
-	const medusaAdminUrl = env.PUBLIC_MEDUSA_ADMIN_URL || 'https://medusa.itsmillertime.dev/app';
-	const coolifyUrl = env.PUBLIC_COOLIFY_URL || 'https://coolify.itsmillertime.dev';
-	const plausibleUrl = env.PUBLIC_PLAUSIBLE_URL || 'https://analytics.itsmillertime.dev';
+	const storefrontUrl = PUBLIC_STOREFRONT_URL || 'https://store.itsmillertime.dev';
+	const medusaAdminUrl = PUBLIC_MEDUSA_ADMIN_URL || 'https://medusa.itsmillertime.dev/app';
+	const coolifyUrl = PUBLIC_COOLIFY_URL || 'https://coolify.itsmillertime.dev';
+	const plausibleUrl = PUBLIC_PLAUSIBLE_URL || 'https://analytics.itsmillertime.dev';
 
 	const accountLinks = $derived.by((): MenuLink[] => {
 		if (isLoggedIn) {
@@ -88,7 +95,7 @@
 	});
 
 	function goToSiteAdmin() {
-		rememberAdminReturnTo(page.url);
+		rememberAdminReturnTo(new URL(page.url.href));
 		navStore.close();
 	}
 
@@ -133,9 +140,9 @@
 <!-- Spacer + fixed bar: sticky nudges on Chrome Android (esp. gallery transforms / overscroll). -->
 <div class="top-bar-spacer" aria-hidden="true"></div>
 <div class="top-bar-element">
-	<a class="top-bar-element__brand" href="/"
-		><strong>I</strong>ts<strong>M</strong>iller<strong>T</strong>ime</a
-	>
+	<a class="top-bar-element__brand" href="/">
+		<strong>I</strong>ts<strong>M</strong>iller<strong>T</strong>ime
+	</a>
 
 	<div class="top-bar-element__end">
 		<CartDock />

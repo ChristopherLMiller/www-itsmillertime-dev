@@ -1,4 +1,4 @@
-/** @deprecated Import from `$lib/utils/gallery-access` (shared module). Kept for existing `.server` import paths. */
+/** @deprecated Import from `#lib/utils/gallery-access/index.ts` (shared module). Kept for existing `.server` import paths. */
 export {
 	canAccessGallerySettings,
 	mediaRequiresAuthProxy,

@@ -1,6 +1,6 @@
 <script lang="ts">
-	import Polaroid from '$lib/components/polaroid/Polaroid';
-	import type { Media } from '$lib/types/payload-types';
+	import Polaroid from '#lib/components/polaroid/Polaroid/index.ts';
+	import type { Media } from '#lib/types/payload-types.ts';
 
 	type PolaroidStackProps = {
 		primary: Media;

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import type { GalleryAlbumPageMeta } from '$lib/cache/galleryCache';
-import { plainTextToLexical } from '$lib/utils/lexical-to-text';
+import type { GalleryAlbumPageMeta } from '#lib/cache/galleryCache.ts';
+import { plainTextToLexical } from '#lib/utils/lexical-to-text/index.ts';
 
 import { buildGalleryImagePageMeta, resolveGalleryImageSeoAsset } from './gallery-image-seo';
 

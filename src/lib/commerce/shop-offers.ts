@@ -1,5 +1,5 @@
-import type { GalleryCommerceVariant } from '$lib/utils/gallery-image-display';
-import { displayFinish } from '$lib/medusa/store-product';
+import type { GalleryCommerceVariant } from '#lib/utils/gallery-image-display/index.ts';
+import { displayFinish } from '#lib/medusa/store-product.ts';
 import { extraPrintLabelParts, formatPrintOfferLabel } from './print-size';
 
 export type { PrintAspectFit } from './print-size';

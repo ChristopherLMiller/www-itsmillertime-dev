@@ -1,35 +1,33 @@
 <script lang="ts">
-	import { browser } from '$app/environment';
+	import { browser } from '$app/env';
 	import { page } from '$app/state';
 	import { createQuery, useQueryClient } from '@tanstack/svelte-query';
-	import { PUBLIC_PAYLOAD_URL } from '$env/static/public';
-	import Image from '$lib/components/Image';
-	import Icon from '$lib/components/Icon';
-	import ModelTimer, { type ModelTimerChange } from '$lib/components/ModelTimer';
-	import Panel from '$lib/components/Panel';
-	import StickyNote from '$lib/components/StickyNote';
-	import TimelineCard from '$lib/components/TimelineCard';
-	import { type Kit, type Media } from '$lib/types/payload-types.js';
-	import { convertDate } from '$lib/utils/convertDate';
-	import { formatBuildTime } from '$lib/utils/formatBuildTime';
-	import { toRelatedLinks } from '$lib/utils/relatedResources';
-	import Disqus from '$lib/components/Disqus';
-	import ShareButtons from '$lib/components/ShareButtons';
-	import VideoPlayer from '$lib/components/VideoPlayer';
-	import { modelQueryOptions, queryKeys } from '$lib/query/queries';
-	import { queryPersistRestored, seedServerQueryData } from '$lib/query/seedServerQuery';
-	import { pageMetaOverride } from '$lib/stores/pageMeta';
+	import { PUBLIC_PAYLOAD_URL } from '$app/env/public';
+	import Image from '#lib/components/Image/index.ts';
+	import Icon from '#lib/components/Icon/index.ts';
+	import ModelTimer, { type ModelTimerChange } from '#lib/components/ModelTimer/index.ts';
+	import Panel from '#lib/components/Panel/index.ts';
+	import StickyNote from '#lib/components/StickyNote/index.ts';
+	import TimelineCard from '#lib/components/TimelineCard/index.ts';
+	import { type Kit, type Media } from '#lib/types/payload-types.ts';
+	import { convertDate } from '#lib/utils/convertDate/index.ts';
+	import { formatBuildTime } from '#lib/utils/formatBuildTime/index.ts';
+	import { toRelatedLinks } from '#lib/utils/relatedResources.ts';
+	import Disqus from '#lib/components/Disqus/index.ts';
+	import ShareButtons from '#lib/components/ShareButtons/index.ts';
+	import VideoPlayer from '#lib/components/VideoPlayer/index.ts';
+	import { modelQueryOptions, queryKeys } from '#lib/query/queries.ts';
+	import { queryPersistRestored, seedServerQueryData } from '#lib/query/seedServerQuery.ts';
+	import { pageMetaOverride } from '#lib/stores/pageMeta.ts';
 	import type { PageProps } from './$types';
 
 	const { data }: PageProps = $props();
 	const queryClient = useQueryClient();
-
 	const includeNotStarted = $derived(
 		data.includeNotStarted ||
 			(!!page.data.session?.user &&
 				(page.data.session?.user?.role as string[] | undefined)?.includes('admin'))
 	);
-
 	const query = createQuery(() =>
 		modelQueryOptions(
 			data.slug,
@@ -60,9 +58,11 @@
 			? (model.model_meta.kit as Kit)
 			: null
 	);
+
 	const modelGalleryImages = $derived(
 		(model?.image ?? []).filter((img): img is Media => typeof img === 'object' && img !== null)
 	);
+
 	/** Fresh total/status from the timer, shown until the cached model catches up. */
 	let timerOverride = $state<{ modelId: number; change: ModelTimerChange } | null>(null);
 	const liveTimer = $derived(
