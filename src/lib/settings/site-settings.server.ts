@@ -65,7 +65,7 @@ function emptySettings(): SiteSettingsView {
 				}
 			]
 		},
-		lastfm: { username: '', apiKey: '' },
+		listenbrainz: { username: '', token: '' },
 		email: { resendApiKey: '', fromAddress: '', fromName: '' }
 	};
 }
@@ -75,10 +75,10 @@ function viewFromDoc(doc: SiteSetting | null | undefined): SiteSettingsView {
 	if (!doc) return base;
 
 	const ai = asRecord(doc.ai);
-	const lastfm = asRecord(doc.lastfm);
+	const listenbrainz = asRecord(doc.listenbrainz);
 	const email = asRecord(doc.email);
 	if (ai) decryptGroupField(ai, 'apiKey');
-	if (lastfm) decryptGroupField(lastfm, 'apiKey');
+	if (listenbrainz) decryptGroupField(listenbrainz, 'token');
 	if (email) decryptGroupField(email, 'resendApiKey');
 
 	const provider = str(ai?.provider);
@@ -91,9 +91,9 @@ function viewFromDoc(doc: SiteSetting | null | undefined): SiteSettingsView {
 			apiKey: str(ai?.apiKey),
 			prompts: prompts.length ? prompts : base.ai.prompts
 		},
-		lastfm: {
-			username: str(lastfm?.username),
-			apiKey: str(lastfm?.apiKey)
+		listenbrainz: {
+			username: str(listenbrainz?.username),
+			token: str(listenbrainz?.token)
 		},
 		email: {
 			resendApiKey: str(email?.resendApiKey),
@@ -128,7 +128,7 @@ export async function saveSiteSettings(
 	const current = await loadSiteSettings(fetchFn, request);
 	const view: SiteSettingsView = {
 		ai: patch.ai ?? current.ai,
-		lastfm: patch.lastfm ?? current.lastfm,
+		listenbrainz: patch.listenbrainz ?? current.listenbrainz,
 		email: patch.email ?? current.email
 	};
 	const payload: Record<string, unknown> = {
@@ -143,9 +143,9 @@ export async function saveSiteSettings(
 				...(row.id ? { id: row.id } : {})
 			}))
 		},
-		lastfm: {
-			username: view.lastfm.username.trim(),
-			apiKey: view.lastfm.apiKey
+		listenbrainz: {
+			username: view.listenbrainz.username.trim(),
+			token: view.listenbrainz.token
 		},
 		email: {
 			resendApiKey: view.email.resendApiKey,
@@ -155,7 +155,7 @@ export async function saveSiteSettings(
 	};
 
 	encryptGroupField(asRecord(payload.ai), 'apiKey');
-	encryptGroupField(asRecord(payload.lastfm), 'apiKey');
+	encryptGroupField(asRecord(payload.listenbrainz), 'token');
 	encryptGroupField(asRecord(payload.email), 'resendApiKey');
 
 	const payloadFetch = createPayloadFetch(fetchFn, request);

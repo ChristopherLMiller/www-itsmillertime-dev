@@ -2,7 +2,7 @@
 	import { PUBLIC_PAYLOAD_API_ENDPOINT } from '$env/static/public';
 	import { onMount, tick } from 'svelte';
 
-	const nowPlayingUrl = `${PUBLIC_PAYLOAD_API_ENDPOINT.replace(/\/$/, '')}/lastfm/now-playing`;
+	const nowPlayingUrl = `${PUBLIC_PAYLOAD_API_ENDPOINT.replace(/\/$/, '')}/listenbrainz/now-playing`;
 
 	type NowPlayingTrack = {
 		name: string;
@@ -33,7 +33,7 @@
 		idleLabel = 'Last played'
 	}: NowPlayingWidgetProps = $props();
 
-	const DISMISS_KEY = 'lastfm-widget-dismissed';
+	const DISMISS_KEY = 'now-playing-widget-dismissed';
 
 	let isPlaying = $state(false);
 	let track = $state<NowPlayingTrack | null>(null);
@@ -41,6 +41,8 @@
 	let isDragging = $state(false);
 	let wasDragged = $state(false);
 	let dismissed = $state(false);
+	/** Cover art URL that failed to load; the placeholder shows instead. */
+	let failedImage = $state<string | null>(null);
 	let dragOffset = { x: 0, y: 0 };
 
 	let trackEl = $state<HTMLSpanElement | null>(null);
@@ -52,6 +54,7 @@
 
 	const shouldShow = $derived(Boolean(track) && (isPlaying || showWhenIdle) && !dismissed);
 	const statusText = $derived(isPlaying ? 'Now playing' : idleLabel);
+	const image = $derived(track?.image && track.image !== failedImage ? track.image : null);
 
 	function checkOverflow(el: HTMLSpanElement | null): boolean {
 		if (!el) return false;
@@ -224,7 +227,7 @@
 {#if shouldShow}
 	<!-- svelte-ignore a11y_no_static_element_interactions -->
 	<div
-		class="lastfm-widget {className}"
+		class="now-playing-widget {className}"
 		class:dragging={isDragging}
 		bind:this={widgetEl}
 		onpointerdown={onPointerDown}
@@ -237,15 +240,16 @@
 			>&times;</button
 		>
 		<div class="artwork">
-			{#if track?.image}
+			{#if image}
 				<img
-					src={track.image}
+					src={image}
 					alt={`Album art for ${track?.name} by ${track?.artist}`}
 					loading="lazy"
 					draggable="false"
+					onerror={() => (failedImage = image)}
 				/>
 			{:else}
-				<div class="placeholder" aria-hidden="true">FM</div>
+				<div class="placeholder" aria-hidden="true">♪</div>
 			{/if}
 		</div>
 		<a class="details" href={track?.url} target="_blank" rel="noreferrer" onclick={handleClick}>
@@ -269,7 +273,7 @@
 {/if}
 
 <style lang="postcss">
-	.lastfm-widget {
+	.now-playing-widget {
 		position: fixed;
 		display: grid;
 		grid-template-columns: 56px 1fr;
@@ -290,13 +294,13 @@
 		transition: box-shadow 0.2s ease;
 	}
 
-	.lastfm-widget.dragging {
+	.now-playing-widget.dragging {
 		cursor: grabbing;
 		box-shadow: var(--box-shadow-elev-2);
 		opacity: 0.92;
 	}
 
-	.lastfm-widget:not(.dragging):hover {
+	.now-playing-widget:not(.dragging):hover {
 		box-shadow: var(--box-shadow-elev-2);
 	}
 
@@ -326,7 +330,7 @@
 		touch-action: manipulation;
 	}
 
-	.lastfm-widget:hover .close-btn,
+	.now-playing-widget:hover .close-btn,
 	.close-btn:focus-visible {
 		opacity: 1;
 	}
@@ -444,7 +448,7 @@
 		padding-right: 2.5rem;
 	}
 
-	.lastfm-widget:not(.dragging):hover .scrollable .marquee-inner {
+	.now-playing-widget:not(.dragging):hover .scrollable .marquee-inner {
 		animation: marquee 6s linear infinite;
 	}
 
@@ -476,13 +480,13 @@
 	}
 
 	@media (max-width: 480px) {
-		.lastfm-widget {
+		.now-playing-widget {
 			width: 250px;
 		}
 	}
 
 	@media (prefers-reduced-motion: reduce) {
-		.lastfm-widget {
+		.now-playing-widget {
 			transition: none;
 		}
 
@@ -490,7 +494,7 @@
 			animation: none;
 		}
 
-		.lastfm-widget:hover .scrollable .marquee-inner {
+		.now-playing-widget:hover .scrollable .marquee-inner {
 			animation: none;
 		}
 	}

@@ -7,9 +7,9 @@ export type SiteSettingsView = {
 		apiKey: string;
 		prompts: SitePrompt[];
 	};
-	lastfm: {
+	listenbrainz: {
 		username: string;
-		apiKey: string;
+		token: string;
 	};
 	email: {
 		resendApiKey: string;
@@ -20,6 +20,6 @@ export type SiteSettingsView = {
 
 export type SiteSettingsPatch = {
 	ai?: SiteSettingsView['ai'];
-	lastfm?: SiteSettingsView['lastfm'];
+	listenbrainz?: SiteSettingsView['listenbrainz'];
 	email?: SiteSettingsView['email'];
 };
