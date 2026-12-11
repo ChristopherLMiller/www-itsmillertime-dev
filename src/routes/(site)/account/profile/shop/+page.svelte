@@ -106,8 +106,10 @@
 						class="account-btn account-btn--ghost"
 						href={shopUrl}
 						target="_blank"
-						rel="noopener noreferrer">Open store</a
+						rel="noopener noreferrer"
 					>
+						Open store
+					</a>
 				{/if}
 				<button
 					type="button"

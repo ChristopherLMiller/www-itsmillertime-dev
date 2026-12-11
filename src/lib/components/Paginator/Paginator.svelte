@@ -15,13 +15,17 @@
 	<button
 		onclick={() => handlePageChange(meta?.prevPage)}
 		disabled={!meta?.hasPrevPage}
-		aria-disabled={!meta?.hasPrevPage}>Previous Page</button
+		aria-disabled={!meta?.hasPrevPage}
 	>
+		Previous Page
+	</button>
 	<button
 		onclick={() => handlePageChange(meta?.nextPage)}
 		disabled={!meta?.hasNextPage}
-		aria-disabled={!meta?.hasNextPage}>Next Page</button
+		aria-disabled={!meta?.hasNextPage}
 	>
+		Next Page
+	</button>
 </div>
 
 <style lang="postcss">

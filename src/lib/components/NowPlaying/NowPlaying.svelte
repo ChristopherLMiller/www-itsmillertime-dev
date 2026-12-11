@@ -236,9 +236,9 @@
 		aria-live="polite"
 		role="status"
 	>
-		<button class="close-btn" onclick={dismiss} aria-label="Dismiss now playing widget"
-			>&times;</button
-		>
+		<button class="close-btn" onclick={dismiss} aria-label="Dismiss now playing widget">
+			&times;
+		</button>
 		<div class="artwork">
 			{#if image}
 				<img

@@ -504,9 +504,9 @@
 										{#if typeof offer.priceUSD === 'number'}
 											<span class="shop-panel__price">{formatUsd(offer.priceUSD)}</span>
 										{:else if !purchasable}
-											<span class="shop-panel__price shop-panel__price--unavailable"
-												>Unavailable</span
-											>
+											<span class="shop-panel__price shop-panel__price--unavailable">
+												Unavailable
+											</span>
 										{:else}
 											<span class="shop-panel__price shop-panel__price--pending">—</span>
 										{/if}

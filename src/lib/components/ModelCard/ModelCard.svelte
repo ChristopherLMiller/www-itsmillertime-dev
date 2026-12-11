@@ -86,9 +86,9 @@
 					objectFit="cover"
 					sizes="(min-width: 768px) 350px, 100vw"
 				/>
-				<span class={`status ${model.model_meta.status.toLowerCase()}`}
-					>{model.model_meta.status.replace('_', ' ').toLowerCase()}</span
-				>
+				<span class={`status ${model.model_meta.status.toLowerCase()}`}>
+					{model.model_meta.status.replace('_', ' ').toLowerCase()}
+				</span>
 			</div>
 			<a href={`/models/${model.slug}`} class="name">{kit?.title ?? ''}</a>
 		</div>
