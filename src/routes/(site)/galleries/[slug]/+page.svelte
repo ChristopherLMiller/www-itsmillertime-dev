@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { browser } from '$app/env';
-	import { invalidate, replaceState } from '$app/navigation';
+	import { invalidate, goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { PUBLIC_PAYLOAD_URL } from '$app/env/public';
 	import { isAdminRole } from '$lib/auth/isAdminRole';
@@ -152,7 +152,11 @@
 		} else {
 			nextUrl.searchParams.set('selected', String(selectedId));
 		}
-		replaceState(`${nextUrl.pathname}${nextUrl.search}${nextUrl.hash}`, page.state);
+		goto(`${nextUrl.pathname}${nextUrl.search}${nextUrl.hash}`, {
+			shallow: true,
+			replace: true,
+			state: page.state
+		});
 	}
 
 	const visibleSlots = $derived(

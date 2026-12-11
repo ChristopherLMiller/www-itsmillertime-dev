@@ -33,7 +33,9 @@
 		queryPersistRestored.set(true);
 	}
 
-	beforeNavigate(({ to, from }) => {
+	beforeNavigate(({ to, from, shallow, type }) => {
+		if (shallow && type === 'goto') return;
+
 		const dest = to?.url.pathname ?? '';
 		if (dest !== '/admin' && !dest.startsWith('/admin/')) return;
 		if (from?.url) rememberAdminReturnTo(from.url);
@@ -41,6 +43,7 @@
 	});
 
 	onNavigate(async (navigation) => {
+		if (navigation.shallow && navigation.type === 'goto') return;
 		if (!document.startViewTransition) return;
 		// Skip expensive view transitions on constrained devices / user prefs.
 		if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;

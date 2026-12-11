@@ -255,7 +255,9 @@
 	});
 
 	if (browser) {
-		beforeNavigate(() => {
+		beforeNavigate(({ shallow, type }) => {
+			if (shallow && type === 'goto') return;
+
 			cancelPendingPreloads();
 		});
 	}

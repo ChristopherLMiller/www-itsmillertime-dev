@@ -15,7 +15,9 @@
 		}
 	}
 
-	beforeNavigate(() => {
+	beforeNavigate(({ shallow, type }) => {
+		if (shallow && type === 'goto') return;
+
 		// Don't show the loading bar for silent background refreshes.
 		if (get(isSilentRefresh)) return;
 
@@ -31,7 +33,9 @@
 		}, 100);
 	});
 
-	afterNavigate(() => {
+	afterNavigate(({ shallow, type }) => {
+		if (shallow && type === 'goto') return;
+
 		clearProgressInterval();
 		if (!isVisible) return;
 
