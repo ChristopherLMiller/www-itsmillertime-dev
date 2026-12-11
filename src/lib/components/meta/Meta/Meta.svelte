@@ -1,16 +1,13 @@
 <script lang="ts">
 	import { page } from '$app/state';
-	import { getMediaUrl } from '$lib/utils/media-url';
-	import { PUBLIC_FACEBOOK_APP_ID } from '$env/static/public';
-	import { getSiteLayoutContext } from '$lib/query/siteLayoutContext';
-	import { pageMetaOverride } from '$lib/stores/pageMeta';
+	import { getMediaUrl } from '#lib/utils/media-url/index.ts';
+	import { PUBLIC_FACEBOOK_APP_ID } from '$app/env/public';
+	import { getSiteLayoutContext } from '#lib/query/siteLayoutContext.ts';
+	import { pageMetaOverride } from '#lib/stores/pageMeta.ts';
 
 	const siteLayout = getSiteLayoutContext();
 	const siteMeta = $derived(siteLayout ? siteLayout().siteMeta : page.data.siteMeta);
-
-	let meta = $derived({
-		...($pageMetaOverride ?? page.data.meta)
-	});
+	let meta = $derived({ ...($pageMetaOverride ?? page.data.meta) });
 
 	function toAbsoluteUrl(url: string | null | undefined): string {
 		if (!url || typeof url !== 'string') return '';

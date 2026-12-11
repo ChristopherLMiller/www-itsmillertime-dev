@@ -1,7 +1,7 @@
 <script lang="ts">
 	let { navItem } = $props();
 	import { page } from '$app/state';
-	import { getMediaUrl } from '$lib/utils/media-url';
+	import { getMediaUrl } from '#lib/utils/media-url/index.ts';
 </script>
 
 <a href={navItem.link} class={`${navItem.link === page.url.pathname ? 'active' : ''}`}>

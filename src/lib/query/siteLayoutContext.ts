@@ -5,7 +5,7 @@
  * is present (e.g. isolated Storybook rendering).
  */
 import { getContext, setContext } from 'svelte';
-import type { SiteMeta, SiteNavigation } from '$lib/types/payload-types';
+import type { SiteMeta, SiteNavigation } from '#lib/types/payload-types.ts';
 
 export interface SiteLayoutData {
 	navigation: SiteNavigation | undefined;

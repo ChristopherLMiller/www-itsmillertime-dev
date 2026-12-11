@@ -1,7 +1,7 @@
-import { canAccessAdmin, getMergedSessionUser } from '$lib/auth/requireAdmin.server';
-import { SettingsEncryptionError } from '$lib/settings/encryption.server';
-import { loadSiteSettings, saveSiteSettings } from '$lib/settings/site-settings.server';
-import type { SiteSettingsPatch, SiteSettingsView } from '$lib/settings/types';
+import { canAccessAdmin, getMergedSessionUser } from '#lib/auth/requireAdmin.server.ts';
+import { SettingsEncryptionError } from '#lib/settings/encryption.server.ts';
+import { loadSiteSettings, saveSiteSettings } from '#lib/settings/site-settings.server.ts';
+import type { SiteSettingsPatch, SiteSettingsView } from '#lib/settings/types.ts';
 import { error, json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 

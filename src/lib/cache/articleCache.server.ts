@@ -2,10 +2,10 @@ import {
 	buildArticlePageMeta,
 	type ArticlePageMeta,
 	type ArticleRelatedModel
-} from '$lib/cache/articleCache';
-import { getPayloadSDK } from '$lib/payload/sdk.server';
-import type { Post } from '$lib/types/payload-types';
-import { mergeRelatedLinks, toRelatedLinks } from '$lib/utils/relatedResources';
+} from '#lib/cache/articleCache.ts';
+import { getPayloadSDK } from '#lib/payload/sdk.server.ts';
+import type { Post } from '#lib/types/payload-types.ts';
+import { mergeRelatedLinks, toRelatedLinks } from '#lib/utils/relatedResources.ts';
 
 export type ArticlePageLoadOptions = {
 	/** When true, allow draft posts (admin preview). Requires auth cookies via fetch/request. */

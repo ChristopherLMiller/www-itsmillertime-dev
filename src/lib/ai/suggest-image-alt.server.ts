@@ -1,7 +1,7 @@
 import sharp from 'sharp';
 
-import { DEFAULT_IMAGE_ALT_PROMPT } from '$lib/settings/prompts';
-import { isGifMedia, isVideoMedia, toCloudflareMediaUrl } from '$lib/utils/media-url';
+import { DEFAULT_IMAGE_ALT_PROMPT } from '#lib/settings/prompts.ts';
+import { isGifMedia, isVideoMedia, toCloudflareMediaUrl } from '#lib/utils/media-url/index.ts';
 
 export const DEFAULT_ANTHROPIC_MODEL = 'claude-sonnet-5';
 export const DEFAULT_OPENAI_MODEL = 'gpt-4o';

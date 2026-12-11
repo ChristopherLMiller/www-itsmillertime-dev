@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { dismissToast, toastState } from '$lib/toast/toast.svelte';
+	import { dismissToast, toastState } from '#lib/toast/toast.svelte.ts';
 
 	const items = $derived(toastState.items);
 </script>

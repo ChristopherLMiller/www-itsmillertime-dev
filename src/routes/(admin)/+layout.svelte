@@ -1,8 +1,15 @@
 <script lang="ts">
 	import { page } from '$app/state';
-	import { env } from '$env/dynamic/public';
-	import { PUBLIC_PAYLOAD_URL } from '$env/static/public';
-	import NavigationProgress from '$lib/components/NavigationProgress';
+
+	import {
+		PUBLIC_STOREFRONT_URL,
+		PUBLIC_MEDUSA_ADMIN_URL,
+		PUBLIC_COOLIFY_URL,
+		PUBLIC_PLAUSIBLE_URL,
+		PUBLIC_PAYLOAD_URL
+	} from '$app/env/public';
+
+	import NavigationProgress from '#lib/components/NavigationProgress/index.ts';
 	import { navStore } from '../../stores/navigation';
 	import type { LayoutProps } from './$types';
 	import '../../styles/reset.css';
@@ -51,22 +58,22 @@
 			tone: 'quiet',
 			items: [
 				{
-					href: env.PUBLIC_STOREFRONT_URL || 'https://store.itsmillertime.dev',
+					href: PUBLIC_STOREFRONT_URL || 'https://store.itsmillertime.dev',
 					title: 'Storefront',
 					external: true
 				},
 				{
-					href: env.PUBLIC_MEDUSA_ADMIN_URL || 'https://medusa.itsmillertime.dev/app',
+					href: PUBLIC_MEDUSA_ADMIN_URL || 'https://medusa.itsmillertime.dev/app',
 					title: 'Medusa',
 					external: true
 				},
 				{
-					href: env.PUBLIC_COOLIFY_URL || 'https://coolify.itsmillertime.dev',
+					href: PUBLIC_COOLIFY_URL || 'https://coolify.itsmillertime.dev',
 					title: 'Coolify',
 					external: true
 				},
 				{
-					href: env.PUBLIC_PLAUSIBLE_URL || 'https://analytics.itsmillertime.dev',
+					href: PUBLIC_PLAUSIBLE_URL || 'https://analytics.itsmillertime.dev',
 					title: 'Plausible',
 					external: true
 				}

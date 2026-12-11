@@ -1,9 +1,9 @@
-import { getParentSession } from '$lib/auth/parentSession';
-import { albumSettingsSelect, loadGalleryAlbumPageData } from '$lib/cache/galleryCache.server';
-import type { GalleryAlbumPageMeta } from '$lib/cache/galleryCache';
-import { getPayloadSDK } from '$lib/payload/sdk.server';
-import { canAccessGallerySettings } from '$lib/utils/gallery-access';
-import { buildGalleryImagePageMeta } from '$lib/utils/gallery-image-seo';
+import { getParentSession } from '#lib/auth/parentSession.ts';
+import { albumSettingsSelect, loadGalleryAlbumPageData } from '#lib/cache/galleryCache.server.ts';
+import type { GalleryAlbumPageMeta } from '#lib/cache/galleryCache.ts';
+import { getPayloadSDK } from '#lib/payload/sdk.server.ts';
+import { canAccessGallerySettings } from '#lib/utils/gallery-access/index.ts';
+import { buildGalleryImagePageMeta } from '#lib/utils/gallery-image-seo/index.ts';
 import { redirect } from '@sveltejs/kit';
 import type { PageServerLoad } from './$types';
 

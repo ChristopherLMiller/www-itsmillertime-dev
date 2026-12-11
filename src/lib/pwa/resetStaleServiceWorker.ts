@@ -3,10 +3,11 @@
  * The one-time SW unregister lives inline in `app.html` so it runs before
  * any (possibly stale) client module hydrates over correct SSR HTML.
  */
-import { browser } from '$app/environment';
+import { browser } from '$app/env';
 
 function isStaleListingRequest(url: URL): boolean {
 	const { pathname } = url;
+
 	return (
 		pathname === '/articles' ||
 		pathname === '/articles/' ||

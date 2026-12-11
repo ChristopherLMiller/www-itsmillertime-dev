@@ -1,61 +1,61 @@
 <script lang="ts">
-	import { browser } from '$app/environment';
+	import { browser } from '$app/env';
 	import { page } from '$app/state';
-	import { PUBLIC_PAYLOAD_URL } from '$env/static/public';
-	import ShareButtons from '$lib/components/ShareButtons';
-	import type { GalleryAlbum, Media } from '$lib/types/payload-types';
+	import { PUBLIC_PAYLOAD_URL } from '$app/env/public';
+	import ShareButtons from '#lib/components/ShareButtons/index.ts';
+	import type { GalleryAlbum, Media } from '#lib/types/payload-types.ts';
 	import {
 		ensureGalleryImageTrackingOnOpen,
 		getStoredGalleryImageVote,
 		recordGalleryImageTracking,
 		type GalleryImageVote
-	} from '$lib/utils/gallery-image-tracking';
+	} from '#lib/utils/gallery-image-tracking/index.ts';
 	import {
 		normalizeGalleryImageTracking,
 		type GalleryImageTrackingCounts
-	} from '$lib/utils/gallery-image-tracking/types';
-	import { preventContextMenu } from '$lib/utils/prevent-context-menu';
-	import { lexicalToPlainText, plainTextToLexical } from '$lib/utils/lexical-to-text';
+	} from '#lib/utils/gallery-image-tracking/types.ts';
+	import { preventContextMenu } from '#lib/utils/prevent-context-menu.ts';
+	import { lexicalToPlainText, plainTextToLexical } from '#lib/utils/lexical-to-text/index.ts';
 	import {
 		getMediaUrl,
 		getLightboxPaintUrls,
 		getLightboxZoomUrl,
 		isVideoMedia
-	} from '$lib/utils/media-url';
-	import Lexical from '$lib/components/Lexical';
+	} from '#lib/utils/media-url/index.ts';
+	import Lexical from '#lib/components/Lexical/index.ts';
 	import { SvelteURL } from 'svelte/reactivity';
-	import type { GalleryImage } from '$lib/types/payload-types';
+	import type { GalleryImage } from '#lib/types/payload-types.ts';
 	import {
 		imageZoomPan,
 		type ImageZoomPanHandle,
 		type ImageZoomPanTransform
-	} from '$lib/utils/image-zoom-pan';
-	import { unzoomedPointerIntent } from '$lib/utils/lightbox-swipe/lightbox-swipe';
+	} from '#lib/utils/image-zoom-pan.ts';
+	import { unzoomedPointerIntent } from '#lib/utils/lightbox-swipe/lightbox-swipe.ts';
 	import {
 		createLightboxZoomCanvasController,
 		type LightboxZoomCanvasPaintInput
-	} from '$lib/utils/lightbox-zoom-canvas';
-	import { disposeZoomBitmap, loadZoomBitmap } from '$lib/utils/lightbox-zoom-source';
-	import ExifIcon from '$lib/components/ExifIcon';
-	import GalleryMediaPlayer from '$lib/components/gallery/GalleryMediaPlayer';
-	import GalleryShopPanel from '$lib/components/commerce/GalleryShopPanel.svelte';
+	} from '#lib/utils/lightbox-zoom-canvas.ts';
+	import { disposeZoomBitmap, loadZoomBitmap } from '#lib/utils/lightbox-zoom-source.ts';
+	import ExifIcon from '#lib/components/ExifIcon/index.ts';
+	import GalleryMediaPlayer from '#lib/components/gallery/GalleryMediaPlayer/index.ts';
+	import GalleryShopPanel from '#lib/components/commerce/GalleryShopPanel.svelte';
 	import {
 		displayableImageTitle,
 		type GalleryCommerce,
 		type GalleryCommerceVariant,
 		type GalleryGridMedia
-	} from '$lib/utils/gallery-image-display';
+	} from '#lib/utils/gallery-image-display/index.ts';
 	import { cubicOut } from 'svelte/easing';
 	import { fade } from 'svelte/transition';
 	import { untrack } from 'svelte';
-	import { showToast } from '$lib/toast/toast.svelte';
-	import { isAdminRole } from '$lib/auth/isAdminRole';
-	import { fetchAiPromptChoices } from '$lib/settings/client';
+	import { showToast } from '#lib/toast/toast.svelte.ts';
+	import { isAdminRole } from '#lib/auth/isAdminRole.ts';
+	import { fetchAiPromptChoices } from '#lib/settings/client.ts';
 	import {
 		defaultPromptChoiceSlug,
 		IMAGE_ALT_PROMPT_SLUG,
 		type PromptChoice
-	} from '$lib/settings/prompts';
+	} from '#lib/settings/prompts.ts';
 
 	/** Crossfade duration: blurhash/placeholder out ↔ full image in */
 	const IMAGE_REVEAL_MS = 320;
@@ -122,6 +122,9 @@
 		onMediaMetaUpdated,
 		hasShopListing = null,
 		initialSidebarTab = 'information'
+
+		/** CMS listing pointer; false skips shop “checking…” while full fetch runs */
+		/** When the lightbox mounts from a shop-fold click, land on the shop tab. */
 	}: {
 		image: (Media & Pick<GalleryGridMedia, 'printWidth' | 'printHeight'>) | undefined;
 		index: number;
@@ -138,9 +141,7 @@
 		gallery: GalleryAlbum;
 		galleryImageId?: number;
 		useProxy?: boolean;
-		/** CMS listing pointer; false skips shop “checking…” while full fetch runs */
 		hasShopListing?: boolean | null;
-		/** When the lightbox mounts from a shop-fold click, land on the shop tab. */
 		initialSidebarTab?: SidebarTab;
 		onMediaMetaUpdated?: (patch: { alt: string; caption: GalleryImage['caption'] | null }) => void;
 	} = $props();
@@ -667,10 +668,12 @@
 				}),
 				signal: ac.signal
 			});
+
 			const payload = (await res.json().catch(() => null)) as {
 				alt?: string;
 				error?: string;
 			} | null;
+
 			if (ac.signal.aborted) return;
 			if (!res.ok) {
 				altSuggestError = payload?.error ?? `Suggestion failed (${res.status})`;
@@ -712,6 +715,7 @@
 				headers: { 'content-type': 'application/json' },
 				body: JSON.stringify({ alt, caption })
 			});
+
 			const payload = (await res.json().catch(() => null)) as {
 				alt?: string;
 				caption?: GalleryImage['caption'] | null;
@@ -894,7 +898,7 @@
 
 	const shareUrl = $derived.by(() => {
 		if (!browser || !gallery.slug || galleryImageId == null) return '';
-		const url = new SvelteURL(page.url);
+		const url = new SvelteURL(page.url.href);
 		url.pathname = `/galleries/${gallery.slug}`;
 		url.search = '';
 		url.searchParams.set('selected', String(galleryImageId));
@@ -1317,7 +1321,7 @@
 											stroke-width="2"
 											stroke-linecap="round"
 											stroke-linejoin="round"
-										/>
+										></path>
 									</svg>
 								</button>
 								<button
@@ -1338,7 +1342,7 @@
 											stroke-width="2"
 											stroke-linecap="round"
 											stroke-linejoin="round"
-										/>
+										></path>
 									</svg>
 								</button>
 							</div>
@@ -1399,9 +1403,8 @@
 							<div class="gallery-lightbox__meta-grid">
 								{#each cameraSettings as { label, value, icon } (`${label}-${icon}-${value}`)}
 									<div class="gallery-lightbox__meta-item">
-										<div class="gallery-lightbox__meta-icon">
-											<ExifIcon {icon} />
-										</div>
+										<div class="gallery-lightbox__meta-icon"><ExifIcon {icon} /></div>
+
 										<div class="gallery-lightbox__meta-content">
 											<span class="gallery-lightbox__meta-label">{label}</span>
 											<span class="gallery-lightbox__meta-value">{value}</span>

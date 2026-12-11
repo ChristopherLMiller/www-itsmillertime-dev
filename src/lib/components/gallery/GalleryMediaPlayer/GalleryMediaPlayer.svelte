@@ -1,7 +1,7 @@
 <script lang="ts">
 	import 'media-chrome';
-	import type { Media } from '$lib/types/payload-types';
-	import { getMediaUrl } from '$lib/utils/media-url';
+	import type { Media } from '#lib/types/payload-types.ts';
+	import { getMediaUrl } from '#lib/utils/media-url/index.ts';
 
 	type GalleryMediaPlayerProps = {
 		media: Media;

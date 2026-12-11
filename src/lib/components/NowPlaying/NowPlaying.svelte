@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { PUBLIC_PAYLOAD_API_ENDPOINT } from '$env/static/public';
+	import { PUBLIC_PAYLOAD_API_ENDPOINT } from '$app/env/public';
 	import { onMount, tick } from 'svelte';
 
 	const nowPlayingUrl = `${PUBLIC_PAYLOAD_API_ENDPOINT.replace(/\/$/, '')}/listenbrainz/now-playing`;

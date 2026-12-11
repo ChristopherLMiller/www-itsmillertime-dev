@@ -5,10 +5,13 @@ import {
 	type GalleryAlbumCacheData,
 	type GalleryAlbumImageDoc,
 	type GalleryAlbumPageDoc
-} from '$lib/cache/galleryCache';
-import { getPayloadSDK } from '$lib/payload/sdk.server';
-import type { GalleryAlbum, GalleryCategory, GalleryTag } from '$lib/types/payload-types';
-import { canAccessGallerySettings, type GalleryAccessUser } from '$lib/utils/gallery-access';
+} from '#lib/cache/galleryCache.ts';
+import { getPayloadSDK } from '#lib/payload/sdk.server.ts';
+import type { GalleryAlbum, GalleryCategory, GalleryTag } from '#lib/types/payload-types.ts';
+import {
+	canAccessGallerySettings,
+	type GalleryAccessUser
+} from '#lib/utils/gallery-access/index.ts';
 
 export const GALLERY_ALBUM_IMAGE_BATCH_SIZE = 30;
 

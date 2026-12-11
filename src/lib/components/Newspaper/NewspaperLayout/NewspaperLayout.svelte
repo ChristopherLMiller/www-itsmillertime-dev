@@ -1,9 +1,9 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
-	import type { PostsCategory, PostsTag } from '$lib/types/payload-types';
-	import { fetchLocalWeatherSummary } from '$lib/utils/fetchLocalWeather';
-	import { romanize } from '$lib/utils/romanize';
+	import type { PostsCategory, PostsTag } from '#lib/types/payload-types.ts';
+	import { fetchLocalWeatherSummary } from '#lib/utils/fetchLocalWeather/index.ts';
+	import { romanize } from '#lib/utils/romanize/index.ts';
 	import { onMount, type Snippet } from 'svelte';
 
 	type Pagination = {
@@ -62,31 +62,31 @@
 	function handleCategoryClick(slug: string | null | undefined) {
 		if (!slug) return;
 		if (slug === 'all') {
-			const url = new URL(page.url);
+			const url = new URL(page.url.href);
 			url.searchParams.delete('category');
 			url.searchParams.set('page', '1');
-			void goto(url, { keepFocus: true, noScroll: false });
+			void goto(url);
 			return;
 		}
-		const url = new URL(page.url);
+		const url = new URL(page.url.href);
 		url.searchParams.set('category', slug);
 		url.searchParams.set('page', '1');
-		void goto(url, { keepFocus: true, noScroll: false });
+		void goto(url);
 	}
 
 	function handleTagClick(slug: string | null | undefined) {
 		if (!slug) return;
 		if (slug === 'all') {
-			const url = new URL(page.url);
+			const url = new URL(page.url.href);
 			url.searchParams.delete('tag');
 			url.searchParams.set('page', '1');
-			void goto(url, { keepFocus: true, noScroll: false });
+			void goto(url);
 			return;
 		}
-		const url = new URL(page.url);
+		const url = new URL(page.url.href);
 		url.searchParams.set('tag', slug);
 		url.searchParams.set('page', '1');
-		void goto(url, { keepFocus: true, noScroll: false });
+		void goto(url);
 	}
 
 	function handleCategorySelect(event: Event) {
@@ -100,17 +100,17 @@
 	}
 
 	function clearFilters() {
-		const url = new URL(page.url);
+		const url = new URL(page.url.href);
 		url.searchParams.delete('category');
 		url.searchParams.delete('tag');
 		url.searchParams.set('page', '1');
-		void goto(url, { keepFocus: true, noScroll: false });
+		void goto(url);
 	}
 
 	function goToPage(num: number) {
-		const url = new URL(page.url);
+		const url = new URL(page.url.href);
 		url.searchParams.set('page', String(num));
-		void goto(url, { keepFocus: true, noScroll: false });
+		void goto(url);
 	}
 
 	onMount(() => {

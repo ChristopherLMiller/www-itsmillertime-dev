@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { scrollY } from 'svelte/reactivity/window';
-	import { watchFooterVersionBar } from '$lib/utils/footer-version-bar';
+	import { watchFooterVersionBar } from '#lib/utils/footer-version-bar/index.ts';
 
 	/** Start fading in after this many pixels scrolled. */
 	const FADE_START = 240;

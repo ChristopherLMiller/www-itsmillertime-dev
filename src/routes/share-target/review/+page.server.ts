@@ -1,17 +1,17 @@
-import { dev } from '$app/environment';
-import { getMergedSessionUser, isAdminRole } from '$lib/auth/requireAdmin.server';
-import { createPayloadInnerFetch } from '$lib/payload';
+import { dev } from '$app/env';
+import { getMergedSessionUser, isAdminRole } from '#lib/auth/requireAdmin.server.ts';
+import { createPayloadInnerFetch } from '#lib/payload.ts';
 import {
 	deleteDraft,
 	readDraftFile,
 	readDraftMeta,
 	SHARE_TARGET_DRAFT_COOKIE
-} from '$lib/share-target/draft.server';
-import { uploadForDestination } from '$lib/share-target/payload-upload.server';
+} from '#lib/share-target/draft.server.ts';
+import { uploadForDestination } from '#lib/share-target/payload-upload.server.ts';
 import {
 	SHARE_TARGET_FLASH_COOKIE,
 	type ShareTargetDestination
-} from '$lib/share-target/destination';
+} from '#lib/share-target/destination.ts';
 import { fail, redirect } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
 

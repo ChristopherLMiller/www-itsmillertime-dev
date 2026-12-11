@@ -1,27 +1,27 @@
 <script lang="ts">
-	import { browser } from '$app/environment';
-	import { invalidate, replaceState } from '$app/navigation';
+	import { browser } from '$app/env';
+	import { invalidate, goto } from '$app/navigation';
 	import { page } from '$app/state';
-	import { PUBLIC_PAYLOAD_URL } from '$env/static/public';
-	import { isAdminRole } from '$lib/auth/isAdminRole';
-	import Panel from '$lib/components/Panel';
-	import GalleryAlbumHeader from '$lib/components/gallery/GalleryAlbumHeader';
-	import GalleryAlbumPolaroid from '$lib/components/gallery/GalleryAlbumPolaroid';
-	import Lightbox from '$lib/components/gallery/Lightbox';
-	import GalleryLightboxContent from '$lib/components/gallery/GalleryLightboxContent';
-	import { galleryAlbumQueryOptions, queryKeys } from '$lib/query/queries';
-	import { queryPersistRestored, seedServerQueryData } from '$lib/query/seedServerQuery';
-	import { pageMetaOverride } from '$lib/stores/pageMeta';
+	import { PUBLIC_PAYLOAD_URL } from '$app/env/public';
+	import { isAdminRole } from '#lib/auth/isAdminRole.ts';
+	import Panel from '#lib/components/Panel/index.ts';
+	import GalleryAlbumHeader from '#lib/components/gallery/GalleryAlbumHeader/index.ts';
+	import GalleryAlbumPolaroid from '#lib/components/gallery/GalleryAlbumPolaroid/index.ts';
+	import Lightbox from '#lib/components/gallery/Lightbox/index.ts';
+	import GalleryLightboxContent from '#lib/components/gallery/GalleryLightboxContent/index.ts';
+	import { galleryAlbumQueryOptions, queryKeys } from '#lib/query/queries.ts';
+	import { queryPersistRestored, seedServerQueryData } from '#lib/query/seedServerQuery.ts';
+	import { pageMetaOverride } from '#lib/stores/pageMeta.ts';
 	import {
 		isShopListingPointer,
 		mergeGalleryGridMedia,
 		type GalleryGridMedia
-	} from '$lib/utils/gallery-image-display';
-	import { buildGalleryImagePageMeta } from '$lib/utils/gallery-image-seo';
-	import { fetchGalleryImageFullForLightbox } from '$lib/utils/gallery-image-full-fetch';
-	import { cssAspectRatioFromDimensions } from '$lib/utils/aspect-ratio';
-	import { masonryPack } from '$lib/utils/masonry-pack';
-	import type { GalleryAlbum } from '$lib/types/payload-types';
+	} from '#lib/utils/gallery-image-display/index.ts';
+	import { buildGalleryImagePageMeta } from '#lib/utils/gallery-image-seo/index.ts';
+	import { fetchGalleryImageFullForLightbox } from '#lib/utils/gallery-image-full-fetch/index.ts';
+	import { cssAspectRatioFromDimensions } from '#lib/utils/aspect-ratio/index.ts';
+	import { masonryPack } from '#lib/utils/masonry-pack/index.ts';
+	import type { GalleryAlbum } from '#lib/types/payload-types.ts';
 	import { createQuery, useQueryClient } from '@tanstack/svelte-query';
 
 	const IMAGE_BATCH_SIZE = 30;
@@ -41,8 +41,8 @@
 	const albumData = $derived(
 		query.isPlaceholderData ? data.initialGallery : (query.data ?? data.initialGallery)
 	);
-	const gallery = $derived(albumData.gallery);
 
+	const gallery = $derived(albumData.gallery);
 	const isRestricted = $derived(
 		gallery.settings?.isNsfw === true || gallery.settings?.visibility !== 'ALL'
 	);
@@ -146,22 +146,26 @@
 
 	function setSelectedUrl(selectedId: number | null) {
 		if (!browser) return;
-		const nextUrl = new URL(page.url);
+		const nextUrl = new URL(page.url.href);
 		if (selectedId == null) {
 			nextUrl.searchParams.delete('selected');
 		} else {
 			nextUrl.searchParams.set('selected', String(selectedId));
 		}
-		replaceState(`${nextUrl.pathname}${nextUrl.search}${nextUrl.hash}`, page.state);
+		goto(`${nextUrl.pathname}${nextUrl.search}${nextUrl.hash}`, {
+			shallow: true,
+			replace: true,
+			state: page.state
+		});
 	}
 
 	const visibleSlots = $derived(
 		galleryImageSlots.filter((s) => !(nsfwPref === 'hide' && s.isNsfw))
 	);
-
 	const galleryImages = $derived(
 		visibleSlots.map((s) => slotMedia[s.id]).filter((m): m is GalleryGridMedia => m != null)
 	);
+
 	/** Lightbox can show a deep-linked photo before its album page has been slotted. */
 	const lightboxImages = $derived.by((): GalleryGridMedia[] => {
 		const pin = pinnedLightboxFileMediaId;
@@ -491,6 +495,7 @@
 					slot.height ?? undefined,
 					3 / 4
 				)}
+
 				<div class="gallery-grid__item">
 					<div class="gallery-grid__tilt" style:transform="rotate({rotation}deg)">
 						<GalleryAlbumPolaroid

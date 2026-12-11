@@ -1,8 +1,8 @@
-import { browser } from '$app/environment';
-import { isBrowserOnline } from '$lib/utils/online';
-import { hasBetterAuthCookie } from '$lib/auth/hasBetterAuthCookie';
-import { sessionFromAuthResponses } from '$lib/auth/mergePayloadUser';
-import type { SessionShape } from '$lib/auth/sessionShape';
+import { browser } from '$app/env';
+import { isBrowserOnline } from '#lib/utils/online.ts';
+import { hasBetterAuthCookie } from '#lib/auth/hasBetterAuthCookie.ts';
+import { sessionFromAuthResponses } from '#lib/auth/mergePayloadUser.ts';
+import type { SessionShape } from '#lib/auth/sessionShape.ts';
 
 export type { SessionShape };
 
@@ -37,7 +37,6 @@ export async function loadSession(
 		const mePromise = hasBetterAuthCookie(cookie)
 			? fetchMe().catch(() => null)
 			: Promise.resolve(null);
-
 		const [sessionResponse, meResponse] = await Promise.all([
 			fetch('/api/auth/get-session', sessionInit),
 			mePromise

@@ -1,10 +1,10 @@
 <script lang="ts">
-	import Image from '$lib/components/Image';
-	import type { Media, Post, PostsTag } from '$lib/types/payload-types';
+	import Image from '#lib/components/Image/index.ts';
+	import type { Media, Post, PostsTag } from '#lib/types/payload-types.ts';
 	import NewspaperDraftBadge from '../NewspaperDraftBadge/NewspaperDraftBadge.svelte';
 	import NewspaperLeadNoImage from '../NewspaperLeadNoImage/NewspaperLeadNoImage.svelte';
 	import NewspaperLeadWithImage from '../NewspaperLeadWithImage/NewspaperLeadWithImage.svelte';
-	import { getFirstParagraph } from '$lib/utils/getFirstParagraph';
+	import { getFirstParagraph } from '#lib/utils/getFirstParagraph/index.ts';
 
 	interface Props {
 		articles: Post[] | null;

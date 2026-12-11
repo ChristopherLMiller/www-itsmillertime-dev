@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { authClient } from '$lib/auth/client';
-	import { sanitizeLogoutReturnUrl } from '$lib/auth/returnTo';
+	import { authClient } from '#lib/auth/client.ts';
+	import { sanitizeLogoutReturnUrl } from '#lib/auth/returnTo.ts';
 	import { page } from '$app/state';
 	import { onMount } from 'svelte';
 

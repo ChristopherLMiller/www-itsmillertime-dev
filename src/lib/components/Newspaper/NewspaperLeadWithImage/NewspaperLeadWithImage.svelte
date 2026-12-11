@@ -1,13 +1,13 @@
 <script lang="ts">
-	import Image from '$lib/components/Image';
-	import NodeRenderer from '$lib/components/NodeRenderer';
-	import type { Media, Post, PostsTag } from '$lib/types/payload-types';
+	import Image from '#lib/components/Image/index.ts';
+	import NodeRenderer from '#lib/components/NodeRenderer/index.ts';
+	import type { Media, Post, PostsTag } from '#lib/types/payload-types.ts';
 	import {
 		paragraphNodeToPlainTextOnly,
 		processLexicalNode,
 		stripFirstCharacterFromParagraphNode
-	} from '$lib/utils/lexicalProcessNode';
-	import { getLexicalParagraphsUpToWords } from '$lib/utils/lexicalParagraphsUpToWords';
+	} from '#lib/utils/lexicalProcessNode/index.ts';
+	import { getLexicalParagraphsUpToWords } from '#lib/utils/lexicalParagraphsUpToWords/index.ts';
 	import NewspaperDraftBadge from '../NewspaperDraftBadge/NewspaperDraftBadge.svelte';
 	import { NEWSPAPER_LEAD_MAX_WORDS } from '../newspaperLeadConstants';
 

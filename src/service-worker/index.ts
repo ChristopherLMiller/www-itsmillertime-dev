@@ -1,18 +1,20 @@
-/// <reference no-default-lib="true" />
-/// <reference lib="esnext" />
-/// <reference lib="webworker" />
-/// <reference types="@sveltejs/kit" />
-
-import { build, files, version } from '$service-worker';
+import { version } from '$app/env';
+import { assets, immutable } from '$app/manifest';
+import { asset } from '$app/paths';
+import type { AssetPath } from '$app/types';
 
 const sw = self as unknown as ServiceWorkerGlobalScope;
 
 const CACHE = `articles-offline-${version}`;
 
 /** OG / server-only assets in `static/` — do not precache (multi‑MB). */
-const PRECACHE_EXCLUDE = new Set(['/logo-new.png', '/ImpactLabel-lVYZ.ttf']);
+const PRECACHE_EXCLUDE = new Set(['logo-new.png', 'ImpactLabel-lVYZ.ttf']);
 
-const ASSETS = [...build, ...files].filter((path) => !PRECACHE_EXCLUDE.has(path));
+/** Build output and `static/` files, as URLs (`$app/manifest` paths are base-relative). */
+const ASSETS = [
+	...immutable.map(({ path }) => asset(path as AssetPath)),
+	...assets.filter(({ path }) => !PRECACHE_EXCLUDE.has(path)).map(({ path }) => asset(path))
+];
 
 const SW_PRECACHE_ARTICLES = 'PRECACHE_ARTICLES';
 const SW_PRECACHE_PATHS = 'PRECACHE_PATHS';
@@ -130,9 +132,9 @@ sw.addEventListener('install', (event) => {
 		(async () => {
 			const cache = await caches.open(CACHE);
 
-			for (const asset of ASSETS) {
+			for (const url of ASSETS) {
 				try {
-					await cache.add(asset);
+					await cache.add(url);
 				} catch {
 					// One failed asset should not reject the whole install.
 				}

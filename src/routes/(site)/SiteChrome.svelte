@@ -1,21 +1,21 @@
 <script lang="ts">
-	import { browser } from '$app/environment';
+	import { browser } from '$app/env';
 	import { createQuery, useQueryClient } from '@tanstack/svelte-query';
-	import NavigationProgress from '$lib/components/NavigationProgress';
-	import NowPlayingLazy from '$lib/components/NowPlaying/NowPlayingLazy.svelte';
-	import Footer from '$lib/components/Footer';
-	import Header from '$lib/components/Header';
-	import Meta from '$lib/components/meta/Meta';
-	import Navigation from '$lib/components/navigation/Navigation';
-	import GrungeOverlay from '$lib/components/GrungeOverlay';
-	import TopBar from '$lib/components/TopBar';
-	import ScrollToTop from '$lib/components/ScrollToTop';
-	import ToastHost from '$lib/components/Toast/ToastHost.svelte';
-	import type { LayoutCacheData } from '$lib/cache/layoutCache';
-	import { subscribeToCmsEvents } from '$lib/cms-events/subscribe';
-	import { layoutQueryOptions, queryKeys } from '$lib/query/queries';
-	import { queryPersistRestored, seedServerQueryData } from '$lib/query/seedServerQuery';
-	import { setSiteLayoutContext } from '$lib/query/siteLayoutContext';
+	import NavigationProgress from '#lib/components/NavigationProgress/index.ts';
+	import NowPlayingLazy from '#lib/components/NowPlaying/NowPlayingLazy.svelte';
+	import Footer from '#lib/components/Footer/index.ts';
+	import Header from '#lib/components/Header/index.ts';
+	import Meta from '#lib/components/meta/Meta/index.ts';
+	import Navigation from '#lib/components/navigation/Navigation/index.ts';
+	import GrungeOverlay from '#lib/components/GrungeOverlay/index.ts';
+	import TopBar from '#lib/components/TopBar/index.ts';
+	import ScrollToTop from '#lib/components/ScrollToTop/index.ts';
+	import ToastHost from '#lib/components/Toast/ToastHost.svelte';
+	import type { LayoutCacheData } from '#lib/cache/layoutCache.ts';
+	import { subscribeToCmsEvents } from '#lib/cms-events/subscribe.ts';
+	import { layoutQueryOptions, queryKeys } from '#lib/query/queries.ts';
+	import { queryPersistRestored, seedServerQueryData } from '#lib/query/seedServerQuery.ts';
+	import { setSiteLayoutContext } from '#lib/query/siteLayoutContext.ts';
 	import type { Snippet } from 'svelte';
 
 	interface Props {

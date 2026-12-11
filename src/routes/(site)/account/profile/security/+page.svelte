@@ -1,18 +1,18 @@
 <script lang="ts">
-	import { invalidateAll } from '$app/navigation';
+	import { refreshAll } from '$app/navigation';
 	import { page } from '$app/state';
-	import { env } from '$env/dynamic/public';
-	import { authErrorMessage } from '$lib/account/authMessage';
-	import { formatDateTime } from '$lib/account/format';
-	import { mergeProfileUser } from '$lib/account/profileUser';
+	import { PUBLIC_AUTHENTIK_URL } from '$app/env/public';
+	import { authErrorMessage } from '#lib/account/authMessage.ts';
+	import { formatDateTime } from '#lib/account/format.ts';
+	import { mergeProfileUser } from '#lib/account/profileUser.ts';
 	import {
 		parseAuthSession,
 		sessionIdentity,
 		type AuthSessionView
-	} from '$lib/account/sessionView';
-	import { authClient } from '$lib/auth/client';
-	import AccountField from '$lib/components/account/AccountField.svelte';
-	import AccountMessage from '$lib/components/account/AccountMessage.svelte';
+	} from '#lib/account/sessionView.ts';
+	import { authClient } from '#lib/auth/client.ts';
+	import AccountField from '#lib/components/account/AccountField.svelte';
+	import AccountMessage from '#lib/components/account/AccountMessage.svelte';
 	import { onMount } from 'svelte';
 	import type { PageData } from './$types';
 
@@ -21,7 +21,7 @@
 	const user = $derived(mergeProfileUser(page.data.session?.user, data.profileUser));
 	const currentSess = $derived(parseAuthSession(page.data.session?.session) ?? data.currentSession);
 	const currentId = $derived(sessionIdentity(currentSess));
-	const authentikUrl = $derived(env.PUBLIC_AUTHENTIK_URL?.replace(/\/$/, '') || null);
+	const authentikUrl = $derived(PUBLIC_AUTHENTIK_URL?.replace(/\/$/, '') || null);
 
 	let sessions = $state<AuthSessionView[]>([]);
 	let sessionsLoading = $state(true);
@@ -230,7 +230,7 @@
 			mfaPassword = '';
 			totpUri = null;
 			mfaNote = 'Authenticator MFA is on for this account.';
-			await invalidateAll();
+			await refreshAll();
 		} catch (err) {
 			mfaError = err instanceof Error ? err.message : 'Could not verify MFA.';
 		} finally {
@@ -253,7 +253,7 @@
 			backupCodes = [];
 			totpUri = null;
 			mfaNote = 'Authenticator MFA is off.';
-			await invalidateAll();
+			await refreshAll();
 		} catch (err) {
 			mfaError = err instanceof Error ? err.message : 'Could not disable MFA.';
 		} finally {

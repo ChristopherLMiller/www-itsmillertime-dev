@@ -1,5 +1,5 @@
 <script lang="ts">
-	import Panel from '$lib/components/Panel';
+	import Panel from '#lib/components/Panel/index.ts';
 	import type { PageData } from './$types';
 
 	let { data }: { data: PageData } = $props();

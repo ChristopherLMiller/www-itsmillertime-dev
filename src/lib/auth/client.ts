@@ -1,7 +1,7 @@
 import { createAuthClient } from 'better-auth/svelte';
 import { inferAdditionalFields, twoFactorClient } from 'better-auth/client/plugins';
-import { browser } from '$app/environment';
-import { AUTHENTIK_PROVIDER_ID } from '$lib/auth/authentik-constants';
+import { browser } from '$app/env';
+import { AUTHENTIK_PROVIDER_ID } from '#lib/auth/authentik-constants.ts';
 
 export { AUTHENTIK_PROVIDER_ID };
 

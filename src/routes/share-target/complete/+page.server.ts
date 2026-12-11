@@ -1,8 +1,8 @@
 import { error, redirect } from '@sveltejs/kit';
-import { getMergedSessionUser, isAdminRole } from '$lib/auth/requireAdmin.server';
-import { getPayloadSDK } from '$lib/payload/sdk.server';
-import { getMediaUrl } from '$lib/utils/media-url';
-import type { GalleryImage, Media } from '$lib/types/payload-types';
+import { getMergedSessionUser, isAdminRole } from '#lib/auth/requireAdmin.server.ts';
+import { getPayloadSDK } from '#lib/payload/sdk.server.ts';
+import { getMediaUrl } from '#lib/utils/media-url/index.ts';
+import type { GalleryImage, Media } from '#lib/types/payload-types.ts';
 import type { PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async (event) => {

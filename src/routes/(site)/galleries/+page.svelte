@@ -1,16 +1,16 @@
 <script lang="ts">
-	import { browser } from '$app/environment';
+	import { browser } from '$app/env';
 	import { goto, invalidate, beforeNavigate } from '$app/navigation';
 	import { page } from '$app/state';
-	import FilmStrip from '$lib/components/gallery/FilmStrip';
-	import Paginator from '$lib/components/Paginator';
-	import GalleryLandingPolaroidStack from '$lib/components/gallery/GalleryLandingPolaroidStack';
-	import { galleriesListQueriesMatch } from '$lib/cache/galleryCache';
-	import { galleriesListQueryOptions, queryKeys } from '$lib/query/queries';
-	import { queryPersistRestored, seedServerQueryData } from '$lib/query/seedServerQuery';
-	import { cssAspectRatioFromDimensions } from '$lib/utils/aspect-ratio';
-	import { masonryPack } from '$lib/utils/masonry-pack';
-	import type { Media } from '$lib/types/payload-types';
+	import FilmStrip from '#lib/components/gallery/FilmStrip/index.ts';
+	import Paginator from '#lib/components/Paginator/index.ts';
+	import GalleryLandingPolaroidStack from '#lib/components/gallery/GalleryLandingPolaroidStack/index.ts';
+	import { galleriesListQueriesMatch } from '#lib/cache/galleryCache.ts';
+	import { galleriesListQueryOptions, queryKeys } from '#lib/query/queries.ts';
+	import { queryPersistRestored, seedServerQueryData } from '#lib/query/seedServerQuery.ts';
+	import { cssAspectRatioFromDimensions } from '#lib/utils/aspect-ratio/index.ts';
+	import { masonryPack } from '#lib/utils/masonry-pack/index.ts';
+	import type { Media } from '#lib/types/payload-types.ts';
 	import { createQuery, useQueryClient } from '@tanstack/svelte-query';
 	import { SvelteMap } from 'svelte/reactivity';
 
@@ -37,12 +37,12 @@
 	const listMeta = $derived(list?.meta);
 
 	const nsfwPref = $derived((page.data.session?.user?.nsfwFiltering ?? '').toLowerCase());
+
 	const filteredGalleries = $derived(
 		nsfwPref === 'hide' ? galleries.filter((g) => !g.settings?.isNsfw) : galleries
 	);
 
 	const perPageOptions = [6, 12, 15, 24, 48];
-
 	const selectedCategory = $derived(page.url.searchParams.get('category') || '');
 	const selectedTag = $derived(page.url.searchParams.get('tag') || '');
 	let selectedPerPage = $state(Number(page.url.searchParams.get('limit')) || 15);
@@ -171,7 +171,7 @@
 	}
 
 	function getCategoryHref(slug: string): string {
-		const url = new URL(page.url);
+		const url = new URL(page.url.href);
 		if (slug) {
 			url.searchParams.set('category', slug);
 		} else {
@@ -183,7 +183,7 @@
 	}
 
 	function getTagHref(slug: string): string {
-		const url = new URL(page.url);
+		const url = new URL(page.url.href);
 		if (slug) {
 			url.searchParams.set('tag', slug);
 		} else {
@@ -199,7 +199,7 @@
 		const url = new URL(window.location.href);
 		url.searchParams.set('limit', newLimit);
 		url.searchParams.set('page', '1');
-		await goto(url.toString(), { keepFocus: true, noScroll: false });
+		await goto(url.toString());
 	}
 
 	function isImageNsfw(doc: unknown): boolean {
@@ -255,7 +255,9 @@
 	});
 
 	if (browser) {
-		beforeNavigate(() => {
+		beforeNavigate(({ shallow, type }) => {
+			if (shallow && type === 'goto') return;
+
 			cancelPendingPreloads();
 		});
 	}

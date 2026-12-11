@@ -1,6 +1,6 @@
 <script lang="ts">
-	import Lexical from '$lib/components/Lexical';
-	import type { LexicalEditorState } from '$lib/lexical/types';
+	import Lexical from '#lib/components/Lexical/index.ts';
+	import type { LexicalEditorState } from '#lib/lexical/types.ts';
 	import { slide } from 'svelte/transition';
 
 	type TimelineCardProps = {

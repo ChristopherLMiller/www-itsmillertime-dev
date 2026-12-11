@@ -1,9 +1,9 @@
 <script lang="ts">
-	import Image from '$lib/components/Image';
-	import GalleryMediaPlayer from '$lib/components/gallery/GalleryMediaPlayer';
-	import { displayableImageTitle } from '$lib/utils/gallery-image-display';
-	import { isVideoMedia } from '$lib/utils/media-url';
-	import type { Media } from '$lib/types/payload-types';
+	import Image from '#lib/components/Image/index.ts';
+	import GalleryMediaPlayer from '#lib/components/gallery/GalleryMediaPlayer/index.ts';
+	import { displayableImageTitle } from '#lib/utils/gallery-image-display/index.ts';
+	import { isVideoMedia } from '#lib/utils/media-url/index.ts';
+	import type { Media } from '#lib/types/payload-types.ts';
 
 	type PolaroidProps = {
 		media: Media;

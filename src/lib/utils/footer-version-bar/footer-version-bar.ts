@@ -1,4 +1,4 @@
-import { browser } from '$app/environment';
+import { browser } from '$app/env';
 
 const FOOTER_VERSION_SELECTOR = '[data-site-footer-version]';
 const HTML_CLASS = 'footer-version-bar-visible';

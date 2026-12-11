@@ -1,4 +1,4 @@
-import { env as pub } from '$env/dynamic/public';
+import { PUBLIC_SHOP_URL } from '$app/env/public';
 
 export const CART_COOKIE = '_medusa_cart_id';
 export const CART_COOKIE_MAX_AGE = 60 * 60 * 24 * 30;
@@ -13,7 +13,7 @@ export function cartCookieDomain(host: string): string | undefined {
 }
 
 export function shopCartUrl(cartId: string): string | null {
-	const shopUrl = (pub.PUBLIC_SHOP_URL ?? '').replace(/\/$/, '');
+	const shopUrl = (PUBLIC_SHOP_URL ?? '').replace(/\/$/, '');
 	if (!shopUrl) return null;
 	return `${shopUrl}/cart?cart_id=${encodeURIComponent(cartId)}`;
 }

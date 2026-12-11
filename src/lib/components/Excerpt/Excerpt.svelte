@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { getFirstParagraph } from '$lib/utils/getFirstParagraph';
-	import Image from '$lib/components/Image';
+	import { getFirstParagraph } from '#lib/utils/getFirstParagraph/index.ts';
+	import Image from '#lib/components/Image/index.ts';
 	let { item } = $props();
 	const featuredImage = $derived(item?.featuredImage);
 </script>

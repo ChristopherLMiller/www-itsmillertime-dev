@@ -4,14 +4,14 @@ import {
 	CART_COOKIE_MAX_AGE,
 	cartCookieDomain,
 	shopCartUrl
-} from '$lib/commerce/cart-http.server';
+} from '#lib/commerce/cart-http.server.ts';
 import {
 	cartQuantity,
 	isPaymentSessionStuckError,
 	mergeCartLines,
 	parseCartAddBody,
 	type CartLine
-} from '$lib/commerce/cart-items';
+} from '#lib/commerce/cart-items.ts';
 import {
 	addLineItem,
 	cartHasPaymentSessions,
@@ -20,7 +20,7 @@ import {
 	getCart,
 	getStoreConfig,
 	linesFromStoreCart
-} from '$lib/medusa/store.server';
+} from '#lib/medusa/store.server.ts';
 import type { RequestHandler } from './$types';
 
 /**

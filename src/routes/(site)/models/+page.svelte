@@ -1,31 +1,29 @@
 <script lang="ts">
-	import { browser } from '$app/environment';
+	import { browser } from '$app/env';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { createQuery, useQueryClient } from '@tanstack/svelte-query';
-	import { modelsListQueriesMatch } from '$lib/cache/modelCache';
-	import ModelCard from '$lib/components/ModelCard';
-	import Paginator from '$lib/components/Paginator';
+	import { modelsListQueriesMatch } from '#lib/cache/modelCache.ts';
+	import ModelCard from '#lib/components/ModelCard/index.ts';
+	import Paginator from '#lib/components/Paginator/index.ts';
 	import {
 		DEFAULT_MODEL_SORT,
 		MODEL_SORT_OPTIONS,
 		normalizeModelSort,
 		normalizeModelStatus
-	} from '$lib/models/filters';
-	import { modelsListQueryOptions, queryKeys } from '$lib/query/queries';
-	import { queryPersistRestored, seedServerQueryData } from '$lib/query/seedServerQuery';
-	import { masonryPack } from '$lib/utils/masonry-pack';
+	} from '#lib/models/filters.ts';
+	import { modelsListQueryOptions, queryKeys } from '#lib/query/queries.ts';
+	import { queryPersistRestored, seedServerQueryData } from '#lib/query/seedServerQuery.ts';
+	import { masonryPack } from '#lib/utils/masonry-pack/index.ts';
 	import type { PageProps } from './$types';
 
 	const { data }: PageProps = $props();
 	const queryClient = useQueryClient();
-
 	const includeNotStarted = $derived(
 		data.includeNotStarted ||
 			(!!page.data.session?.user &&
 				(page.data.session?.user?.role as string[] | undefined)?.includes('admin'))
 	);
-
 	const query = createQuery(() =>
 		modelsListQueryOptions(
 			data.query,
@@ -83,7 +81,7 @@
 	);
 
 	async function updateParam(key: string, value: string, resetPage = true) {
-		const url = new URL(page.url);
+		const url = new URL(page.url.href);
 		if (value) {
 			url.searchParams.set(key, value);
 		} else {
@@ -96,7 +94,7 @@
 		if (resetPage) {
 			url.searchParams.set('page', '1');
 		}
-		await goto(`${url.pathname}${url.search}`, { keepFocus: true, noScroll: true });
+		await goto(`${url.pathname}${url.search}`, { reset: false });
 	}
 
 	async function handleSelectChange(key: string, event: Event) {
@@ -105,12 +103,12 @@
 	}
 
 	async function clearFilters() {
-		const url = new URL(page.url);
+		const url = new URL(page.url.href);
 		for (const key of ['manufacturer', 'scale', 'status', 'tag', 'tags', 'sort']) {
 			url.searchParams.delete(key);
 		}
 		url.searchParams.set('page', '1');
-		await goto(`${url.pathname}${url.search}`, { keepFocus: true, noScroll: true });
+		await goto(`${url.pathname}${url.search}`, { reset: false });
 	}
 </script>
 

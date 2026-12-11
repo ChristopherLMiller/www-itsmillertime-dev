@@ -1,4 +1,4 @@
-import { env } from '$env/dynamic/private';
+import { SETTINGS_ENCRYPTION_KEY } from '$app/env/private';
 import { createCipheriv, createDecipheriv, createHash, randomBytes } from 'node:crypto';
 
 /** AES-256-GCM. Same SETTINGS_ENCRYPTION_KEY as CMS. Format: enc:v1:<iv>.<ciphertext>.<tag> */
@@ -16,7 +16,7 @@ export function isEncryptedSecret(value: string): boolean {
 }
 
 function keyFromEnv(): Buffer {
-	const raw = env.SETTINGS_ENCRYPTION_KEY?.trim();
+	const raw = SETTINGS_ENCRYPTION_KEY?.trim();
 	if (!raw) {
 		throw new SettingsEncryptionError(
 			'SETTINGS_ENCRYPTION_KEY is not set. Add a 64-char hex key on CMS and www.'
@@ -29,7 +29,7 @@ function keyFromEnv(): Buffer {
 }
 
 export function hasSettingsEncryptionKey(): boolean {
-	return Boolean(env.SETTINGS_ENCRYPTION_KEY?.trim());
+	return Boolean(SETTINGS_ENCRYPTION_KEY?.trim());
 }
 
 export function encryptSecret(plain: string): string {

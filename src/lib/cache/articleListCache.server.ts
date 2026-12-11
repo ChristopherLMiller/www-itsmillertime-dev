@@ -3,10 +3,10 @@ import {
 	type ArticlesListCacheData,
 	type ArticlesListPagination,
 	type ArticlesListQuery
-} from '$lib/cache/articleCache';
-import { getPayloadSDK } from '$lib/payload/sdk.server';
-import type { Post, PostsCategory, PostsTag } from '$lib/types/payload-types';
-import { getLexicalParagraphsUpToWords } from '$lib/utils/lexicalParagraphsUpToWords';
+} from '#lib/cache/articleCache.ts';
+import { getPayloadSDK } from '#lib/payload/sdk.server.ts';
+import type { Post, PostsCategory, PostsTag } from '#lib/types/payload-types.ts';
+import { getLexicalParagraphsUpToWords } from '#lib/utils/lexicalParagraphsUpToWords/index.ts';
 
 export type ArticlesListLoadOptions = {
 	/** When true, also include never-published drafts (admin preview). */

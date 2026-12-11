@@ -1,4 +1,4 @@
-import type { Post, PostsCategory, PostsTag } from '$lib/types/payload-types';
+import type { Post, PostsCategory, PostsTag } from '#lib/types/payload-types.ts';
 
 /** Default query parameters applied when URL params are omitted. */
 export const ARTICLES_LIST_DEFAULTS = {

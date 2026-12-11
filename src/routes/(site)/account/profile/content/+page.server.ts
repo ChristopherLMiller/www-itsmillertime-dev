@@ -4,10 +4,10 @@ import {
 	allowedUserMatches,
 	describeContentAlbum,
 	type ContentAlbumView
-} from '$lib/account/contentAlbums';
-import { getPayloadSDK } from '$lib/payload/sdk.server';
-import type { GalleryAlbum, GalleryAlbumsSelect } from '$lib/types/payload-types';
-import { mediaRequiresAuthProxy } from '$lib/utils/gallery-access';
+} from '#lib/account/contentAlbums.ts';
+import { getPayloadSDK } from '#lib/payload/sdk.server.ts';
+import type { GalleryAlbum, GalleryAlbumsSelect } from '#lib/types/payload-types.ts';
+import { mediaRequiresAuthProxy } from '#lib/utils/gallery-access/index.ts';
 
 export const load: PageServerLoad = async ({ fetch, request, parent }) => {
 	const { profileUser } = await parent();

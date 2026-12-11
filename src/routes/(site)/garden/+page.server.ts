@@ -1,4 +1,4 @@
-import { loadGardensListPageData } from '$lib/cache/gardenCache.server';
+import { loadGardensListPageData } from '#lib/cache/gardenCache.server.ts';
 import type { PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ fetch, request }) => {

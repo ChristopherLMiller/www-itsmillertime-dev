@@ -1,8 +1,8 @@
 <script lang="ts">
-	import { addVariantToCart } from '$lib/commerce/add-to-cart';
-	import { cartUi } from '$lib/commerce/cart-session.svelte';
-	import { SHOP_CART_WINDOW } from '$lib/commerce/cart-session';
-	import { formatUsd } from '$lib/commerce/shop-offers';
+	import { addVariantToCart } from '#lib/commerce/add-to-cart.ts';
+	import { cartUi } from '#lib/commerce/cart-session.svelte.ts';
+	import { SHOP_CART_WINDOW } from '#lib/commerce/cart-session.ts';
+	import { formatUsd } from '#lib/commerce/shop-offers.ts';
 
 	interface Props {
 		variantId: string;

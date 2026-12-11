@@ -1,6 +1,6 @@
 <script lang="ts">
-	import Lightbox from '$lib/components/gallery/Lightbox';
-	import type { Media } from '$lib/types/payload-types';
+	import Lightbox from '#lib/components/gallery/Lightbox/index.ts';
+	import type { Media } from '#lib/types/payload-types.ts';
 
 	let {
 		images,

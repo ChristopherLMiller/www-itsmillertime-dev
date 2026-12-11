@@ -1,13 +1,13 @@
 import { json } from '@sveltejs/kit';
-import { CART_COOKIE, shopCartUrl } from '$lib/commerce/cart-http.server';
-import { cartQuantity } from '$lib/commerce/cart-items';
+import { CART_COOKIE, shopCartUrl } from '#lib/commerce/cart-http.server.ts';
+import { cartQuantity } from '#lib/commerce/cart-items.ts';
 import {
 	cartIsCompleted,
 	getCart,
 	getEcommerceEnvironment,
 	getStoreConfig,
 	linesFromStoreCart
-} from '$lib/medusa/store.server';
+} from '#lib/medusa/store.server.ts';
 import type { RequestHandler } from './$types';
 
 /**

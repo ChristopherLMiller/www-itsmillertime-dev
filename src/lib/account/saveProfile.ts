@@ -1,4 +1,4 @@
-import { authClient } from '$lib/auth/client';
+import { authClient } from '#lib/auth/client.ts';
 import { authErrorMessage, jsonErrorMessage } from './authMessage';
 import type { NsfwFiltering } from './types';
 

@@ -1,9 +1,9 @@
 <script lang="ts">
 	import { page } from '$app/state';
-	import NavButton from '$lib/components/navigation/NavButton';
-	import NavLink from '$lib/components/navigation/NavLink';
-	import { filterNavItems } from '$lib/components/navigation/visibility';
-	import { getSiteLayoutContext } from '$lib/query/siteLayoutContext';
+	import NavButton from '#lib/components/navigation/NavButton/index.ts';
+	import NavLink from '#lib/components/navigation/NavLink/index.ts';
+	import { filterNavItems } from '#lib/components/navigation/visibility.ts';
+	import { getSiteLayoutContext } from '#lib/query/siteLayoutContext.ts';
 
 	const siteLayout = getSiteLayoutContext();
 	let navigation = $derived(siteLayout ? siteLayout().navigation : page.data.navigation);

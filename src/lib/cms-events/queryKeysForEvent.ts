@@ -1,4 +1,4 @@
-import type { CmsContentEvent } from '$lib/cms-events/types';
+import type { CmsContentEvent } from '#lib/cms-events/types.ts';
 
 /**
  * TanStack query-key prefixes to invalidate for a CMS collection event.
