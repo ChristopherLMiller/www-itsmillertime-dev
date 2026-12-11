@@ -11,8 +11,10 @@
 	<button
 		class="dropdown-button button-reset"
 		use:anchor={{ id: popoverId, position: ['BOTTOM', 'RIGHT'] }}
-		onclick={() => dropdownDialog && dropdownDialog.showModal()}>{@render button()}</button
+		onclick={() => dropdownDialog && dropdownDialog.showModal()}
 	>
+		{@render button()}
+	</button>
 	<dialog bind:this={dropdownDialog}>
 		{@render children?.()}
 	</dialog>

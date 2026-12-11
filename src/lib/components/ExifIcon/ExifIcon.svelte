@@ -72,8 +72,10 @@
 			font-size="12"
 			font-weight="600"
 			font-family="system-ui, sans-serif"
-			fill="currentColor">+ / −</text
+			fill="currentColor"
 		>
+			+ / −
+		</text>
 	{:else if icon === 'wb'}
 		<circle cx="12" cy="12" r="5" />
 		<path

@@ -16,8 +16,10 @@
 	<a
 		class="headline"
 		href="/articles/{item.slug}"
-		style:view-transition-name={`article-headline-${item.slug}`}>{item.title}</a
+		style:view-transition-name={`article-headline-${item.slug}`}
 	>
+		{item.title}
+	</a>
 	<div class="meta">
 		<div class="pub-date" style:view-transition-name={`article-pub-date-${item.slug}`}>
 			{#if item._status === 'draft'}

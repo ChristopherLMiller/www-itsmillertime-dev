@@ -133,9 +133,9 @@
 <!-- Spacer + fixed bar: sticky nudges on Chrome Android (esp. gallery transforms / overscroll). -->
 <div class="top-bar-spacer" aria-hidden="true"></div>
 <div class="top-bar-element">
-	<a class="top-bar-element__brand" href="/"
-		><strong>I</strong>ts<strong>M</strong>iller<strong>T</strong>ime</a
-	>
+	<a class="top-bar-element__brand" href="/">
+		<strong>I</strong>ts<strong>M</strong>iller<strong>T</strong>ime
+	</a>
 
 	<div class="top-bar-element__end">
 		<CartDock />

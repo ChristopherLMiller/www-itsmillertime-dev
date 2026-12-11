@@ -70,9 +70,10 @@
 					</svg>
 				</span>
 				<span class="album-header__meta-label">Photos</span>
-				<span class="album-header__meta-value"
-					>{imageCount} {imageCount === 1 ? 'photo' : 'photos'}</span
-				>
+				<span class="album-header__meta-value">
+					{imageCount}
+					{imageCount === 1 ? 'photo' : 'photos'}
+				</span>
 			</div>
 
 			{#if dateFormatted}
