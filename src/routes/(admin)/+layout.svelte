@@ -22,7 +22,7 @@
 			items: [
 				{ href: '/admin/settings/ai', title: 'AI' },
 				{ href: '/admin/settings/email', title: 'Email' },
-				{ href: '/admin/settings/lastfm', title: 'Last.fm' }
+				{ href: '/admin/settings/listenbrainz', title: 'ListenBrainz' }
 			]
 		},
 		{

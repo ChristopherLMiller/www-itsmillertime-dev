@@ -1,13 +1,13 @@
 <script lang="ts">
 	import { onDestroy } from 'svelte';
-	import LastFmNowPlaying from '$lib/components/LastFmNowPlaying';
+	import NowPlaying from '$lib/components/NowPlaying';
 
 	const origFetch = globalThis.fetch.bind(globalThis);
 	globalThis.fetch = (
 		input: Parameters<typeof globalThis.fetch>[0],
 		init?: Parameters<typeof globalThis.fetch>[1]
 	) => {
-		if (String(input).includes('/api/lastfm/')) {
+		if (String(input).includes('/api/listenbrainz/')) {
 			return Promise.resolve(
 				new Response(
 					JSON.stringify({
@@ -32,4 +32,4 @@
 	});
 </script>
 
-<LastFmNowPlaying showWhenIdle={true} refreshIntervalMs={600_000} />
+<NowPlaying showWhenIdle={true} refreshIntervalMs={600_000} />

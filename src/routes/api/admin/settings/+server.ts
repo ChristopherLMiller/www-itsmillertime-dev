@@ -28,10 +28,12 @@ function parseAi(ai: Record<string, unknown>): SiteSettingsView['ai'] {
 	};
 }
 
-function parseLastfm(lastfm: Record<string, unknown>): SiteSettingsView['lastfm'] {
+function parseListenbrainz(
+	listenbrainz: Record<string, unknown>
+): SiteSettingsView['listenbrainz'] {
 	return {
-		username: typeof lastfm.username === 'string' ? lastfm.username : '',
-		apiKey: typeof lastfm.apiKey === 'string' ? lastfm.apiKey : ''
+		username: typeof listenbrainz.username === 'string' ? listenbrainz.username : '',
+		token: typeof listenbrainz.token === 'string' ? listenbrainz.token : ''
 	};
 }
 
@@ -50,15 +52,15 @@ function parsePatch(body: unknown): SiteSettingsPatch {
 		if (!isRecord(body.ai)) throw error(400, 'Invalid ai settings');
 		patch.ai = parseAi(body.ai);
 	}
-	if ('lastfm' in body) {
-		if (!isRecord(body.lastfm)) throw error(400, 'Invalid lastfm settings');
-		patch.lastfm = parseLastfm(body.lastfm);
+	if ('listenbrainz' in body) {
+		if (!isRecord(body.listenbrainz)) throw error(400, 'Invalid listenbrainz settings');
+		patch.listenbrainz = parseListenbrainz(body.listenbrainz);
 	}
 	if ('email' in body) {
 		if (!isRecord(body.email)) throw error(400, 'Invalid email settings');
 		patch.email = parseEmail(body.email);
 	}
-	if (!patch.ai && !patch.lastfm && !patch.email) {
+	if (!patch.ai && !patch.listenbrainz && !patch.email) {
 		throw error(400, 'No settings to update');
 	}
 	return patch;

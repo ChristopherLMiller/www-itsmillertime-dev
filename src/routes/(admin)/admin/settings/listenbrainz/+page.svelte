@@ -18,11 +18,11 @@
 		errorMessage = null;
 		successMessage = null;
 		try {
-			const saved = await patchSiteSettings({ lastfm: draft.lastfm });
+			const saved = await patchSiteSettings({ listenbrainz: draft.listenbrainz });
 			draft = cloneSiteSettings(saved);
-			successMessage = 'Last.fm settings saved.';
+			successMessage = 'ListenBrainz settings saved.';
 		} catch (err) {
-			errorMessage = err instanceof Error ? err.message : 'Failed to save Last.fm settings.';
+			errorMessage = err instanceof Error ? err.message : 'Failed to save ListenBrainz settings.';
 		} finally {
 			saving = false;
 		}
@@ -30,19 +30,19 @@
 </script>
 
 <svelte:head>
-	<title>Last.fm settings | itsMillerTime.dev</title>
+	<title>ListenBrainz settings | itsMillerTime.dev</title>
 </svelte:head>
 
 <div class="admin-page">
 	{#if data.loadError || !draft}
 		<div class="admin-page__head">
-			<h1>Last.fm</h1>
+			<h1>ListenBrainz</h1>
 		</div>
 		<p class="message error" role="alert">{data.loadError ?? 'Settings are unavailable.'}</p>
 	{:else}
 		<form class="admin-form" onsubmit={save}>
 			<div class="admin-page__head">
-				<h1>Last.fm</h1>
+				<h1>ListenBrainz</h1>
 				<div class="admin-actions">
 					<button type="submit" class="submit-btn" disabled={saving}>
 						{saving ? 'Saving…' : 'Save'}
@@ -58,21 +58,21 @@
 			<section class="admin-block">
 				<h2>Connection</h2>
 				<div class="admin-form--fields">
-					<label class="field" for="lastfm-username">
+					<label class="field" for="listenbrainz-username">
 						<span>Username</span>
 						<input
-							id="lastfm-username"
+							id="listenbrainz-username"
 							type="text"
 							autocomplete="off"
 							spellcheck="false"
-							bind:value={draft.lastfm.username}
+							bind:value={draft.listenbrainz.username}
 							disabled={saving}
 						/>
 					</label>
 					<SecretField
-						id="lastfm-api-key"
-						label="API key"
-						bind:value={draft.lastfm.apiKey}
+						id="listenbrainz-token"
+						label="User token (optional)"
+						bind:value={draft.listenbrainz.token}
 						disabled={saving}
 					/>
 				</div>
