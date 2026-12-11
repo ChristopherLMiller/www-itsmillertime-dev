@@ -12,6 +12,7 @@ import {
 	SHARE_TARGET_FLASH_COOKIE,
 	type ShareTargetDestination
 } from '#lib/share-target/destination.ts';
+import { formText } from '#lib/utils/form-text/form-text.ts';
 import { fail, redirect } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
 
@@ -101,12 +102,12 @@ export const actions = {
 		}
 
 		const fd = await request.formData();
-		const alt = String(fd.get('alt') ?? '').trim();
+		const alt = formText(fd, 'alt');
 		if (!alt) {
 			return fail(400, { error: 'Title / alt text is required.' });
 		}
 
-		const modeRaw = String(fd.get('destinationMode') ?? 'media');
+		const modeRaw = formText(fd, 'destinationMode');
 		const dest: ShareTargetDestination =
 			modeRaw === 'gallery-image' ? { mode: 'gallery-image' } : { mode: 'media' };
 

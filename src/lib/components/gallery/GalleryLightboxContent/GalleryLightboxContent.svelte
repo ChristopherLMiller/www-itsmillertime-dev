@@ -152,6 +152,19 @@
 			: null
 	);
 
+	/**
+	 * Original upload, served through the same-origin media proxy: `<a download>` is ignored
+	 * for cross-origin URLs (the CMS), and the proxy forwards auth for restricted images.
+	 */
+	const originalDownloadHref = $derived(
+		isAdmin && image?.url ? getMediaUrl(image.url, true) : null
+	);
+	const originalFileLabel = $derived(
+		[image?.filename, image?.filesize ? `${(image.filesize / (1024 * 1024)).toFixed(1)} MB` : null]
+			.filter(Boolean)
+			.join(' · ')
+	);
+
 	const isVideo = $derived(image ? isVideoMedia(image) : false);
 	/** Paint `large` first; on error walk medium → small → thumbnail → original. */
 	const paintUrls = $derived(getLightboxPaintUrls(image, useProxy ?? false));
@@ -1614,6 +1627,23 @@
 								</a>
 							</section>
 						{/if}
+						{#if originalDownloadHref}
+							<section class="gallery-lightbox__section">
+								<h3 class="gallery-lightbox__section-title">Original file</h3>
+								{#if originalFileLabel}
+									<p class="gallery-lightbox__section-text gallery-lightbox__original-file">
+										{originalFileLabel}
+									</p>
+								{/if}
+								<a
+									href={originalDownloadHref}
+									download={image?.filename ?? ''}
+									class="gallery-lightbox__cms-edit-link"
+								>
+									Download original
+								</a>
+							</section>
+						{/if}
 						<section class="gallery-lightbox__section">
 							<h3 class="gallery-lightbox__section-title">Engagement</h3>
 							<dl class="gallery-lightbox__metrics">
@@ -2353,6 +2383,10 @@
 		border-color: rgba(255, 255, 255, 0.35);
 		background: rgba(255, 255, 255, 0.12);
 		color: var(--color-white-lightest);
+	}
+
+	.gallery-lightbox__original-file {
+		overflow-wrap: anywhere;
 	}
 
 	.gallery-lightbox__section-text {

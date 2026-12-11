@@ -44,14 +44,12 @@ export function getStoreConfig(): StoreConfig {
 }
 
 async function storeFetch<T>(cfg: StoreConfig, path: string, init?: RequestInit): Promise<T> {
-	const res = await fetch(`${cfg.backendUrl}${path}`, {
-		...init,
-		headers: {
-			'Content-Type': 'application/json',
-			'x-publishable-api-key': cfg.publishableKey,
-			...(init?.headers ?? {})
-		}
-	});
+	// `init.headers` may be a Headers instance or tuple array, which object spread would drop.
+	const headers = new Headers(init?.headers);
+	if (!headers.has('content-type')) headers.set('content-type', 'application/json');
+	headers.set('x-publishable-api-key', cfg.publishableKey);
+
+	const res = await fetch(`${cfg.backendUrl}${path}`, { ...init, headers });
 
 	if (!res.ok) {
 		const text = await res.text().catch(() => '');

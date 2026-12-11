@@ -6,6 +6,7 @@ import {
 	saveDraft
 } from '#lib/share-target/draft.server.ts';
 import { isImageFile } from '#lib/share-target/payload-upload.server.ts';
+import { formText } from '#lib/utils/form-text/form-text.ts';
 import { redirect, type RequestHandler } from '@sveltejs/kit';
 
 function escapeHtml(s: string): string {
@@ -41,9 +42,9 @@ export const POST: RequestHandler = async (event) => {
 	}
 
 	const formData = await request.formData();
-	const title = String(formData.get('title') ?? '').trim();
-	const text = String(formData.get('text') ?? '').trim();
-	const linkUrl = String(formData.get('url') ?? '').trim();
+	const title = formText(formData, 'title');
+	const text = formText(formData, 'text');
+	const linkUrl = formText(formData, 'url');
 
 	const rawFiles = formData.getAll('files');
 	const files: File[] = [];

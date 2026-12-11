@@ -1,4 +1,4 @@
-import { BGG_API_TOKEN } from '$app/env/private';
+import { PUBLIC_PAYLOAD_URL } from '$app/env/public';
 import { getParentSession } from '#lib/auth/parentSession.ts';
 import type { PageServerLoad } from './$types';
 
@@ -10,28 +10,12 @@ async function fetchBGGCollection(
 	const retryDelay = 3000;
 
 	try {
-		if (!BGG_API_TOKEN) {
-			console.warn('BGG_API_TOKEN not set in environment variables');
-			return {
-				games: [],
-				total: 0,
-				error: 'BoardGameGeek API token not configured. Please add BGG_API_TOKEN to your .env file.'
-			};
-		}
-
-		const url = `https://cms.itsmillertime.dev/api/bgg/collection?username=${encodeURIComponent(username)}&stats=1`;
-		console.log('Fetching BGG collection:', url);
-
+		const url = `${PUBLIC_PAYLOAD_URL.replace(/\/$/, '')}/api/bgg/collection?username=${encodeURIComponent(username)}&stats=1`;
 		const response = await fetch(url);
-
-		console.log('BGG Response status:', response.status);
 
 		// Handle 202 - BGG is queuing the request
 		if (response.status === 202) {
 			if (retryCount < maxRetries) {
-				console.log(
-					`Request queued (202), retrying in ${retryDelay}ms... (attempt ${retryCount + 1}/${maxRetries})`
-				);
 				await new Promise((resolve) => setTimeout(resolve, retryDelay));
 				return fetchBGGCollection(username, retryCount + 1);
 			} else {
@@ -49,7 +33,7 @@ async function fetchBGGCollection(
 			return {
 				games: [],
 				total: 0,
-				error: `BGG API returned ${response.status}. Check that your API token is valid.`
+				error: `BGG API returned ${response.status}.`
 			};
 		}
 
@@ -60,8 +44,6 @@ async function fetchBGGCollection(
 		}
 
 		const games = data.docs ?? [];
-		console.log('Found', games.length, 'games');
-
 		return {
 			games,
 			total: data.totalDocs ?? games.length
