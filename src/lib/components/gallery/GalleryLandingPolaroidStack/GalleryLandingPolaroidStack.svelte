@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { browser } from '$app/environment';
+	import { browser } from '$app/env';
 	import PolaroidStack from '$lib/components/polaroid/PolaroidStack';
 	import { buildPlaceholderGalleryMedia } from '$lib/utils/gallery-image-display';
 	import { fetchGalleryImageFullForPolaroid } from '$lib/utils/gallery-image-full-fetch';

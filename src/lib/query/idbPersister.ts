@@ -5,7 +5,7 @@
  * previously fetched content (articles, projects, layout globals) is available
  * instantly on the next visit and while offline.
  */
-import { browser } from '$app/environment';
+import { browser } from '$app/env';
 import { createAsyncStoragePersister } from '@tanstack/query-async-storage-persister';
 import type { AsyncStorage, Persister } from '@tanstack/svelte-query-persist-client';
 

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { browser } from '$app/environment';
+	import { browser } from '$app/env';
 	import { createQuery, useQueryClient } from '@tanstack/svelte-query';
 	import NavigationProgress from '$lib/components/NavigationProgress';
 	import NowPlayingLazy from '$lib/components/NowPlaying/NowPlayingLazy.svelte';

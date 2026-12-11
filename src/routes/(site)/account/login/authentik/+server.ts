@@ -1,4 +1,4 @@
-import { PUBLIC_PAYLOAD_URL } from '$env/static/public';
+import { PUBLIC_PAYLOAD_URL } from '$app/env/public';
 import { headerReferer, hrefWithCallback, resolveReturnUrl, urlToPath } from '$lib/auth/returnTo';
 import { redirectHtml, sameOriginReturnUrl } from '$lib/auth/sameOriginReturnUrl';
 import type { RequestHandler } from './$types';

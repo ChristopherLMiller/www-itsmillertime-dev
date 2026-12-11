@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { browser } from '$app/environment';
+	import { browser } from '$app/env';
 	import { goto, invalidate, beforeNavigate } from '$app/navigation';
 	import { page } from '$app/state';
 	import FilmStrip from '$lib/components/gallery/FilmStrip';
@@ -37,12 +37,12 @@
 	const listMeta = $derived(list?.meta);
 
 	const nsfwPref = $derived((page.data.session?.user?.nsfwFiltering ?? '').toLowerCase());
+
 	const filteredGalleries = $derived(
 		nsfwPref === 'hide' ? galleries.filter((g) => !g.settings?.isNsfw) : galleries
 	);
 
 	const perPageOptions = [6, 12, 15, 24, 48];
-
 	const selectedCategory = $derived(page.url.searchParams.get('category') || '');
 	const selectedTag = $derived(page.url.searchParams.get('tag') || '');
 	let selectedPerPage = $state(Number(page.url.searchParams.get('limit')) || 15);

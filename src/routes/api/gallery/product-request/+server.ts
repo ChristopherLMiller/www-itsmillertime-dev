@@ -1,5 +1,5 @@
 import { json } from '@sveltejs/kit';
-import { PUBLIC_PAYLOAD_URL } from '$env/static/public';
+import { PUBLIC_PAYLOAD_URL } from '$app/env/public';
 import { parseProductRequestBody } from '$lib/commerce/product-request';
 import type { RequestHandler } from './$types';
 

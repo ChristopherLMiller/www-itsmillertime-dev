@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { browser } from '$app/environment';
+	import { browser } from '$app/env';
 	import Accordian from '$lib/components/Accordian';
 	import Image from '$lib/components/Image';
 	import Lexical from '$lib/components/Lexical';

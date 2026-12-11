@@ -1,4 +1,4 @@
-import { env } from '$env/dynamic/private';
+import { BGG_API_TOKEN } from '$app/env/private';
 import { getParentSession } from '$lib/auth/parentSession';
 import type { PageServerLoad } from './$types';
 
@@ -8,7 +8,6 @@ async function fetchBGGCollection(
 ): Promise<{ games: unknown[]; total: number; error?: string }> {
 	const maxRetries = 5;
 	const retryDelay = 3000;
-	const { BGG_API_TOKEN } = env;
 
 	try {
 		if (!BGG_API_TOKEN) {

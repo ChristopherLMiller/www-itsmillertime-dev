@@ -2,7 +2,7 @@
 	import { page } from '$app/state';
 	import Image from '$lib/components/Image';
 	import Lexical from '$lib/components/Lexical';
-	import { PUBLIC_PAYLOAD_URL } from '$env/static/public';
+	import { PUBLIC_PAYLOAD_URL } from '$app/env/public';
 	import type { ArticleRelatedModel } from '$lib/cache/articleCache';
 	import type { Media, Post, PostsTag } from '$lib/types/payload-types';
 	import { toRelatedLinks } from '$lib/utils/relatedResources';
@@ -17,7 +17,6 @@
 	}
 
 	let { article, relatedModels = [], share, footer }: Props = $props();
-
 	const isAdmin = $derived(
 		!!page.data.session?.user &&
 			(page.data.session?.user?.role as string[] | undefined)?.includes('admin')
@@ -45,7 +44,9 @@
 	};
 
 	const pubRaw = $derived(article.originalPublicationDate ?? article.createdAt);
+
 	const pubLabel = $derived(pubRaw ? new Date(pubRaw).toLocaleDateString('en-US', dateOpts) : '');
+
 	const createdLabel = $derived(
 		article.createdAt ? new Date(article.createdAt).toLocaleDateString('en-US', dateOpts) : ''
 	);
@@ -53,7 +54,6 @@
 	const categoryTitle = $derived(
 		typeof article.category === 'object' && article.category?.title ? article.category.title : null
 	);
-
 	const featured = $derived(featuredMedia(article));
 
 	function tagLabel(tag: number | PostsTag): string {

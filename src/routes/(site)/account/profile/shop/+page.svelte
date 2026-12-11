@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { invalidateAll } from '$app/navigation';
-	import { env } from '$env/dynamic/public';
+	import { PUBLIC_SHOP_URL, PUBLIC_STOREFRONT_URL } from '$app/env/public';
 	import { jsonErrorMessage } from '$lib/account/authMessage';
 	import { formatDateTime, formatMemberSince } from '$lib/account/format';
 	import { emptyShopLinkStatus } from '$lib/account/shopLink';
@@ -11,7 +11,7 @@
 	let { data }: { data: PageData } = $props();
 
 	const shop = $derived(data.shopLink ?? emptyShopLinkStatus());
-	const shopUrl = $derived(env.PUBLIC_SHOP_URL || env.PUBLIC_STOREFRONT_URL || null);
+	const shopUrl = $derived(PUBLIC_SHOP_URL || PUBLIC_STOREFRONT_URL || null);
 
 	let shopEmail = $state('');
 	let shopOtp = $state('');
@@ -150,9 +150,11 @@
 						required
 					/>
 				</AccountField>
+
 				<button type="submit" class="account-btn" disabled={shopBusy}>
 					{shopBusy ? 'Confirming…' : 'Confirm'}
 				</button>
+
 				<button
 					type="button"
 					class="account-btn account-btn--ghost"

@@ -1,4 +1,4 @@
-import { browser } from '$app/environment';
+import { browser } from '$app/env';
 import { isBrowserOnline } from '$lib/utils/online';
 import { hasBetterAuthCookie } from '$lib/auth/hasBetterAuthCookie';
 import { sessionFromAuthResponses } from '$lib/auth/mergePayloadUser';
@@ -37,7 +37,6 @@ export async function loadSession(
 		const mePromise = hasBetterAuthCookie(cookie)
 			? fetchMe().catch(() => null)
 			: Promise.resolve(null);
-
 		const [sessionResponse, meResponse] = await Promise.all([
 			fetch('/api/auth/get-session', sessionInit),
 			mePromise

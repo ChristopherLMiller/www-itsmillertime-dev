@@ -1,7 +1,14 @@
 <script lang="ts">
 	import { page } from '$app/state';
-	import { env } from '$env/dynamic/public';
-	import { PUBLIC_PAYLOAD_URL } from '$env/static/public';
+
+	import {
+		PUBLIC_STOREFRONT_URL,
+		PUBLIC_MEDUSA_ADMIN_URL,
+		PUBLIC_COOLIFY_URL,
+		PUBLIC_PLAUSIBLE_URL,
+		PUBLIC_PAYLOAD_URL
+	} from '$app/env/public';
+
 	import { onMount } from 'svelte';
 	import { rememberAdminReturnTo } from '$lib/admin/returnTo';
 	import { isAdminRole } from '$lib/auth/isAdminRole';
@@ -30,10 +37,10 @@
 
 	const menuOpen = $derived(navState.isOpen && navState.activeDropdown === 'mobile');
 	const cmsAdminUrl = `${PUBLIC_PAYLOAD_URL}/admin`;
-	const storefrontUrl = env.PUBLIC_STOREFRONT_URL || 'https://store.itsmillertime.dev';
-	const medusaAdminUrl = env.PUBLIC_MEDUSA_ADMIN_URL || 'https://medusa.itsmillertime.dev/app';
-	const coolifyUrl = env.PUBLIC_COOLIFY_URL || 'https://coolify.itsmillertime.dev';
-	const plausibleUrl = env.PUBLIC_PLAUSIBLE_URL || 'https://analytics.itsmillertime.dev';
+	const storefrontUrl = PUBLIC_STOREFRONT_URL || 'https://store.itsmillertime.dev';
+	const medusaAdminUrl = PUBLIC_MEDUSA_ADMIN_URL || 'https://medusa.itsmillertime.dev/app';
+	const coolifyUrl = PUBLIC_COOLIFY_URL || 'https://coolify.itsmillertime.dev';
+	const plausibleUrl = PUBLIC_PLAUSIBLE_URL || 'https://analytics.itsmillertime.dev';
 
 	const accountLinks = $derived.by((): MenuLink[] => {
 		if (isLoggedIn) {

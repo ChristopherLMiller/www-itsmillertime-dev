@@ -1,4 +1,4 @@
-import { PUBLIC_URL } from '$env/static/public';
+import { PUBLIC_URL } from '$app/env/public';
 import { getPayloadSDK } from '$lib/payload/sdk.server';
 import type { RequestHandler } from '@sveltejs/kit';
 

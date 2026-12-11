@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { browser } from '$app/environment';
+	import { browser } from '$app/env';
 	import { parksQueryOptions, queryKeys } from '$lib/query/queries';
 	import { queryPersistRestored, seedServerQueryData } from '$lib/query/seedServerQuery';
 	import { createQuery, useQueryClient } from '@tanstack/svelte-query';
@@ -23,7 +23,6 @@
 		(query.isPlaceholderData ? data.initialParks : (query.data ?? data.initialParks))?.mapMarkers ??
 			[]
 	);
-
 	const placeCount = $derived(mapMarkers.length);
 	const totalVisits = $derived(mapMarkers.reduce((sum, m) => sum + (m.visits ?? 0), 0));
 	const ratedMarkers = $derived(
@@ -85,6 +84,7 @@
 				if (link.album) {
 					const album =
 						typeof link.album.value === 'object' ? (link.album.value as GalleryAlbum) : null;
+
 					if (album?.slug) {
 						return `<a class="trail-popup__link" href="/galleries/${escapeHtml(album.slug)}">${escapeHtml(link.title)}</a>`;
 					}

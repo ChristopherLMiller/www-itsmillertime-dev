@@ -1,9 +1,9 @@
 <script lang="ts">
-	import { browser } from '$app/environment';
+	import { browser } from '$app/env';
 	import { page } from '$app/state';
 	import { createQuery, useQueryClient } from '@tanstack/svelte-query';
 	import Lexical from '$lib/components/Lexical';
-	import { PUBLIC_PAYLOAD_URL } from '$env/static/public';
+	import { PUBLIC_PAYLOAD_URL } from '$app/env/public';
 	import { projectsQueryOptions, queryKeys } from '$lib/query/queries';
 	import { getMediaUrl } from '$lib/utils/media-url';
 	import { queryPersistRestored, seedServerQueryData } from '$lib/query/seedServerQuery';

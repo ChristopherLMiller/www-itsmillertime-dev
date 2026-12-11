@@ -5,7 +5,7 @@
  * directly (no Redis). Because they use relative URLs they only run in the
  * browser; server-rendered routes supply `initialData` instead.
  */
-import { browser } from '$app/environment';
+import { browser } from '$app/env';
 import {
 	buildArticlesDataUrl,
 	type ArticleCacheData,

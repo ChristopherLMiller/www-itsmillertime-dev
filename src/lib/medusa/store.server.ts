@@ -1,8 +1,9 @@
-import { env } from '$env/dynamic/private';
+import { MEDUSA_BACKEND_URL, MEDUSA_PUBLISHABLE_KEY, MEDUSA_REGION_ID } from '$app/env/private';
 import {
 	parseEcommerceEnvironment,
 	type EcommerceEnvironmentStatus
 } from '$lib/commerce/ecommerce-environment';
+
 import {
 	applyOfferingSetDescriptions,
 	parseStoreProduct,
@@ -28,8 +29,8 @@ interface StoreConfig {
 }
 
 export function getStoreConfig(): StoreConfig {
-	const backendUrl = env.MEDUSA_BACKEND_URL;
-	const publishableKey = env.MEDUSA_PUBLISHABLE_KEY;
+	const backendUrl = MEDUSA_BACKEND_URL;
+	const publishableKey = MEDUSA_PUBLISHABLE_KEY;
 
 	if (!backendUrl || !publishableKey) {
 		throw new Error('Medusa is not configured. Set MEDUSA_BACKEND_URL and MEDUSA_PUBLISHABLE_KEY.');
@@ -38,7 +39,7 @@ export function getStoreConfig(): StoreConfig {
 	return {
 		backendUrl: backendUrl.replace(/\/$/, ''),
 		publishableKey,
-		regionId: env.MEDUSA_REGION_ID || undefined
+		regionId: MEDUSA_REGION_ID || undefined
 	};
 }
 

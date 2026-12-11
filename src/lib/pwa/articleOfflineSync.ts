@@ -1,7 +1,7 @@
 /**
  * Client helpers so CMS CRUD events can drop stale article Cache Storage entries.
  */
-import { browser } from '$app/environment';
+import { browser } from '$app/env';
 
 const SW_PRECACHE_ARTICLES = 'PRECACHE_ARTICLES';
 const SW_PRECACHE_PATHS = 'PRECACHE_PATHS';

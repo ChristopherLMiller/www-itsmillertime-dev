@@ -1,4 +1,4 @@
-import { env } from '$env/dynamic/private';
+import { PAYLOAD_WEBHOOK_API_KEY } from '$app/env/private';
 import { invalidateLayoutServerCache } from '$lib/cache/layoutCache.server';
 import { shouldBustLayoutServerCache } from '$lib/cms-events/queryKeysForEvent';
 import { toPublicCmsEvent } from '$lib/cms-events/toPublicEvent';
@@ -12,7 +12,7 @@ let started = false;
 let abort: AbortController | null = null;
 
 function webhookApiKey(): string {
-	return env.PAYLOAD_WEBHOOK_API_KEY?.trim() ?? '';
+	return PAYLOAD_WEBHOOK_API_KEY?.trim() ?? '';
 }
 
 function streamUrl(): string {

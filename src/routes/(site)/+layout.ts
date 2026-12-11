@@ -1,4 +1,4 @@
-import { browser } from '$app/environment';
+import { browser } from '$app/env';
 import { loadSession } from '$lib/auth/loadSession';
 import { stabilizeSession } from '$lib/auth/stabilizeSession';
 import type { SessionShape } from '$lib/auth/sessionShape';

@@ -1,5 +1,5 @@
 import { invalidate } from '$app/navigation';
-import { browser } from '$app/environment';
+import { browser } from '$app/env';
 import {
 	queryKeysForCmsEvent,
 	svelteInvalidationIdsForCmsEvent

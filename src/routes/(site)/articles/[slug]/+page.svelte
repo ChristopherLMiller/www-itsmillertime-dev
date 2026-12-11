@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { browser } from '$app/environment';
+	import { browser } from '$app/env';
 	import { page } from '$app/state';
 	import { createQuery, useQueryClient } from '@tanstack/svelte-query';
 	import Disqus from '$lib/components/Disqus';
@@ -14,13 +14,11 @@
 
 	const { data }: PageProps = $props();
 	const queryClient = useQueryClient();
-
 	const includeDrafts = $derived(
 		data.includeDrafts ||
 			(!!page.data.session?.user &&
 				(page.data.session?.user?.role as string[] | undefined)?.includes('admin'))
 	);
-
 	const query = createQuery(() =>
 		articleQueryOptions(
 			data.slug,

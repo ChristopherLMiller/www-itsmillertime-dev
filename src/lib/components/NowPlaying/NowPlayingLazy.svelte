@@ -3,7 +3,7 @@
 	 * Defers the now-playing widget JS/network until after first paint so it stays off
 	 * the critical path on every (site) page.
 	 */
-	import { browser } from '$app/environment';
+	import { browser } from '$app/env';
 	import type { Component } from 'svelte';
 	import { onMount } from 'svelte';
 

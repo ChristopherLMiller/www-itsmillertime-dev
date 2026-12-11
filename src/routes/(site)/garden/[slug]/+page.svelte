@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { browser } from '$app/environment';
+	import { browser } from '$app/env';
 	import Image from '$lib/components/Image';
 	import Lexical from '$lib/components/Lexical';
 	import Panel from '$lib/components/Panel';

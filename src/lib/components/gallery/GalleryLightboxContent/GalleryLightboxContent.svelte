@@ -1,7 +1,7 @@
 <script lang="ts">
-	import { browser } from '$app/environment';
+	import { browser } from '$app/env';
 	import { page } from '$app/state';
-	import { PUBLIC_PAYLOAD_URL } from '$env/static/public';
+	import { PUBLIC_PAYLOAD_URL } from '$app/env/public';
 	import ShareButtons from '$lib/components/ShareButtons';
 	import type { GalleryAlbum, Media } from '$lib/types/payload-types';
 	import {
@@ -122,6 +122,9 @@
 		onMediaMetaUpdated,
 		hasShopListing = null,
 		initialSidebarTab = 'information'
+
+		/** CMS listing pointer; false skips shop “checking…” while full fetch runs */
+		/** When the lightbox mounts from a shop-fold click, land on the shop tab. */
 	}: {
 		image: (Media & Pick<GalleryGridMedia, 'printWidth' | 'printHeight'>) | undefined;
 		index: number;
@@ -138,9 +141,7 @@
 		gallery: GalleryAlbum;
 		galleryImageId?: number;
 		useProxy?: boolean;
-		/** CMS listing pointer; false skips shop “checking…” while full fetch runs */
 		hasShopListing?: boolean | null;
-		/** When the lightbox mounts from a shop-fold click, land on the shop tab. */
 		initialSidebarTab?: SidebarTab;
 		onMediaMetaUpdated?: (patch: { alt: string; caption: GalleryImage['caption'] | null }) => void;
 	} = $props();
@@ -667,10 +668,12 @@
 				}),
 				signal: ac.signal
 			});
+
 			const payload = (await res.json().catch(() => null)) as {
 				alt?: string;
 				error?: string;
 			} | null;
+
 			if (ac.signal.aborted) return;
 			if (!res.ok) {
 				altSuggestError = payload?.error ?? `Suggestion failed (${res.status})`;
@@ -712,6 +715,7 @@
 				headers: { 'content-type': 'application/json' },
 				body: JSON.stringify({ alt, caption })
 			});
+
 			const payload = (await res.json().catch(() => null)) as {
 				alt?: string;
 				caption?: GalleryImage['caption'] | null;
@@ -1317,7 +1321,7 @@
 											stroke-width="2"
 											stroke-linecap="round"
 											stroke-linejoin="round"
-										/>
+										></path>
 									</svg>
 								</button>
 								<button
@@ -1338,7 +1342,7 @@
 											stroke-width="2"
 											stroke-linecap="round"
 											stroke-linejoin="round"
-										/>
+										></path>
 									</svg>
 								</button>
 							</div>
@@ -1399,9 +1403,8 @@
 							<div class="gallery-lightbox__meta-grid">
 								{#each cameraSettings as { label, value, icon } (`${label}-${icon}-${value}`)}
 									<div class="gallery-lightbox__meta-item">
-										<div class="gallery-lightbox__meta-icon">
-											<ExifIcon {icon} />
-										</div>
+										<div class="gallery-lightbox__meta-icon"><ExifIcon {icon} /></div>
+
 										<div class="gallery-lightbox__meta-content">
 											<span class="gallery-lightbox__meta-label">{label}</span>
 											<span class="gallery-lightbox__meta-value">{value}</span>

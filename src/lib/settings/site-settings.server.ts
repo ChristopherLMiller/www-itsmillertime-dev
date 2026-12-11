@@ -1,9 +1,11 @@
-import { env } from '$env/dynamic/private';
+import { ANTHROPIC_API_KEY, ANTHROPIC_MODEL } from '$app/env/private';
 import { createPayloadFetch } from '$lib/payload';
 import { getPayloadApiBaseUrl } from '$lib/payload/api-base-url.server';
 import { getPayloadSDK } from '$lib/payload/sdk.server';
 import type { SiteSetting } from '$lib/types/payload-types';
+
 import { decryptGroupField, encryptGroupField, SettingsEncryptionError } from './encryption.server';
+
 import {
 	DEFAULT_IMAGE_ALT_PROMPT,
 	getPrompt,
@@ -221,8 +223,8 @@ export async function resolveAiSettings(
 		view = emptySettings();
 	}
 
-	const envKey = env.ANTHROPIC_API_KEY?.trim() ?? '';
-	const envModel = env.ANTHROPIC_MODEL?.trim() ?? '';
+	const envKey = ANTHROPIC_API_KEY?.trim() ?? '';
+	const envModel = ANTHROPIC_MODEL?.trim() ?? '';
 	const apiKey = view.ai.apiKey.trim() || envKey;
 	const model = view.ai.model.trim() || envModel || DEFAULT_MODEL;
 	const want = promptSlug?.trim();

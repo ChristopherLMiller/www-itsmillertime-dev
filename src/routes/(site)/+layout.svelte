@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { beforeNavigate, onNavigate } from '$app/navigation';
-	import { browser } from '$app/environment';
+	import { browser } from '$app/env';
 	import { PersistQueryClientProvider } from '@tanstack/svelte-query-persist-client';
 	import { createQueryClient, LAYOUT_GC_TIME_MS } from '$lib/query/client';
 	import { createIdbPersister, purgeLegacyPersistedQueryCaches } from '$lib/query/idbPersister';
@@ -61,7 +61,9 @@
 
 <svelte:head>
 	<link rel="preconnect" href="https://fonts.googleapis.com" />
+
 	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
+
 	<link
 		href="https://fonts.googleapis.com/css2?family=Crimson+Text:ital,wght@0,400;0,600;1,400;1,600&family=Oswald:wght@400;500;600&family=Permanent+Marker&family=Roboto:wght@300;400;500&family=Source+Code+Pro:wght@400;500&family=Special+Elite&display=swap"
 		rel="stylesheet"
@@ -83,7 +85,5 @@
 	onSuccess={markPersistSettled}
 	onError={markPersistSettled}
 >
-	<SiteChrome {data}>
-		{@render children?.()}
-	</SiteChrome>
+	<SiteChrome {data}>{@render children?.()}</SiteChrome>
 </PersistQueryClientProvider>

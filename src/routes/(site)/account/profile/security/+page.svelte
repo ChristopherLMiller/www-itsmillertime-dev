@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { invalidateAll } from '$app/navigation';
 	import { page } from '$app/state';
-	import { env } from '$env/dynamic/public';
+	import { PUBLIC_AUTHENTIK_URL } from '$app/env/public';
 	import { authErrorMessage } from '$lib/account/authMessage';
 	import { formatDateTime } from '$lib/account/format';
 	import { mergeProfileUser } from '$lib/account/profileUser';
@@ -21,7 +21,7 @@
 	const user = $derived(mergeProfileUser(page.data.session?.user, data.profileUser));
 	const currentSess = $derived(parseAuthSession(page.data.session?.session) ?? data.currentSession);
 	const currentId = $derived(sessionIdentity(currentSess));
-	const authentikUrl = $derived(env.PUBLIC_AUTHENTIK_URL?.replace(/\/$/, '') || null);
+	const authentikUrl = $derived(PUBLIC_AUTHENTIK_URL?.replace(/\/$/, '') || null);
 
 	let sessions = $state<AuthSessionView[]>([]);
 	let sessionsLoading = $state(true);

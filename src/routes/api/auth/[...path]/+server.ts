@@ -1,5 +1,5 @@
 import { getPayloadApiBaseUrl } from '$lib/payload/api-base-url.server';
-import { dev } from '$app/environment';
+import { dev } from '$app/env';
 import {
 	cookieHeaderForCms,
 	dedupeSetCookies,

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { browser } from '$app/environment';
+	import { browser } from '$app/env';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { createQuery, useQueryClient } from '@tanstack/svelte-query';
@@ -19,13 +19,11 @@
 
 	const { data }: PageProps = $props();
 	const queryClient = useQueryClient();
-
 	const includeNotStarted = $derived(
 		data.includeNotStarted ||
 			(!!page.data.session?.user &&
 				(page.data.session?.user?.role as string[] | undefined)?.includes('admin'))
 	);
-
 	const query = createQuery(() =>
 		modelsListQueryOptions(
 			data.query,

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { browser } from '$app/environment';
+	import { browser } from '$app/env';
 	import Lexical from '$lib/components/Lexical';
 	import Panel from '$lib/components/Panel';
 	import { cmsPageQueryOptions, queryKeys } from '$lib/query/queries';
@@ -27,6 +27,7 @@
 		pageMetaOverride.set(
 			(query.isPlaceholderData ? data.initialPage : (query.data ?? data.initialPage))?.meta ?? null
 		);
+
 		return () => pageMetaOverride.set(null);
 	});
 </script>

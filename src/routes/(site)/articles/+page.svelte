@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { browser } from '$app/environment';
+	import { browser } from '$app/env';
 	import { page } from '$app/state';
 	import Newspaper from '$lib/components/Newspaper';
 	import { articlesListQueriesMatch } from '$lib/cache/articleCache';
@@ -11,13 +11,11 @@
 
 	const { data }: PageProps = $props();
 	const queryClient = useQueryClient();
-
 	const includeDrafts = $derived(
 		data.includeDrafts ||
 			(!!page.data.session?.user &&
 				(page.data.session?.user?.role as string[] | undefined)?.includes('admin'))
 	);
-
 	const query = createQuery(() =>
 		articlesListQueryOptions(
 			data.query,

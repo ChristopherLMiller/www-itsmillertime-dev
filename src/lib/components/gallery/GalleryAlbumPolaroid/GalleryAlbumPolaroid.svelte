@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { browser } from '$app/environment';
+	import { browser } from '$app/env';
 	import Polaroid from '$lib/components/polaroid/Polaroid';
 	import {
 		buildPlaceholderGalleryMedia,
@@ -163,7 +163,7 @@
 						fill="currentColor"
 						fill-rule="evenodd"
 						d="M8 1.35 13.35 6.7v7.7H2.65V6.7L8 1.35Zm0 3.55a1.2 1.2 0 1 0 .001 2.401A1.2 1.2 0 0 0 8 4.9Z"
-					/>
+					></path>
 				</svg>
 			</button>
 		{/if}

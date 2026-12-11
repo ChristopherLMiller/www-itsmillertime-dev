@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { dev } from '$app/environment';
+	import { dev } from '$app/env';
 	import { onMount } from 'svelte';
 	import { page } from '$app/state';
 	import Panel from '$lib/components/Panel';
@@ -175,9 +175,11 @@
 								disabled={signingIn}
 							/>
 						</label>
+
 						<button type="submit" class="local-btn" disabled={signingIn}>
 							{signingIn ? 'Verifying…' : 'Verify code'}
 						</button>
+
 						<button
 							type="button"
 							class="local-reset"

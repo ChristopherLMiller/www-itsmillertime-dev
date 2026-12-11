@@ -1,8 +1,8 @@
 <script lang="ts">
-	import { browser } from '$app/environment';
+	import { browser } from '$app/env';
 	import { invalidate, replaceState } from '$app/navigation';
 	import { page } from '$app/state';
-	import { PUBLIC_PAYLOAD_URL } from '$env/static/public';
+	import { PUBLIC_PAYLOAD_URL } from '$app/env/public';
 	import { isAdminRole } from '$lib/auth/isAdminRole';
 	import Panel from '$lib/components/Panel';
 	import GalleryAlbumHeader from '$lib/components/gallery/GalleryAlbumHeader';
@@ -41,8 +41,8 @@
 	const albumData = $derived(
 		query.isPlaceholderData ? data.initialGallery : (query.data ?? data.initialGallery)
 	);
-	const gallery = $derived(albumData.gallery);
 
+	const gallery = $derived(albumData.gallery);
 	const isRestricted = $derived(
 		gallery.settings?.isNsfw === true || gallery.settings?.visibility !== 'ALL'
 	);
@@ -158,10 +158,10 @@
 	const visibleSlots = $derived(
 		galleryImageSlots.filter((s) => !(nsfwPref === 'hide' && s.isNsfw))
 	);
-
 	const galleryImages = $derived(
 		visibleSlots.map((s) => slotMedia[s.id]).filter((m): m is GalleryGridMedia => m != null)
 	);
+
 	/** Lightbox can show a deep-linked photo before its album page has been slotted. */
 	const lightboxImages = $derived.by((): GalleryGridMedia[] => {
 		const pin = pinnedLightboxFileMediaId;
@@ -491,6 +491,7 @@
 					slot.height ?? undefined,
 					3 / 4
 				)}
+
 				<div class="gallery-grid__item">
 					<div class="gallery-grid__tilt" style:transform="rotate({rotation}deg)">
 						<GalleryAlbumPolaroid

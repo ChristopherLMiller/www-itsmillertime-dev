@@ -1,4 +1,4 @@
-import { dev } from '$app/environment';
+import { dev } from '$app/env';
 import { isAdminRole } from '$lib/auth/isAdminRole';
 import { loadSessionFromEvent } from '$lib/auth/loadSession.server';
 import type { RequestEvent } from '@sveltejs/kit';

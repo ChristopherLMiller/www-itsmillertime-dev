@@ -1,8 +1,8 @@
 <script lang="ts">
-	import { browser } from '$app/environment';
+	import { browser } from '$app/env';
 	import { page } from '$app/state';
 	import { createQuery, useQueryClient } from '@tanstack/svelte-query';
-	import { PUBLIC_PAYLOAD_URL } from '$env/static/public';
+	import { PUBLIC_PAYLOAD_URL } from '$app/env/public';
 	import Image from '$lib/components/Image';
 	import Icon from '$lib/components/Icon';
 	import ModelTimer, { type ModelTimerChange } from '$lib/components/ModelTimer';
@@ -23,13 +23,11 @@
 
 	const { data }: PageProps = $props();
 	const queryClient = useQueryClient();
-
 	const includeNotStarted = $derived(
 		data.includeNotStarted ||
 			(!!page.data.session?.user &&
 				(page.data.session?.user?.role as string[] | undefined)?.includes('admin'))
 	);
-
 	const query = createQuery(() =>
 		modelQueryOptions(
 			data.slug,
@@ -60,9 +58,11 @@
 			? (model.model_meta.kit as Kit)
 			: null
 	);
+
 	const modelGalleryImages = $derived(
 		(model?.image ?? []).filter((img): img is Media => typeof img === 'object' && img !== null)
 	);
+
 	/** Fresh total/status from the timer, shown until the cached model catches up. */
 	let timerOverride = $state<{ modelId: number; change: ModelTimerChange } | null>(null);
 	const liveTimer = $derived(
