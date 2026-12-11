@@ -1,4 +1,4 @@
-import type { Project } from '$lib/types/payload-types';
+import type { Project } from '#lib/types/payload-types.ts';
 
 export interface ProjectsListMeta {
 	totalDocs: number;

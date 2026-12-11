@@ -1,7 +1,7 @@
 import {
 	galleryImageDocToDisplayMedia,
 	type GalleryGridMedia
-} from '$lib/utils/gallery-image-display';
+} from '#lib/utils/gallery-image-display/index.ts';
 
 const inflightBasic = new Map<number, Promise<GalleryGridMedia | null>>();
 const inflightFull = new Map<number, Promise<GalleryGridMedia | null>>();

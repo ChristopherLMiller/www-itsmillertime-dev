@@ -1,12 +1,12 @@
 <script lang="ts">
 	import { invalidateAll } from '$app/navigation';
 	import { page } from '$app/state';
-	import { accessRoleChips, formatMemberSince } from '$lib/account/format';
-	import { displayLabel, mergeProfileUser, type NsfwFiltering } from '$lib/account/profileUser';
-	import { saveProfileFields } from '$lib/account/saveProfile';
-	import AccountAvatar from '$lib/components/account/AccountAvatar.svelte';
-	import AccountField from '$lib/components/account/AccountField.svelte';
-	import AccountMessage from '$lib/components/account/AccountMessage.svelte';
+	import { accessRoleChips, formatMemberSince } from '#lib/account/format.ts';
+	import { displayLabel, mergeProfileUser, type NsfwFiltering } from '#lib/account/profileUser.ts';
+	import { saveProfileFields } from '#lib/account/saveProfile.ts';
+	import AccountAvatar from '#lib/components/account/AccountAvatar.svelte';
+	import AccountField from '#lib/components/account/AccountField.svelte';
+	import AccountMessage from '#lib/components/account/AccountMessage.svelte';
 	import type { PageData } from './$types';
 
 	let { data }: { data: PageData } = $props();

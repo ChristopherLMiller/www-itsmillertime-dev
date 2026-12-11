@@ -1,6 +1,6 @@
-import type { CmsPageCacheData, CmsPageMeta } from '$lib/cache/pageCache';
-import { getPayloadSDK } from '$lib/payload/sdk.server';
-import type { Page } from '$lib/types/payload-types';
+import type { CmsPageCacheData, CmsPageMeta } from '#lib/cache/pageCache.ts';
+import { getPayloadSDK } from '#lib/payload/sdk.server.ts';
+import type { Page } from '#lib/types/payload-types.ts';
 
 export type CmsPageLoadOptions = {
 	fetch?: typeof globalThis.fetch;

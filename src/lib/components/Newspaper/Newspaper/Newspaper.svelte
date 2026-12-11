@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { Post, PostsCategory, PostsTag } from '$lib/types/payload-types';
+	import type { Post, PostsCategory, PostsTag } from '#lib/types/payload-types.ts';
 	import NewspaperArticlesContent from '../NewspaperArticlesContent/NewspaperArticlesContent.svelte';
 	import NewspaperLayout from '../NewspaperLayout/NewspaperLayout.svelte';
 

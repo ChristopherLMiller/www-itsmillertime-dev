@@ -11,26 +11,26 @@ import {
 	type ArticleCacheData,
 	type ArticlesListCacheData,
 	type ArticlesListQuery
-} from '$lib/cache/articleCache';
+} from '#lib/cache/articleCache.ts';
 import {
 	buildGalleriesDataUrl,
 	type GalleriesListCacheData,
 	type GalleriesListQuery,
 	type GalleryAlbumCacheData
-} from '$lib/cache/galleryCache';
-import type { GardenCacheData, GardensListCacheData } from '$lib/cache/gardenCache';
-import type { LayoutCacheData } from '$lib/cache/layoutCache';
+} from '#lib/cache/galleryCache.ts';
+import type { GardenCacheData, GardensListCacheData } from '#lib/cache/gardenCache.ts';
+import type { LayoutCacheData } from '#lib/cache/layoutCache.ts';
 import {
 	buildModelsDataUrl,
 	type ModelCacheData,
 	type ModelsListCacheData,
 	type ModelsListQuery
-} from '$lib/cache/modelCache';
-import type { CmsPageCacheData } from '$lib/cache/pageCache';
-import { buildCmsPageDataUrl } from '$lib/cache/pageCache';
-import type { ParksCacheData } from '$lib/cache/parksCache';
-import type { ProjectsCacheData } from '$lib/cache/projectCache';
-import { LAYOUT_GC_TIME_MS } from '$lib/query/client';
+} from '#lib/cache/modelCache.ts';
+import type { CmsPageCacheData } from '#lib/cache/pageCache.ts';
+import { buildCmsPageDataUrl } from '#lib/cache/pageCache.ts';
+import type { ParksCacheData } from '#lib/cache/parksCache.ts';
+import type { ProjectsCacheData } from '#lib/cache/projectCache.ts';
+import { LAYOUT_GC_TIME_MS } from '#lib/query/client.ts';
 
 async function getJson<T>(url: string): Promise<T> {
 	const res = await fetch(url);

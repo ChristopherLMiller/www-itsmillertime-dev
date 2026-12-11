@@ -1,6 +1,6 @@
-import { getMergedSessionUser } from '$lib/auth/requireAdmin.server';
-import { getPayloadSDK } from '$lib/payload/sdk.server';
-import { canAccessGallerySettings } from '$lib/utils/gallery-access';
+import { getMergedSessionUser } from '#lib/auth/requireAdmin.server.ts';
+import { getPayloadSDK } from '#lib/payload/sdk.server.ts';
+import { canAccessGallerySettings } from '#lib/utils/gallery-access/index.ts';
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 

@@ -1,9 +1,9 @@
 <script lang="ts">
 	import { browser } from '$app/env';
-	import PolaroidStack from '$lib/components/polaroid/PolaroidStack';
-	import { buildPlaceholderGalleryMedia } from '$lib/utils/gallery-image-display';
-	import { fetchGalleryImageFullForPolaroid } from '$lib/utils/gallery-image-full-fetch';
-	import type { Media } from '$lib/types/payload-types';
+	import PolaroidStack from '#lib/components/polaroid/PolaroidStack/index.ts';
+	import { buildPlaceholderGalleryMedia } from '#lib/utils/gallery-image-display/index.ts';
+	import { fetchGalleryImageFullForPolaroid } from '#lib/utils/gallery-image-full-fetch/index.ts';
+	import type { Media } from '#lib/types/payload-types.ts';
 
 	type GalleryLandingPolaroidStackProps = {
 		galleryImageId: number;

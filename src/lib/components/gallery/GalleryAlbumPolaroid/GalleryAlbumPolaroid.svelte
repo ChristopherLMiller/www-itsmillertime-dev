@@ -1,12 +1,12 @@
 <script lang="ts">
 	import { browser } from '$app/env';
-	import Polaroid from '$lib/components/polaroid/Polaroid';
+	import Polaroid from '#lib/components/polaroid/Polaroid/index.ts';
 	import {
 		buildPlaceholderGalleryMedia,
 		displayableImageTitle,
 		type GalleryGridMedia
-	} from '$lib/utils/gallery-image-display';
-	import { fetchGalleryImageFullForPolaroid } from '$lib/utils/gallery-image-full-fetch';
+	} from '#lib/utils/gallery-image-display/index.ts';
+	import { fetchGalleryImageFullForPolaroid } from '#lib/utils/gallery-image-full-fetch/index.ts';
 
 	type GalleryAlbumPolaroidProps = {
 		galleryImageId: number;

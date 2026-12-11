@@ -1,6 +1,6 @@
-import type { GalleryAlbumPageMeta } from '$lib/cache/galleryCache';
-import { displayableImageTitle } from '$lib/utils/gallery-image-display';
-import { lexicalToPlainText } from '$lib/utils/lexical-to-text';
+import type { GalleryAlbumPageMeta } from '#lib/cache/galleryCache.ts';
+import { displayableImageTitle } from '#lib/utils/gallery-image-display/index.ts';
+import { lexicalToPlainText } from '#lib/utils/lexical-to-text/index.ts';
 
 type SeoImageSizes = {
 	og?: {

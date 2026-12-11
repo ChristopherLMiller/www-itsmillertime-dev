@@ -1,8 +1,8 @@
 <script lang="ts">
-	import Image from '$lib/components/Image';
-	import type { Kit, Media, Model, ModelsTag } from '$lib/types/payload-types';
-	import { convertDate } from '$lib/utils/convertDate';
-	import { formatBuildTime } from '$lib/utils/formatBuildTime';
+	import Image from '#lib/components/Image/index.ts';
+	import type { Kit, Media, Model, ModelsTag } from '#lib/types/payload-types.ts';
+	import { convertDate } from '#lib/utils/convertDate/index.ts';
+	import { formatBuildTime } from '#lib/utils/formatBuildTime/index.ts';
 
 	let { model }: { model: Model } = $props();
 	let completionDate = $derived(convertDate(model.model_meta.completionDate));

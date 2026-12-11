@@ -1,11 +1,11 @@
 <script lang="ts">
 	import { invalidateAll } from '$app/navigation';
 	import { PUBLIC_SHOP_URL, PUBLIC_STOREFRONT_URL } from '$app/env/public';
-	import { jsonErrorMessage } from '$lib/account/authMessage';
-	import { formatDateTime, formatMemberSince } from '$lib/account/format';
-	import { emptyShopLinkStatus } from '$lib/account/shopLink';
-	import AccountField from '$lib/components/account/AccountField.svelte';
-	import AccountMessage from '$lib/components/account/AccountMessage.svelte';
+	import { jsonErrorMessage } from '#lib/account/authMessage.ts';
+	import { formatDateTime, formatMemberSince } from '#lib/account/format.ts';
+	import { emptyShopLinkStatus } from '#lib/account/shopLink.ts';
+	import AccountField from '#lib/components/account/AccountField.svelte';
+	import AccountMessage from '#lib/components/account/AccountMessage.svelte';
 	import type { PageData } from './$types';
 
 	let { data }: { data: PageData } = $props();

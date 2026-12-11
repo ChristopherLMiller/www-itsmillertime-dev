@@ -3,7 +3,7 @@
 	import NewspaperLeadStoryShell from '../NewspaperLeadStoryShell/NewspaperLeadStoryShell.svelte';
 	import NewspaperLeadNoImage from './NewspaperLeadNoImage.svelte';
 	import { storybookPost } from '../../../../storybook/fixtures';
-	import type { Post } from '$lib/types/payload-types';
+	import type { Post } from '#lib/types/payload-types.ts';
 
 	const multiParagraphContent: Post['content'] = {
 		root: {

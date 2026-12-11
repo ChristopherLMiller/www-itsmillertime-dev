@@ -1,8 +1,8 @@
 import { dev } from '$app/env';
-import { applyCmsAuthHeaders } from '$lib/auth/sessionCookie';
+import { applyCmsAuthHeaders } from '#lib/auth/sessionCookie.ts';
 import { PUBLIC_PAYLOAD_API_ENDPOINT, PUBLIC_PAYLOAD_API_ENDPOINT_DEV } from '$app/env/public';
 import { PayloadSDK } from '@payloadcms/sdk';
-import type { Config } from '$lib/types/payload-types';
+import type { Config } from '#lib/types/payload-types.ts';
 
 let sdk: PayloadSDK<Config> | null = null;
 
@@ -50,7 +50,7 @@ const baseInit = { credentials: 'include' as RequestCredentials };
 
 /**
  * Cookie + dev-fallback chain only (no SWR). Safe to import from client bundles.
- * Server code should use `getPayloadSDK` from `$lib/payload/sdk.server`.
+ * Server code should use `getPayloadSDK` from `#lib/payload/sdk.server.ts`.
  */
 export function createPayloadInnerFetch(
 	fetch?: typeof globalThis.fetch,

@@ -1,6 +1,6 @@
 import { PUBLIC_PAYLOAD_URL } from '$app/env/public';
-import { getPayloadSDK } from '$lib/payload/sdk.server';
-import type { GalleryImage } from '$lib/types/payload-types';
+import { getPayloadSDK } from '#lib/payload/sdk.server.ts';
+import type { GalleryImage } from '#lib/types/payload-types.ts';
 import {
 	normalizeGalleryImageTracking,
 	type GalleryImageTrackingCounts,

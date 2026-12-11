@@ -2,9 +2,9 @@ import {
 	normalizeProjectsQuery,
 	type ProjectsCacheData,
 	type ProjectsListMeta
-} from '$lib/cache/projectCache';
-import { getPayloadSDK } from '$lib/payload/sdk.server';
-import type { Project } from '$lib/types/payload-types';
+} from '#lib/cache/projectCache.ts';
+import { getPayloadSDK } from '#lib/payload/sdk.server.ts';
+import type { Project } from '#lib/types/payload-types.ts';
 
 async function fetchProjectsFromCMS(page: number, limit: number): Promise<ProjectsCacheData> {
 	const sdk = getPayloadSDK();

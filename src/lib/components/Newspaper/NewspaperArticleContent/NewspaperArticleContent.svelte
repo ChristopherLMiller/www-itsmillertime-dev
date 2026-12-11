@@ -1,11 +1,11 @@
 <script lang="ts">
 	import { page } from '$app/state';
-	import Image from '$lib/components/Image';
-	import Lexical from '$lib/components/Lexical';
+	import Image from '#lib/components/Image/index.ts';
+	import Lexical from '#lib/components/Lexical/index.ts';
 	import { PUBLIC_PAYLOAD_URL } from '$app/env/public';
-	import type { ArticleRelatedModel } from '$lib/cache/articleCache';
-	import type { Media, Post, PostsTag } from '$lib/types/payload-types';
-	import { toRelatedLinks } from '$lib/utils/relatedResources';
+	import type { ArticleRelatedModel } from '#lib/cache/articleCache.ts';
+	import type { Media, Post, PostsTag } from '#lib/types/payload-types.ts';
+	import { toRelatedLinks } from '#lib/utils/relatedResources.ts';
 	import type { Snippet } from 'svelte';
 	import NewspaperDraftBadge from '../NewspaperDraftBadge/NewspaperDraftBadge.svelte';
 

@@ -1,4 +1,4 @@
-import type { GalleryAlbum, GalleryCategory, GalleryTag } from '$lib/types/payload-types';
+import type { GalleryAlbum, GalleryCategory, GalleryTag } from '#lib/types/payload-types.ts';
 
 export const GALLERIES_LIST_DEFAULTS = {
 	page: 1,

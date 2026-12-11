@@ -1,5 +1,5 @@
 <script module lang="ts">
-	import type { Model } from '$lib/types/payload-types';
+	import type { Model } from '#lib/types/payload-types.ts';
 
 	export type ModelStatus = Model['model_meta']['status'];
 	export type ModelTimerChange = { totalSeconds: number; status: ModelStatus | null };
@@ -7,7 +7,7 @@
 
 <script lang="ts">
 	import { page } from '$app/state';
-	import Icon from '$lib/components/Icon';
+	import Icon from '#lib/components/Icon/index.ts';
 	import { onMount } from 'svelte';
 	import { createSubscriber } from 'svelte/reactivity';
 

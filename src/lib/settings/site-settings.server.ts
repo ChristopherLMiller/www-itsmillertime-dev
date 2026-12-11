@@ -1,8 +1,8 @@
 import { ANTHROPIC_API_KEY, ANTHROPIC_MODEL } from '$app/env/private';
-import { createPayloadFetch } from '$lib/payload';
-import { getPayloadApiBaseUrl } from '$lib/payload/api-base-url.server';
-import { getPayloadSDK } from '$lib/payload/sdk.server';
-import type { SiteSetting } from '$lib/types/payload-types';
+import { createPayloadFetch } from '#lib/payload.ts';
+import { getPayloadApiBaseUrl } from '#lib/payload/api-base-url.server.ts';
+import { getPayloadSDK } from '#lib/payload/sdk.server.ts';
+import type { SiteSetting } from '#lib/types/payload-types.ts';
 
 import { decryptGroupField, encryptGroupField, SettingsEncryptionError } from './encryption.server';
 

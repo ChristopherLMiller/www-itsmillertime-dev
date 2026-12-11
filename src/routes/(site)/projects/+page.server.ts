@@ -1,4 +1,4 @@
-import { loadProjectsPageData } from '$lib/cache/projectCache.server';
+import { loadProjectsPageData } from '#lib/cache/projectCache.server.ts';
 import type { PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ url }) => {

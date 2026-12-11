@@ -18,7 +18,7 @@
 
 		function load() {
 			if (cancelled) return;
-			void import('$lib/components/NowPlaying/NowPlaying.svelte').then((mod) => {
+			void import('#lib/components/NowPlaying/NowPlaying.svelte').then((mod) => {
 				if (!cancelled) Widget = mod.default;
 			});
 		}

@@ -1,4 +1,4 @@
-import { loadLayoutData } from '$lib/cache/layoutCache.server';
+import { loadLayoutData } from '#lib/cache/layoutCache.server.ts';
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 

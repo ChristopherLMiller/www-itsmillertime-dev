@@ -1,8 +1,8 @@
-import { hasBetterAuthCookie } from '$lib/auth/hasBetterAuthCookie';
-import { sessionFromAuthResponses } from '$lib/auth/mergePayloadUser';
-import type { SessionShape } from '$lib/auth/sessionShape';
-import { getPayloadApiBaseUrl } from '$lib/payload/api-base-url.server';
-import { createPayloadFetch } from '$lib/payload';
+import { hasBetterAuthCookie } from '#lib/auth/hasBetterAuthCookie.ts';
+import { sessionFromAuthResponses } from '#lib/auth/mergePayloadUser.ts';
+import type { SessionShape } from '#lib/auth/sessionShape.ts';
+import { getPayloadApiBaseUrl } from '#lib/payload/api-base-url.server.ts';
+import { createPayloadFetch } from '#lib/payload.ts';
 import type { RequestEvent } from '@sveltejs/kit';
 
 export type { SessionShape };

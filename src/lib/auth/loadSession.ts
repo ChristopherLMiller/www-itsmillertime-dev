@@ -1,8 +1,8 @@
 import { browser } from '$app/env';
-import { isBrowserOnline } from '$lib/utils/online';
-import { hasBetterAuthCookie } from '$lib/auth/hasBetterAuthCookie';
-import { sessionFromAuthResponses } from '$lib/auth/mergePayloadUser';
-import type { SessionShape } from '$lib/auth/sessionShape';
+import { isBrowserOnline } from '#lib/utils/online.ts';
+import { hasBetterAuthCookie } from '#lib/auth/hasBetterAuthCookie.ts';
+import { sessionFromAuthResponses } from '#lib/auth/mergePayloadUser.ts';
+import type { SessionShape } from '#lib/auth/sessionShape.ts';
 
 export type { SessionShape };
 

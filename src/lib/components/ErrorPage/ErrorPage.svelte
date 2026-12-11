@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { page } from '$app/state';
-	import Panel from '$lib/components/Panel';
+	import Panel from '#lib/components/Panel/index.ts';
 
 	const status = $derived(page.status);
 	const technicalMessage = $derived(page.error?.message?.trim() || null);

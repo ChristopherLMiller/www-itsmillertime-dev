@@ -1,6 +1,6 @@
-import { getParentSession } from '$lib/auth/parentSession';
-import { isAdminRole } from '$lib/auth/requireAdmin.server';
-import { loadModelPageData } from '$lib/cache/modelCache.server';
+import { getParentSession } from '#lib/auth/parentSession.ts';
+import { isAdminRole } from '#lib/auth/requireAdmin.server.ts';
+import { loadModelPageData } from '#lib/cache/modelCache.server.ts';
 import { error } from '@sveltejs/kit';
 import type { PageServerLoad } from './$types';
 

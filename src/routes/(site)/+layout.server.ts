@@ -1,5 +1,5 @@
-import { loadSessionFromEvent } from '$lib/auth/loadSession.server';
-import type { LayoutCacheData } from '$lib/cache/layoutCache';
+import { loadSessionFromEvent } from '#lib/auth/loadSession.server.ts';
+import type { LayoutCacheData } from '#lib/cache/layoutCache.ts';
 import type { LayoutServerLoad } from './$types';
 
 /** Server-side session + layout seed for every (site) document load. */

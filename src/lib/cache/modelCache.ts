@@ -3,8 +3,8 @@ import {
 	normalizeModelSort,
 	normalizeModelStatus,
 	type ModelStatus
-} from '$lib/models/filters';
-import type { Manufacturer, Model, ModelsTag, Scale } from '$lib/types/payload-types';
+} from '#lib/models/filters.ts';
+import type { Manufacturer, Model, ModelsTag, Scale } from '#lib/types/payload-types.ts';
 
 /** Default query parameters applied when URL params are omitted. */
 export const MODELS_LIST_DEFAULTS = {

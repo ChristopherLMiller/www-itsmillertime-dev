@@ -2,7 +2,7 @@ import { MEDUSA_BACKEND_URL, MEDUSA_PUBLISHABLE_KEY, MEDUSA_REGION_ID } from '$a
 import {
 	parseEcommerceEnvironment,
 	type EcommerceEnvironmentStatus
-} from '$lib/commerce/ecommerce-environment';
+} from '#lib/commerce/ecommerce-environment.ts';
 
 import {
 	applyOfferingSetDescriptions,

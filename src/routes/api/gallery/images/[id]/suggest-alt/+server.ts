@@ -5,15 +5,15 @@ import {
 	parseAlbumTitle,
 	pickGalleryPreviewPath,
 	suggestImageAlt
-} from '$lib/ai/suggest-image-alt.server';
-import { getMergedSessionUser, isAdminRole } from '$lib/auth/requireAdmin.server';
-import { createPayloadFetch } from '$lib/payload';
-import { getPayloadApiBaseUrl } from '$lib/payload/api-base-url.server';
-import { getPayloadSDK } from '$lib/payload/sdk.server';
-import { parsePromptSlug } from '$lib/settings/prompts';
-import { resolveAiSettings } from '$lib/settings/site-settings.server';
-import { mediaRequiresAuthProxy } from '$lib/utils/gallery-access';
-import { isVideoMedia } from '$lib/utils/media-url';
+} from '#lib/ai/suggest-image-alt.server.ts';
+import { getMergedSessionUser, isAdminRole } from '#lib/auth/requireAdmin.server.ts';
+import { createPayloadFetch } from '#lib/payload.ts';
+import { getPayloadApiBaseUrl } from '#lib/payload/api-base-url.server.ts';
+import { getPayloadSDK } from '#lib/payload/sdk.server.ts';
+import { parsePromptSlug } from '#lib/settings/prompts.ts';
+import { resolveAiSettings } from '#lib/settings/site-settings.server.ts';
+import { mediaRequiresAuthProxy } from '#lib/utils/gallery-access/index.ts';
+import { isVideoMedia } from '#lib/utils/media-url/index.ts';
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 

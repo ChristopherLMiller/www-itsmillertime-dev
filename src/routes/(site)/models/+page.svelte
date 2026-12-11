@@ -3,18 +3,18 @@
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { createQuery, useQueryClient } from '@tanstack/svelte-query';
-	import { modelsListQueriesMatch } from '$lib/cache/modelCache';
-	import ModelCard from '$lib/components/ModelCard';
-	import Paginator from '$lib/components/Paginator';
+	import { modelsListQueriesMatch } from '#lib/cache/modelCache.ts';
+	import ModelCard from '#lib/components/ModelCard/index.ts';
+	import Paginator from '#lib/components/Paginator/index.ts';
 	import {
 		DEFAULT_MODEL_SORT,
 		MODEL_SORT_OPTIONS,
 		normalizeModelSort,
 		normalizeModelStatus
-	} from '$lib/models/filters';
-	import { modelsListQueryOptions, queryKeys } from '$lib/query/queries';
-	import { queryPersistRestored, seedServerQueryData } from '$lib/query/seedServerQuery';
-	import { masonryPack } from '$lib/utils/masonry-pack';
+	} from '#lib/models/filters.ts';
+	import { modelsListQueryOptions, queryKeys } from '#lib/query/queries.ts';
+	import { queryPersistRestored, seedServerQueryData } from '#lib/query/seedServerQuery.ts';
+	import { masonryPack } from '#lib/utils/masonry-pack/index.ts';
 	import type { PageProps } from './$types';
 
 	const { data }: PageProps = $props();

@@ -1,6 +1,6 @@
 <script lang="ts">
-	import SocialIcon from '$lib/components/SocialIcon';
-	import { generateShareUrl, copyToClipboard } from '$lib/utils/shareUrl';
+	import SocialIcon from '#lib/components/SocialIcon/index.ts';
+	import { generateShareUrl, copyToClipboard } from '#lib/utils/shareUrl/index.ts';
 
 	type SharePlatform = 'facebook' | 'twitter' | 'linkedin' | 'reddit' | 'link';
 

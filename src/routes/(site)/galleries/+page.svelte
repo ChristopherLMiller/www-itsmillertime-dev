@@ -2,15 +2,15 @@
 	import { browser } from '$app/env';
 	import { goto, invalidate, beforeNavigate } from '$app/navigation';
 	import { page } from '$app/state';
-	import FilmStrip from '$lib/components/gallery/FilmStrip';
-	import Paginator from '$lib/components/Paginator';
-	import GalleryLandingPolaroidStack from '$lib/components/gallery/GalleryLandingPolaroidStack';
-	import { galleriesListQueriesMatch } from '$lib/cache/galleryCache';
-	import { galleriesListQueryOptions, queryKeys } from '$lib/query/queries';
-	import { queryPersistRestored, seedServerQueryData } from '$lib/query/seedServerQuery';
-	import { cssAspectRatioFromDimensions } from '$lib/utils/aspect-ratio';
-	import { masonryPack } from '$lib/utils/masonry-pack';
-	import type { Media } from '$lib/types/payload-types';
+	import FilmStrip from '#lib/components/gallery/FilmStrip/index.ts';
+	import Paginator from '#lib/components/Paginator/index.ts';
+	import GalleryLandingPolaroidStack from '#lib/components/gallery/GalleryLandingPolaroidStack/index.ts';
+	import { galleriesListQueriesMatch } from '#lib/cache/galleryCache.ts';
+	import { galleriesListQueryOptions, queryKeys } from '#lib/query/queries.ts';
+	import { queryPersistRestored, seedServerQueryData } from '#lib/query/seedServerQuery.ts';
+	import { cssAspectRatioFromDimensions } from '#lib/utils/aspect-ratio/index.ts';
+	import { masonryPack } from '#lib/utils/masonry-pack/index.ts';
+	import type { Media } from '#lib/types/payload-types.ts';
 	import { createQuery, useQueryClient } from '@tanstack/svelte-query';
 	import { SvelteMap } from 'svelte/reactivity';
 

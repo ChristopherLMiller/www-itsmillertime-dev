@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { cartUi, hydrateCartSession } from '$lib/commerce/cart-session.svelte';
-	import { SHOP_CART_WINDOW } from '$lib/commerce/cart-session';
+	import { cartUi, hydrateCartSession } from '#lib/commerce/cart-session.svelte.ts';
+	import { SHOP_CART_WINDOW } from '#lib/commerce/cart-session.ts';
 
 	onMount(() => {
 		void hydrateCartSession();

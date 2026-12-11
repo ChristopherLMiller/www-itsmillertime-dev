@@ -2,7 +2,7 @@
 	import { afterNavigate, beforeNavigate } from '$app/navigation';
 	import { onMount } from 'svelte';
 	import { get } from 'svelte/store';
-	import { isSilentRefresh } from '$lib/stores/silentRefresh';
+	import { isSilentRefresh } from '#lib/stores/silentRefresh.ts';
 
 	let progress = $state(0);
 	let isVisible = $state(false);

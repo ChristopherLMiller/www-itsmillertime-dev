@@ -3,25 +3,25 @@
 	import { invalidate, goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { PUBLIC_PAYLOAD_URL } from '$app/env/public';
-	import { isAdminRole } from '$lib/auth/isAdminRole';
-	import Panel from '$lib/components/Panel';
-	import GalleryAlbumHeader from '$lib/components/gallery/GalleryAlbumHeader';
-	import GalleryAlbumPolaroid from '$lib/components/gallery/GalleryAlbumPolaroid';
-	import Lightbox from '$lib/components/gallery/Lightbox';
-	import GalleryLightboxContent from '$lib/components/gallery/GalleryLightboxContent';
-	import { galleryAlbumQueryOptions, queryKeys } from '$lib/query/queries';
-	import { queryPersistRestored, seedServerQueryData } from '$lib/query/seedServerQuery';
-	import { pageMetaOverride } from '$lib/stores/pageMeta';
+	import { isAdminRole } from '#lib/auth/isAdminRole.ts';
+	import Panel from '#lib/components/Panel/index.ts';
+	import GalleryAlbumHeader from '#lib/components/gallery/GalleryAlbumHeader/index.ts';
+	import GalleryAlbumPolaroid from '#lib/components/gallery/GalleryAlbumPolaroid/index.ts';
+	import Lightbox from '#lib/components/gallery/Lightbox/index.ts';
+	import GalleryLightboxContent from '#lib/components/gallery/GalleryLightboxContent/index.ts';
+	import { galleryAlbumQueryOptions, queryKeys } from '#lib/query/queries.ts';
+	import { queryPersistRestored, seedServerQueryData } from '#lib/query/seedServerQuery.ts';
+	import { pageMetaOverride } from '#lib/stores/pageMeta.ts';
 	import {
 		isShopListingPointer,
 		mergeGalleryGridMedia,
 		type GalleryGridMedia
-	} from '$lib/utils/gallery-image-display';
-	import { buildGalleryImagePageMeta } from '$lib/utils/gallery-image-seo';
-	import { fetchGalleryImageFullForLightbox } from '$lib/utils/gallery-image-full-fetch';
-	import { cssAspectRatioFromDimensions } from '$lib/utils/aspect-ratio';
-	import { masonryPack } from '$lib/utils/masonry-pack';
-	import type { GalleryAlbum } from '$lib/types/payload-types';
+	} from '#lib/utils/gallery-image-display/index.ts';
+	import { buildGalleryImagePageMeta } from '#lib/utils/gallery-image-seo/index.ts';
+	import { fetchGalleryImageFullForLightbox } from '#lib/utils/gallery-image-full-fetch/index.ts';
+	import { cssAspectRatioFromDimensions } from '#lib/utils/aspect-ratio/index.ts';
+	import { masonryPack } from '#lib/utils/masonry-pack/index.ts';
+	import type { GalleryAlbum } from '#lib/types/payload-types.ts';
 	import { createQuery, useQueryClient } from '@tanstack/svelte-query';
 
 	const IMAGE_BATCH_SIZE = 30;

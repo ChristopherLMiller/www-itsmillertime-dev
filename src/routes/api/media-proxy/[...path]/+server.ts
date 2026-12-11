@@ -1,4 +1,4 @@
-import { applyCmsAuthHeaders } from '$lib/auth/sessionCookie';
+import { applyCmsAuthHeaders } from '#lib/auth/sessionCookie.ts';
 import { PUBLIC_PAYLOAD_URL } from '$app/env/public';
 import type { RequestHandler } from './$types';
 

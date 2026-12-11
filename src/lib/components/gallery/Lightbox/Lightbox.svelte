@@ -1,12 +1,12 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import { untrack } from 'svelte';
-	import type { Media } from '$lib/types/payload-types';
-	import { getMediaUrl, getLightboxPaintUrl, isVideoMedia } from '$lib/utils/media-url';
+	import type { Media } from '#lib/types/payload-types.ts';
+	import { getMediaUrl, getLightboxPaintUrl, isVideoMedia } from '#lib/utils/media-url/index.ts';
 	import {
 		touchStartedInNoSwipe,
 		unzoomedPointerIntent
-	} from '$lib/utils/lightbox-swipe/lightbox-swipe';
+	} from '#lib/utils/lightbox-swipe/lightbox-swipe.ts';
 
 	export type LightboxContentArgs = {
 		image: Media | undefined;

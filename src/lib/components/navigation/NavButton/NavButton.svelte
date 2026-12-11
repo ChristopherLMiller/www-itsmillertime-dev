@@ -1,8 +1,8 @@
 <script lang="ts">
 	let { navItem } = $props();
 	import { page } from '$app/state';
-	import NavLink from '$lib/components/navigation/NavLink';
-	import { getMediaUrl } from '$lib/utils/media-url';
+	import NavLink from '#lib/components/navigation/NavLink/index.ts';
+	import { getMediaUrl } from '#lib/utils/media-url/index.ts';
 </script>
 
 <button class={`${navItem.path === page.url.pathname ? 'active' : ''}`}>

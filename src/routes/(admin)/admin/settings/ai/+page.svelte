@@ -1,6 +1,6 @@
 <script lang="ts">
-	import SecretField from '$lib/components/admin/SecretField.svelte';
-	import { cloneSiteSettings, patchSiteSettings } from '$lib/settings/client';
+	import SecretField from '#lib/components/admin/SecretField.svelte';
+	import { cloneSiteSettings, patchSiteSettings } from '#lib/settings/client.ts';
 	import {
 		CUSTOM_PROMPT_USE,
 		ensurePromptSlugs,
@@ -8,7 +8,7 @@
 		PROMPT_USES,
 		promptUseLabel,
 		type SitePrompt
-	} from '$lib/settings/prompts';
+	} from '#lib/settings/prompts.ts';
 	import type { PageData } from './$types';
 	import { SvelteSet } from 'svelte/reactivity';
 

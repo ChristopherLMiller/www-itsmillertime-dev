@@ -1,5 +1,5 @@
-import { loadSessionFromEvent, type SessionShape } from '$lib/auth/loadSession.server';
-import { hrefWithCallback } from '$lib/auth/returnTo';
+import { loadSessionFromEvent, type SessionShape } from '#lib/auth/loadSession.server.ts';
+import { hrefWithCallback } from '#lib/auth/returnTo.ts';
 import { redirect, type RequestEvent } from '@sveltejs/kit';
 
 export async function requireAccountSession(

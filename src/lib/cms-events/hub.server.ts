@@ -1,9 +1,9 @@
 import { PAYLOAD_WEBHOOK_API_KEY } from '$app/env/private';
-import { invalidateLayoutServerCache } from '$lib/cache/layoutCache.server';
-import { shouldBustLayoutServerCache } from '$lib/cms-events/queryKeysForEvent';
-import { toPublicCmsEvent } from '$lib/cms-events/toPublicEvent';
-import type { CmsContentEvent } from '$lib/cms-events/types';
-import { getPayloadApiBaseUrl } from '$lib/payload/api-base-url.server';
+import { invalidateLayoutServerCache } from '#lib/cache/layoutCache.server.ts';
+import { shouldBustLayoutServerCache } from '#lib/cms-events/queryKeysForEvent.ts';
+import { toPublicCmsEvent } from '#lib/cms-events/toPublicEvent.ts';
+import type { CmsContentEvent } from '#lib/cms-events/types.ts';
+import { getPayloadApiBaseUrl } from '#lib/payload/api-base-url.server.ts';
 
 type HubListener = (event: CmsContentEvent) => void;
 

@@ -1,6 +1,6 @@
 <script lang="ts">
-	import Lexical from '$lib/components/Lexical';
-	import type { GalleryAlbum, GalleryCategory, GalleryTag } from '$lib/types/payload-types';
+	import Lexical from '#lib/components/Lexical/index.ts';
+	import type { GalleryAlbum, GalleryCategory, GalleryTag } from '#lib/types/payload-types.ts';
 
 	let {
 		gallery,

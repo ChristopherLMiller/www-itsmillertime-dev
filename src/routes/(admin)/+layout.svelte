@@ -9,7 +9,7 @@
 		PUBLIC_PAYLOAD_URL
 	} from '$app/env/public';
 
-	import NavigationProgress from '$lib/components/NavigationProgress';
+	import NavigationProgress from '#lib/components/NavigationProgress/index.ts';
 	import { navStore } from '../../stores/navigation';
 	import type { LayoutProps } from './$types';
 	import '../../styles/reset.css';

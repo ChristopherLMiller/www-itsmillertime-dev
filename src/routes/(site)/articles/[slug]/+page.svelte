@@ -2,14 +2,14 @@
 	import { browser } from '$app/env';
 	import { page } from '$app/state';
 	import { createQuery, useQueryClient } from '@tanstack/svelte-query';
-	import Disqus from '$lib/components/Disqus';
-	import { NewspaperArticleContent, NewspaperLayout } from '$lib/components/Newspaper';
-	import ShareButtons from '$lib/components/ShareButtons';
-	import { articleQueryOptions, queryKeys } from '$lib/query/queries';
-	import { queryPersistRestored, seedServerQueryData } from '$lib/query/seedServerQuery';
-	import { pageMetaOverride } from '$lib/stores/pageMeta';
-	import { precacheArticleContext } from '$lib/pwa/articleOfflineSync';
-	import type { PostsCategory, PostsTag } from '$lib/types/payload-types';
+	import Disqus from '#lib/components/Disqus/index.ts';
+	import { NewspaperArticleContent, NewspaperLayout } from '#lib/components/Newspaper/index.ts';
+	import ShareButtons from '#lib/components/ShareButtons/index.ts';
+	import { articleQueryOptions, queryKeys } from '#lib/query/queries.ts';
+	import { queryPersistRestored, seedServerQueryData } from '#lib/query/seedServerQuery.ts';
+	import { pageMetaOverride } from '#lib/stores/pageMeta.ts';
+	import { precacheArticleContext } from '#lib/pwa/articleOfflineSync.ts';
+	import type { PostsCategory, PostsTag } from '#lib/types/payload-types.ts';
 	import type { PageProps } from './$types';
 
 	const { data }: PageProps = $props();

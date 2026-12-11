@@ -12,7 +12,7 @@
 		removePersistedQuery,
 		unregisterServiceWorkers,
 		type CacheStorageBucket
-	} from '$lib/query/idbPersister';
+	} from '#lib/query/idbPersister.ts';
 
 	type QueryRow = {
 		hash: string;

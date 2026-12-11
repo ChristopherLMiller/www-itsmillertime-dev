@@ -1,4 +1,4 @@
-import { getPayloadApiBaseUrl } from '$lib/payload/api-base-url.server';
+import { getPayloadApiBaseUrl } from '#lib/payload/api-base-url.server.ts';
 import { dev } from '$app/env';
 import {
 	cookieHeaderForCms,
@@ -7,8 +7,8 @@ import {
 	rewriteProxiedAuthCookie,
 	sessionCookieSecure,
 	shouldCommitCookiesWithHtmlHop
-} from '$lib/auth/sessionCookie';
-import { browserFacingLocation, redirectHtml } from '$lib/auth/sameOriginReturnUrl';
+} from '#lib/auth/sessionCookie.ts';
+import { browserFacingLocation, redirectHtml } from '#lib/auth/sameOriginReturnUrl.ts';
 import type { RequestHandler } from './$types';
 
 /**

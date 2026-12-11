@@ -6,7 +6,7 @@ import type {
 	Post,
 	PostsCategory,
 	PostsTag
-} from '$lib/types/payload-types';
+} from '#lib/types/payload-types.ts';
 
 /** Minimal Lexical document for stories that render rich text */
 export const sampleLexicalParagraph = {

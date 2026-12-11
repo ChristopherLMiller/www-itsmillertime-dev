@@ -1,4 +1,4 @@
-import type { CmsContentEvent, WebhookPayload } from '$lib/cms-events/types';
+import type { CmsContentEvent, WebhookPayload } from '#lib/cms-events/types.ts';
 
 function slugFromUnknown(value: unknown): string | undefined {
 	if (!value || typeof value !== 'object') return undefined;

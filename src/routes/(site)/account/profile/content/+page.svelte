@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { page } from '$app/state';
-	import { mergeProfileUser } from '$lib/account/profileUser';
-	import { getMediaUrl } from '$lib/utils/media-url';
+	import { mergeProfileUser } from '#lib/account/profileUser.ts';
+	import { getMediaUrl } from '#lib/utils/media-url/index.ts';
 	import type { PageData } from './$types';
 
 	let { data }: { data: PageData } = $props();

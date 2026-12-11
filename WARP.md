@@ -105,7 +105,7 @@ and consume them in components:
 ```svelte
 <script lang="ts">
 	import { createQuery } from '@tanstack/svelte-query';
-	import { projectsQueryOptions } from '$lib/query/queries';
+	import { projectsQueryOptions } from '#lib/query/queries.ts';
 
 	const query = createQuery(() => projectsQueryOptions(1, 50));
 	const projects = $derived(query.data?.projects ?? []);

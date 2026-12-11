@@ -1,10 +1,10 @@
-import { loadSessionFromEvent } from '$lib/auth/loadSession.server';
-import { getPayloadApiBaseUrl } from '$lib/payload/api-base-url.server';
-import { createPayloadFetch } from '$lib/payload';
-import { parseProfileUser } from '$lib/account/profileUser';
+import { loadSessionFromEvent } from '#lib/auth/loadSession.server.ts';
+import { getPayloadApiBaseUrl } from '#lib/payload/api-base-url.server.ts';
+import { createPayloadFetch } from '#lib/payload.ts';
+import { parseProfileUser } from '#lib/account/profileUser.ts';
 import { error, json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import type { NsfwFiltering } from '$lib/account/types';
+import type { NsfwFiltering } from '#lib/account/types.ts';
 
 const NSFW_VALUES = new Set(['hide', 'blur', 'show'] as const);
 

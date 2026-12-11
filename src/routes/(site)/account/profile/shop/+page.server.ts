@@ -1,4 +1,4 @@
-import { fetchShopOrders } from '$lib/account/shopLink.server';
+import { fetchShopOrders } from '#lib/account/shopLink.server.ts';
 import type { PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async (event) => {

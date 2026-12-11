@@ -1,5 +1,5 @@
-import { cookieHeaderForCms, browserAuthHeaders } from '$lib/auth/sessionCookie';
-import { getPayloadApiBaseUrl } from '$lib/payload/api-base-url.server';
+import { cookieHeaderForCms, browserAuthHeaders } from '#lib/auth/sessionCookie.ts';
+import { getPayloadApiBaseUrl } from '#lib/payload/api-base-url.server.ts';
 import { error, type RequestHandler } from '@sveltejs/kit';
 
 const proxyRequest = async (request: Request, path: string): Promise<Response> => {

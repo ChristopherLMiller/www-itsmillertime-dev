@@ -1,7 +1,7 @@
 <script lang="ts">
-	import '$lib/components/account/account.css';
-	import AccountFrame from '$lib/components/account/AccountFrame.svelte';
-	import AccountTabs from '$lib/components/account/AccountTabs.svelte';
+	import '#lib/components/account/account.css';
+	import AccountFrame from '#lib/components/account/AccountFrame.svelte';
+	import AccountTabs from '#lib/components/account/AccountTabs.svelte';
 	import type { LayoutProps } from './$types';
 
 	let { data, children }: LayoutProps = $props();

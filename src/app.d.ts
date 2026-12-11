@@ -1,6 +1,6 @@
 // See https://svelte.dev/docs/kit/types#app.d.ts
 // for information about these interfaces
-import type { SessionShape } from '$lib/auth/sessionShape';
+import type { SessionShape } from '#lib/auth/sessionShape.ts';
 
 declare global {
 	namespace App {

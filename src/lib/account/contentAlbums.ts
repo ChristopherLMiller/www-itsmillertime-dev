@@ -1,5 +1,5 @@
 import { formatAccessRoles } from './format';
-import type { Media } from '$lib/types/payload-types';
+import type { Media } from '#lib/types/payload-types.ts';
 
 export type ContentAlbumView = {
 	title: string;

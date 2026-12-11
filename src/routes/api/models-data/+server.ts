@@ -1,6 +1,6 @@
-import { getMergedSessionUser, isAdminRole } from '$lib/auth/requireAdmin.server';
-import { modelsListQueryFromUrl } from '$lib/cache/modelCache';
-import { loadModelsListPageData } from '$lib/cache/modelCache.server';
+import { getMergedSessionUser, isAdminRole } from '#lib/auth/requireAdmin.server.ts';
+import { modelsListQueryFromUrl } from '#lib/cache/modelCache.ts';
+import { loadModelsListPageData } from '#lib/cache/modelCache.server.ts';
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { buildArticlePageMeta } from './articleCache';
-import type { Post } from '$lib/types/payload-types';
+import type { Post } from '#lib/types/payload-types.ts';
 
 const origin = 'https://www.itsmillertime.dev';
 const slug = 'reviewed-revell-1-48-sbd-5-dauntless';

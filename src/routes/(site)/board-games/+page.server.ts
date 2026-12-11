@@ -1,5 +1,5 @@
 import { BGG_API_TOKEN } from '$app/env/private';
-import { getParentSession } from '$lib/auth/parentSession';
+import { getParentSession } from '#lib/auth/parentSession.ts';
 import type { PageServerLoad } from './$types';
 
 async function fetchBGGCollection(

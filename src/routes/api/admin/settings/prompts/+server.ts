@@ -1,7 +1,7 @@
-import { canAccessAdmin, getMergedSessionUser } from '$lib/auth/requireAdmin.server';
-import { SettingsEncryptionError } from '$lib/settings/encryption.server';
-import { IMAGE_ALT_PROMPT_SLUG, listPromptChoices } from '$lib/settings/prompts';
-import { loadSiteSettings } from '$lib/settings/site-settings.server';
+import { canAccessAdmin, getMergedSessionUser } from '#lib/auth/requireAdmin.server.ts';
+import { SettingsEncryptionError } from '#lib/settings/encryption.server.ts';
+import { IMAGE_ALT_PROMPT_SLUG, listPromptChoices } from '#lib/settings/prompts.ts';
+import { loadSiteSettings } from '#lib/settings/site-settings.server.ts';
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 

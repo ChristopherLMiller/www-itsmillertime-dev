@@ -5,8 +5,8 @@ import {
 	isSessionCookieName,
 	sessionCookieDomain,
 	sessionCookieSecure
-} from '$lib/auth/sessionCookie';
-import { getPayloadApiBaseUrl } from '$lib/payload/api-base-url.server';
+} from '#lib/auth/sessionCookie.ts';
+import { getPayloadApiBaseUrl } from '#lib/payload/api-base-url.server.ts';
 import type { Cookies } from '@sveltejs/kit';
 
 /**

@@ -1,6 +1,6 @@
 import { dev } from '$app/env';
-import { isAdminRole } from '$lib/auth/isAdminRole';
-import { loadSessionFromEvent } from '$lib/auth/loadSession.server';
+import { isAdminRole } from '#lib/auth/isAdminRole.ts';
+import { loadSessionFromEvent } from '#lib/auth/loadSession.server.ts';
 import type { RequestEvent } from '@sveltejs/kit';
 
 export { isAdminRole };

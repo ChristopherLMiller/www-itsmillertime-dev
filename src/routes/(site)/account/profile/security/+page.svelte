@@ -2,17 +2,17 @@
 	import { invalidateAll } from '$app/navigation';
 	import { page } from '$app/state';
 	import { PUBLIC_AUTHENTIK_URL } from '$app/env/public';
-	import { authErrorMessage } from '$lib/account/authMessage';
-	import { formatDateTime } from '$lib/account/format';
-	import { mergeProfileUser } from '$lib/account/profileUser';
+	import { authErrorMessage } from '#lib/account/authMessage.ts';
+	import { formatDateTime } from '#lib/account/format.ts';
+	import { mergeProfileUser } from '#lib/account/profileUser.ts';
 	import {
 		parseAuthSession,
 		sessionIdentity,
 		type AuthSessionView
-	} from '$lib/account/sessionView';
-	import { authClient } from '$lib/auth/client';
-	import AccountField from '$lib/components/account/AccountField.svelte';
-	import AccountMessage from '$lib/components/account/AccountMessage.svelte';
+	} from '#lib/account/sessionView.ts';
+	import { authClient } from '#lib/auth/client.ts';
+	import AccountField from '#lib/components/account/AccountField.svelte';
+	import AccountMessage from '#lib/components/account/AccountMessage.svelte';
 	import { onMount } from 'svelte';
 	import type { PageData } from './$types';
 

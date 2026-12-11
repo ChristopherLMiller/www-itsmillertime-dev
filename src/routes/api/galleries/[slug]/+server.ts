@@ -1,5 +1,5 @@
-import { getMergedSessionUser } from '$lib/auth/requireAdmin.server';
-import { loadGalleryAlbumPageData } from '$lib/cache/galleryCache.server';
+import { getMergedSessionUser } from '#lib/auth/requireAdmin.server.ts';
+import { loadGalleryAlbumPageData } from '#lib/cache/galleryCache.server.ts';
 import { error, json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 

@@ -1,5 +1,5 @@
-import { getMergedSessionUser, isAdminRole } from '$lib/auth/requireAdmin.server';
-import { loadGardenPageData } from '$lib/cache/gardenCache.server';
+import { getMergedSessionUser, isAdminRole } from '#lib/auth/requireAdmin.server.ts';
+import { loadGardenPageData } from '#lib/cache/gardenCache.server.ts';
 import { error, json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 

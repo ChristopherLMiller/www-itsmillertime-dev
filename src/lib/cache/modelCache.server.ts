@@ -4,9 +4,9 @@ import {
 	type ModelsListCacheData,
 	type ModelsListPagination,
 	type ModelsListQuery
-} from '$lib/cache/modelCache';
-import { getPayloadSDK } from '$lib/payload/sdk.server';
-import type { Manufacturer, Model, ModelsTag, Scale } from '$lib/types/payload-types';
+} from '#lib/cache/modelCache.ts';
+import { getPayloadSDK } from '#lib/payload/sdk.server.ts';
+import type { Manufacturer, Model, ModelsTag, Scale } from '#lib/types/payload-types.ts';
 
 export type ModelsLoadOptions = {
 	/** When true, include NOT_STARTED models (admin preview). Requires auth cookies via fetch/request. */

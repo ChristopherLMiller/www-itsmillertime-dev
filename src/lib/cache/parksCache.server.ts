@@ -1,5 +1,5 @@
-import type { ParksCacheData } from '$lib/cache/parksCache';
-import { getPayloadSDK } from '$lib/payload/sdk.server';
+import type { ParksCacheData } from '#lib/cache/parksCache.ts';
+import { getPayloadSDK } from '#lib/payload/sdk.server.ts';
 
 export type ParksLoadOptions = {
 	fetch?: typeof globalThis.fetch;

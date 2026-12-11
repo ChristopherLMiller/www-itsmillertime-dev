@@ -10,12 +10,12 @@
 	} from '$app/env/public';
 
 	import { onMount } from 'svelte';
-	import { rememberAdminReturnTo } from '$lib/admin/returnTo';
-	import { isAdminRole } from '$lib/auth/isAdminRole';
+	import { rememberAdminReturnTo } from '#lib/admin/returnTo.ts';
+	import { isAdminRole } from '#lib/auth/isAdminRole.ts';
 	import { navStore, type NavState } from '../../../stores/navigation';
-	import { filterNavItems } from '$lib/components/navigation/visibility';
-	import { getSiteLayoutContext } from '$lib/query/siteLayoutContext';
-	import CartDock from '$lib/components/commerce/CartDock.svelte';
+	import { filterNavItems } from '#lib/components/navigation/visibility.ts';
+	import { getSiteLayoutContext } from '#lib/query/siteLayoutContext.ts';
+	import CartDock from '#lib/components/commerce/CartDock.svelte';
 
 	type MenuLink = {
 		title: string;

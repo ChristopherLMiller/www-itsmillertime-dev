@@ -1,4 +1,4 @@
-import { loadCmsPageData } from '$lib/cache/pageCache.server';
+import { loadCmsPageData } from '#lib/cache/pageCache.server.ts';
 import { error } from '@sveltejs/kit';
 import type { PageServerLoad } from './$types';
 

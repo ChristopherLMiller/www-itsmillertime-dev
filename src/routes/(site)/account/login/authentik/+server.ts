@@ -1,6 +1,11 @@
 import { PUBLIC_PAYLOAD_URL } from '$app/env/public';
-import { headerReferer, hrefWithCallback, resolveReturnUrl, urlToPath } from '$lib/auth/returnTo';
-import { redirectHtml, sameOriginReturnUrl } from '$lib/auth/sameOriginReturnUrl';
+import {
+	headerReferer,
+	hrefWithCallback,
+	resolveReturnUrl,
+	urlToPath
+} from '#lib/auth/returnTo.ts';
+import { redirectHtml, sameOriginReturnUrl } from '#lib/auth/sameOriginReturnUrl.ts';
 import type { RequestHandler } from './$types';
 
 /**

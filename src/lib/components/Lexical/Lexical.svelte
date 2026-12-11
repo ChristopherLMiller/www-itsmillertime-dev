@@ -1,7 +1,7 @@
 <!-- LexicalRenderer.svelte -->
 <script lang="ts">
-	import NodeRenderer from '$lib/components/NodeRenderer';
-	import type { LexicalEditorState, LexicalNode } from '$lib/lexical/types';
+	import NodeRenderer from '#lib/components/NodeRenderer/index.ts';
+	import type { LexicalEditorState, LexicalNode } from '#lib/lexical/types.ts';
 
 	let { data }: { data: LexicalEditorState | null | undefined } = $props();
 

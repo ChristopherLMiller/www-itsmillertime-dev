@@ -1,5 +1,5 @@
-import { getMergedSessionUser, isAdminRole } from '$lib/auth/requireAdmin.server';
-import { loadArticlesListPageData } from '$lib/cache/articleListCache.server';
+import { getMergedSessionUser, isAdminRole } from '#lib/auth/requireAdmin.server.ts';
+import { loadArticlesListPageData } from '#lib/cache/articleListCache.server.ts';
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 

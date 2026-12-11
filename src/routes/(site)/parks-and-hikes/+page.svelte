@@ -1,11 +1,11 @@
 <script lang="ts">
 	import { browser } from '$app/env';
-	import { parksQueryOptions, queryKeys } from '$lib/query/queries';
-	import { queryPersistRestored, seedServerQueryData } from '$lib/query/seedServerQuery';
+	import { parksQueryOptions, queryKeys } from '#lib/query/queries.ts';
+	import { queryPersistRestored, seedServerQueryData } from '#lib/query/seedServerQuery.ts';
 	import { createQuery, useQueryClient } from '@tanstack/svelte-query';
 	import { onMount } from 'svelte';
 	import type { PageData } from './$types';
-	import type { GalleryAlbum, MapMarker } from '$lib/types/payload-types';
+	import type { GalleryAlbum, MapMarker } from '#lib/types/payload-types.ts';
 
 	let { data }: { data: PageData } = $props();
 	let mapContainer: HTMLDivElement;

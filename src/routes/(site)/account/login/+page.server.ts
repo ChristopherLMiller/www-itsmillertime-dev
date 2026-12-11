@@ -1,5 +1,5 @@
-import { loadSessionFromEvent, type SessionShape } from '$lib/auth/loadSession.server';
-import { headerReferer, resolveReturnUrl, urlToPath } from '$lib/auth/returnTo';
+import { loadSessionFromEvent, type SessionShape } from '#lib/auth/loadSession.server.ts';
+import { headerReferer, resolveReturnUrl, urlToPath } from '#lib/auth/returnTo.ts';
 import { redirect } from '@sveltejs/kit';
 import type { PageServerLoad } from './$types';
 

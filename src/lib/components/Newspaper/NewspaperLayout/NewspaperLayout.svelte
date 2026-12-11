@@ -1,9 +1,9 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
-	import type { PostsCategory, PostsTag } from '$lib/types/payload-types';
-	import { fetchLocalWeatherSummary } from '$lib/utils/fetchLocalWeather';
-	import { romanize } from '$lib/utils/romanize';
+	import type { PostsCategory, PostsTag } from '#lib/types/payload-types.ts';
+	import { fetchLocalWeatherSummary } from '#lib/utils/fetchLocalWeather/index.ts';
+	import { romanize } from '#lib/utils/romanize/index.ts';
 	import { onMount, type Snippet } from 'svelte';
 
 	type Pagination = {

@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { onDestroy } from 'svelte';
-	import NowPlaying from '$lib/components/NowPlaying';
+	import NowPlaying from '#lib/components/NowPlaying/index.ts';
 
 	const origFetch = globalThis.fetch.bind(globalThis);
 	globalThis.fetch = (

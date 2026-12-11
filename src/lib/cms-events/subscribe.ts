@@ -3,10 +3,10 @@ import { browser } from '$app/env';
 import {
 	queryKeysForCmsEvent,
 	svelteInvalidationIdsForCmsEvent
-} from '$lib/cms-events/queryKeysForEvent';
-import { toPublicCmsEvent } from '$lib/cms-events/toPublicEvent';
-import type { CmsContentEvent } from '$lib/cms-events/types';
-import { invalidateCachedArticles } from '$lib/pwa/articleOfflineSync';
+} from '#lib/cms-events/queryKeysForEvent.ts';
+import { toPublicCmsEvent } from '#lib/cms-events/toPublicEvent.ts';
+import type { CmsContentEvent } from '#lib/cms-events/types.ts';
+import { invalidateCachedArticles } from '#lib/pwa/articleOfflineSync.ts';
 import type { QueryClient } from '@tanstack/svelte-query';
 
 export function applyCmsContentEvent(queryClient: QueryClient, event: CmsContentEvent): void {
