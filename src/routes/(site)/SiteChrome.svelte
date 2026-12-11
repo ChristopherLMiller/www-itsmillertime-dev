@@ -2,7 +2,7 @@
 	import { browser } from '$app/environment';
 	import { createQuery, useQueryClient } from '@tanstack/svelte-query';
 	import NavigationProgress from '$lib/components/NavigationProgress';
-	import LastFmNowPlayingLazy from '$lib/components/LastFmNowPlaying/LastFmNowPlayingLazy.svelte';
+	import NowPlayingLazy from '$lib/components/NowPlaying/NowPlayingLazy.svelte';
 	import Footer from '$lib/components/Footer';
 	import Header from '$lib/components/Header';
 	import Meta from '$lib/components/meta/Meta';
@@ -63,7 +63,7 @@
 			</main>
 		</div>
 		<Footer />
-		<LastFmNowPlayingLazy />
+		<NowPlayingLazy />
 		<ScrollToTop />
 		<ToastHost />
 	</div>

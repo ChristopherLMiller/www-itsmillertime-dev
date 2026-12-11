@@ -9,7 +9,7 @@ export function cloneSiteSettings(view: SiteSettingsView): SiteSettingsView {
 			apiKey: view.ai.apiKey,
 			prompts: view.ai.prompts.map((row) => ({ ...row }))
 		},
-		lastfm: { ...view.lastfm },
+		listenbrainz: { ...view.listenbrainz },
 		email: { ...view.email }
 	};
 }

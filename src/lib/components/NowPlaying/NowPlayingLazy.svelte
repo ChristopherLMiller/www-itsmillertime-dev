@@ -1,6 +1,6 @@
 <script lang="ts">
 	/**
-	 * Defers Last.fm widget JS/network until after first paint so it stays off
+	 * Defers the now-playing widget JS/network until after first paint so it stays off
 	 * the critical path on every (site) page.
 	 */
 	import { browser } from '$app/environment';
@@ -18,7 +18,7 @@
 
 		function load() {
 			if (cancelled) return;
-			void import('$lib/components/LastFmNowPlaying/LastFmNowPlaying.svelte').then((mod) => {
+			void import('$lib/components/NowPlaying/NowPlaying.svelte').then((mod) => {
 				if (!cancelled) Widget = mod.default;
 			});
 		}
