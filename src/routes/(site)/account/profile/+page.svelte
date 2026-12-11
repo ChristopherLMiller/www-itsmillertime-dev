@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { invalidateAll } from '$app/navigation';
+	import { refreshAll } from '$app/navigation';
 	import { page } from '$app/state';
 	import { accessRoleChips, formatMemberSince } from '#lib/account/format.ts';
 	import { displayLabel, mergeProfileUser, type NsfwFiltering } from '#lib/account/profileUser.ts';
@@ -57,7 +57,7 @@
 				bggUsername: bggUsername.trim() || null,
 				nsfwFiltering: nsfwFiltering || null
 			});
-			await invalidateAll();
+			await refreshAll();
 			successMessage = 'Profile saved.';
 		} catch (err) {
 			errorMessage = err instanceof Error ? err.message : 'Could not save profile.';

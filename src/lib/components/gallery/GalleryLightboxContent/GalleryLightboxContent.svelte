@@ -898,7 +898,7 @@
 
 	const shareUrl = $derived.by(() => {
 		if (!browser || !gallery.slug || galleryImageId == null) return '';
-		const url = new SvelteURL(page.url);
+		const url = new SvelteURL(page.url.href);
 		url.pathname = `/galleries/${gallery.slug}`;
 		url.search = '';
 		url.searchParams.set('selected', String(galleryImageId));

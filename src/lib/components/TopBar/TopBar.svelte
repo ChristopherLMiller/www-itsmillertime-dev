@@ -95,7 +95,7 @@
 	});
 
 	function goToSiteAdmin() {
-		rememberAdminReturnTo(page.url);
+		rememberAdminReturnTo(new URL(page.url.href));
 		navStore.close();
 	}
 

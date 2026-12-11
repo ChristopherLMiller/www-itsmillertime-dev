@@ -146,7 +146,7 @@
 
 	function setSelectedUrl(selectedId: number | null) {
 		if (!browser) return;
-		const nextUrl = new URL(page.url);
+		const nextUrl = new URL(page.url.href);
 		if (selectedId == null) {
 			nextUrl.searchParams.delete('selected');
 		} else {

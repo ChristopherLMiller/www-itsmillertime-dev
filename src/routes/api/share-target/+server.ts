@@ -22,7 +22,7 @@ function shareResultHtml(title: string, body: string, status: number): Response 
 }
 
 export const POST: RequestHandler = async (event) => {
-	const { request, cookies, url: pageUrl } = event;
+	const { request, cookies } = event;
 
 	const user = await getMergedSessionUser(event);
 	if (!user) {
@@ -111,8 +111,7 @@ export const POST: RequestHandler = async (event) => {
 		secure: !dev
 	});
 
-	const next = new URL('/share-target/review', pageUrl);
-	throw redirect(303, next.href);
+	throw redirect(303, '/share-target/review');
 };
 
 /** Some clients probe the share action with GET; only POST receives shares. */

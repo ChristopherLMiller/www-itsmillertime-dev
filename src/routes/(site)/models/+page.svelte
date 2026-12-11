@@ -81,7 +81,7 @@
 	);
 
 	async function updateParam(key: string, value: string, resetPage = true) {
-		const url = new URL(page.url);
+		const url = new URL(page.url.href);
 		if (value) {
 			url.searchParams.set(key, value);
 		} else {
@@ -94,7 +94,7 @@
 		if (resetPage) {
 			url.searchParams.set('page', '1');
 		}
-		await goto(`${url.pathname}${url.search}`, { keepFocus: true, noScroll: true });
+		await goto(`${url.pathname}${url.search}`, { reset: false });
 	}
 
 	async function handleSelectChange(key: string, event: Event) {
@@ -103,12 +103,12 @@
 	}
 
 	async function clearFilters() {
-		const url = new URL(page.url);
+		const url = new URL(page.url.href);
 		for (const key of ['manufacturer', 'scale', 'status', 'tag', 'tags', 'sort']) {
 			url.searchParams.delete(key);
 		}
 		url.searchParams.set('page', '1');
-		await goto(`${url.pathname}${url.search}`, { keepFocus: true, noScroll: true });
+		await goto(`${url.pathname}${url.search}`, { reset: false });
 	}
 </script>
 

@@ -171,7 +171,7 @@
 	}
 
 	function getCategoryHref(slug: string): string {
-		const url = new URL(page.url);
+		const url = new URL(page.url.href);
 		if (slug) {
 			url.searchParams.set('category', slug);
 		} else {
@@ -183,7 +183,7 @@
 	}
 
 	function getTagHref(slug: string): string {
-		const url = new URL(page.url);
+		const url = new URL(page.url.href);
 		if (slug) {
 			url.searchParams.set('tag', slug);
 		} else {
@@ -199,7 +199,7 @@
 		const url = new URL(window.location.href);
 		url.searchParams.set('limit', newLimit);
 		url.searchParams.set('page', '1');
-		await goto(url.toString(), { keepFocus: true, noScroll: false });
+		await goto(url.toString());
 	}
 
 	function isImageNsfw(doc: unknown): boolean {

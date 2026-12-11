@@ -62,31 +62,31 @@
 	function handleCategoryClick(slug: string | null | undefined) {
 		if (!slug) return;
 		if (slug === 'all') {
-			const url = new URL(page.url);
+			const url = new URL(page.url.href);
 			url.searchParams.delete('category');
 			url.searchParams.set('page', '1');
-			void goto(url, { keepFocus: true, noScroll: false });
+			void goto(url);
 			return;
 		}
-		const url = new URL(page.url);
+		const url = new URL(page.url.href);
 		url.searchParams.set('category', slug);
 		url.searchParams.set('page', '1');
-		void goto(url, { keepFocus: true, noScroll: false });
+		void goto(url);
 	}
 
 	function handleTagClick(slug: string | null | undefined) {
 		if (!slug) return;
 		if (slug === 'all') {
-			const url = new URL(page.url);
+			const url = new URL(page.url.href);
 			url.searchParams.delete('tag');
 			url.searchParams.set('page', '1');
-			void goto(url, { keepFocus: true, noScroll: false });
+			void goto(url);
 			return;
 		}
-		const url = new URL(page.url);
+		const url = new URL(page.url.href);
 		url.searchParams.set('tag', slug);
 		url.searchParams.set('page', '1');
-		void goto(url, { keepFocus: true, noScroll: false });
+		void goto(url);
 	}
 
 	function handleCategorySelect(event: Event) {
@@ -100,17 +100,17 @@
 	}
 
 	function clearFilters() {
-		const url = new URL(page.url);
+		const url = new URL(page.url.href);
 		url.searchParams.delete('category');
 		url.searchParams.delete('tag');
 		url.searchParams.set('page', '1');
-		void goto(url, { keepFocus: true, noScroll: false });
+		void goto(url);
 	}
 
 	function goToPage(num: number) {
-		const url = new URL(page.url);
+		const url = new URL(page.url.href);
 		url.searchParams.set('page', String(num));
-		void goto(url, { keepFocus: true, noScroll: false });
+		void goto(url);
 	}
 
 	onMount(() => {

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { invalidateAll } from '$app/navigation';
+	import { refreshAll } from '$app/navigation';
 	import { PUBLIC_SHOP_URL, PUBLIC_STOREFRONT_URL } from '$app/env/public';
 	import { jsonErrorMessage } from '#lib/account/authMessage.ts';
 	import { formatDateTime, formatMemberSince } from '#lib/account/format.ts';
@@ -66,7 +66,7 @@
 			shopOtp = '';
 			shopEmail = '';
 			shopNote = 'Store account linked.';
-			await invalidateAll();
+			await refreshAll();
 		} catch (err) {
 			shopError = err instanceof Error ? err.message : 'Could not confirm shop linking.';
 		} finally {
@@ -83,7 +83,7 @@
 			const payload = (await res.json().catch(() => ({}))) as Record<string, unknown>;
 			if (!res.ok) throw new Error(jsonErrorMessage(payload, 'Could not unlink shop account.'));
 			shopNote = 'Store account unlinked.';
-			await invalidateAll();
+			await refreshAll();
 		} catch (err) {
 			shopError = err instanceof Error ? err.message : 'Could not unlink shop account.';
 		} finally {

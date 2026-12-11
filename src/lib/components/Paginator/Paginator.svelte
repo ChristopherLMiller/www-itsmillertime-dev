@@ -6,7 +6,7 @@
 		if (newPage >= 1 && newPage <= meta?.totalPages) {
 			const url = new URL(window.location.href);
 			url.searchParams.set('page', newPage.toString());
-			await goto(url.toString(), { keepFocus: true, noScroll: false });
+			await goto(url.toString());
 		}
 	}
 </script>

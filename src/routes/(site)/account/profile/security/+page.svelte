@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { invalidateAll } from '$app/navigation';
+	import { refreshAll } from '$app/navigation';
 	import { page } from '$app/state';
 	import { PUBLIC_AUTHENTIK_URL } from '$app/env/public';
 	import { authErrorMessage } from '#lib/account/authMessage.ts';
@@ -230,7 +230,7 @@
 			mfaPassword = '';
 			totpUri = null;
 			mfaNote = 'Authenticator MFA is on for this account.';
-			await invalidateAll();
+			await refreshAll();
 		} catch (err) {
 			mfaError = err instanceof Error ? err.message : 'Could not verify MFA.';
 		} finally {
@@ -253,7 +253,7 @@
 			backupCodes = [];
 			totpUri = null;
 			mfaNote = 'Authenticator MFA is off.';
-			await invalidateAll();
+			await refreshAll();
 		} catch (err) {
 			mfaError = err instanceof Error ? err.message : 'Could not disable MFA.';
 		} finally {
