@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { PUBLIC_PAYLOAD_API_ENDPOINT } from '$app/env/public';
+	import { page } from '$app/state';
 	import { onMount, tick } from 'svelte';
 
 	const nowPlayingUrl = `${PUBLIC_PAYLOAD_API_ENDPOINT.replace(/\/$/, '')}/listenbrainz/now-playing`;
@@ -34,6 +35,9 @@
 	}: NowPlayingWidgetProps = $props();
 
 	const DISMISS_KEY = 'now-playing-widget-dismissed';
+	const LISTENING_PATH = '/listening';
+	/** Pointer travel (px) before a press becomes a drag; anything less is a click. */
+	const DRAG_THRESHOLD = 4;
 
 	let isPlaying = $state(false);
 	let track = $state<NowPlayingTrack | null>(null);
@@ -44,6 +48,7 @@
 	/** Cover art URL that failed to load; the placeholder shows instead. */
 	let failedImage = $state<string | null>(null);
 	let dragOffset = { x: 0, y: 0 };
+	let pressStart: { x: number; y: number; id: number } | null = null;
 
 	let trackEl = $state<HTMLSpanElement | null>(null);
 	let artistEl = $state<HTMLSpanElement | null>(null);
@@ -52,7 +57,9 @@
 	let artistOverflows = $state(false);
 	let albumOverflows = $state(false);
 
-	const hasTrack = $derived(Boolean(track) && (isPlaying || showWhenIdle));
+	// The listening page shows the same track, so the widget stays out of its way.
+	const onListeningPage = $derived(page.url.pathname.startsWith(LISTENING_PATH));
+	const hasTrack = $derived(Boolean(track) && (isPlaying || showWhenIdle) && !onListeningPage);
 	const shouldShow = $derived(hasTrack && !dismissed);
 	const statusText = $derived(isPlaying ? 'Now playing' : idleLabel);
 	const image = $derived(track?.image && track.image !== failedImage ? track.image : null);
@@ -102,19 +109,25 @@
 	}
 
 	function onPointerDown(e: PointerEvent) {
-		if (!widgetEl) return;
+		if (!widgetEl || e.button !== 0) return;
 		const rect = widgetEl.getBoundingClientRect();
 		dragOffset.x = e.clientX - rect.left;
 		dragOffset.y = e.clientY - rect.top;
-		isDragging = true;
+		pressStart = { x: e.clientX, y: e.clientY, id: e.pointerId };
 		wasDragged = false;
-		widgetEl.setPointerCapture(e.pointerId);
-		e.preventDefault();
 	}
 
 	function onPointerMove(e: PointerEvent) {
-		if (!isDragging || !widgetEl) return;
-		wasDragged = true;
+		if (!widgetEl || !pressStart || e.pointerId !== pressStart.id) return;
+
+		// Capture only once the press is a drag, so a plain click still reaches the link.
+		if (!isDragging) {
+			const moved = Math.hypot(e.clientX - pressStart.x, e.clientY - pressStart.y);
+			if (moved < DRAG_THRESHOLD) return;
+			isDragging = true;
+			wasDragged = true;
+			widgetEl.setPointerCapture(e.pointerId);
+		}
 
 		const x = Math.max(
 			0,
@@ -132,11 +145,13 @@
 	}
 
 	function onPointerUp(e: PointerEvent) {
-		if (!widgetEl) return;
+		pressStart = null;
+		if (!widgetEl || !isDragging) return;
 		isDragging = false;
-		widgetEl.releasePointerCapture(e.pointerId);
+		if (widgetEl.hasPointerCapture(e.pointerId)) widgetEl.releasePointerCapture(e.pointerId);
 	}
 
+	/** After a drag, swallow the click the release produces instead of following the link. */
 	function handleClick(e: MouseEvent) {
 		if (wasDragged) {
 			e.preventDefault();
@@ -239,13 +254,15 @@
 		onpointerdown={onPointerDown}
 		onpointermove={onPointerMove}
 		onpointerup={onPointerUp}
+		onpointercancel={onPointerUp}
+		onclickcapture={handleClick}
 		aria-live="polite"
 		role="status"
 	>
 		<button class="close-btn" onclick={dismiss} aria-label="Dismiss now playing widget">
 			&times;
 		</button>
-		<div class="artwork">
+		<a class="artwork" href={LISTENING_PATH} tabindex="-1" aria-hidden="true">
 			{#if image}
 				<img
 					src={image}
@@ -257,8 +274,12 @@
 			{:else}
 				<div class="placeholder" aria-hidden="true">♪</div>
 			{/if}
-		</div>
-		<a class="details" href={track?.url} target="_blank" rel="noreferrer" onclick={handleClick}>
+		</a>
+		<a
+			class="details"
+			href={LISTENING_PATH}
+			aria-label={`${statusText}: ${track?.name} by ${track?.artist}. Open listening page`}
+		>
 			<span class="status">
 				<span class="dot {isPlaying ? 'playing' : ''}" aria-hidden="true"></span>
 				{statusText}
