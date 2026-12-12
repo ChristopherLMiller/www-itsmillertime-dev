@@ -6,6 +6,8 @@ import {
 } from '#lib/cms-events/queryKeysForEvent.ts';
 import { toPublicCmsEvent } from '#lib/cms-events/toPublicEvent.ts';
 import type { CmsContentEvent } from '#lib/cms-events/types.ts';
+import { setLiveNowPlaying } from '#lib/listening/liveNowPlaying.svelte.ts';
+import { isNowPlayingResponse } from '#lib/listening/types.ts';
 import { invalidateCachedArticles } from '#lib/pwa/articleOfflineSync.ts';
 import type { QueryClient } from '@tanstack/svelte-query';
 
@@ -34,8 +36,13 @@ export function subscribeToCmsEvents(queryClient: QueryClient): () => void {
 		} catch {
 			return;
 		}
-		if (parsed && typeof parsed === 'object' && 'type' in parsed && parsed.type === 'connected') {
-			return;
+		if (parsed && typeof parsed === 'object' && 'type' in parsed) {
+			if (parsed.type === 'connected') return;
+			if (parsed.type === 'now-playing') {
+				const data = 'data' in parsed ? parsed.data : null;
+				if (isNowPlayingResponse(data)) setLiveNowPlaying(data);
+				return;
+			}
 		}
 		const event = toPublicCmsEvent(parsed);
 		if (!event) return;

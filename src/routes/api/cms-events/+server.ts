@@ -1,4 +1,5 @@
 import { subscribeCmsWebhookHub } from '#lib/cms-events/hub.server.ts';
+import { subscribeNowPlaying } from '#lib/listening/nowPlayingHub.server.ts';
 import type { RequestHandler } from './$types';
 
 function encodeSse(data: unknown): Uint8Array {
@@ -17,11 +18,14 @@ export const GET: RequestHandler = ({ request }) => {
 			}, 30_000);
 
 			let unsubscribe: (() => void) | null = null;
+			let unsubscribeNowPlaying: (() => void) | null = null;
 
 			const cleanup = () => {
 				clearInterval(heartbeat);
 				unsubscribe?.();
 				unsubscribe = null;
+				unsubscribeNowPlaying?.();
+				unsubscribeNowPlaying = null;
 				try {
 					controller.close();
 				} catch {
@@ -39,6 +43,15 @@ export const GET: RequestHandler = ({ request }) => {
 			unsubscribe = subscribeCmsWebhookHub((event) => {
 				try {
 					controller.enqueue(encodeSse(event));
+				} catch {
+					cleanup();
+				}
+			});
+
+			// Live now-playing for the widget and /music, from one shared server-side poller.
+			unsubscribeNowPlaying = subscribeNowPlaying((data) => {
+				try {
+					controller.enqueue(encodeSse({ type: 'now-playing', data }));
 				} catch {
 					cleanup();
 				}
