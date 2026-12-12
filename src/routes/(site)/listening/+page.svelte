@@ -1,6 +1,5 @@
 <script lang="ts">
 	import { PUBLIC_PAYLOAD_API_ENDPOINT } from '$app/env/public';
-	import Panel from '#lib/components/Panel/index.ts';
 	import ActivityChart from '#lib/components/listening/ActivityChart.svelte';
 	import HourHeatmap from '#lib/components/listening/HourHeatmap.svelte';
 	import { formatCount, relativeTime } from '#lib/listening/format.ts';
@@ -16,6 +15,8 @@
 
 	const NOW_PLAYING_URL = `${PUBLIC_PAYLOAD_API_ENDPOINT.replace(/\/$/, '')}/listenbrainz/now-playing`;
 	const REFRESH_MS = 20_000;
+	/** Polaroid tilt by position, so the album wall looks hand-placed. */
+	const TILTS = [-2.2, 1.4, -0.8, 2, -1.6, 0.9, 1.8, -1.2];
 
 	/** Polled on the client; starts from the server's answer. */
 	let live = $state<NowPlayingResponse | null>(null);
@@ -34,7 +35,7 @@
 	const since = $derived(
 		data.recent?.firstListenAt
 			? new Date(data.recent.firstListenAt * 1000).toLocaleDateString('en-US', {
-					month: 'long',
+					month: 'short',
 					year: 'numeric'
 				})
 			: null
@@ -44,11 +45,17 @@
 		const cur = stats?.listenCount;
 		const prev = stats?.previousListenCount;
 		if (cur == null || prev == null || !rangeInfo.previous) return null;
-		if (prev === 0) return cur > 0 ? `${formatCount(prev)} ${rangeInfo.previous}` : null;
+		if (prev === 0) return cur > 0 ? `none ${rangeInfo.previous}` : null;
 		const pct = Math.round(((cur - prev) / prev) * 100);
-		const dir = pct >= 0 ? 'up' : 'down';
-		return `${dir} ${Math.abs(pct)}% on ${rangeInfo.previous}`;
+		return `${pct >= 0 ? '▲' : '▼'} ${Math.abs(pct)}% vs ${rangeInfo.previous}`;
 	});
+
+	const tiles = $derived([
+		{ label: 'Listens', value: stats?.listenCount ?? null, note: change },
+		{ label: 'Artists', value: stats?.artistCount ?? null, note: null },
+		{ label: 'Albums', value: stats?.albumCount ?? null, note: null },
+		{ label: 'Tracks', value: stats?.trackCount ?? null, note: null }
+	]);
 
 	function topMax(entries: StatsEntry[] | null | undefined): number {
 		return Math.max(1, ...(entries ?? []).map((e) => e.count));
@@ -60,6 +67,10 @@
 
 	function markFailed(src: string | null | undefined) {
 		if (src) failedImages = { ...failedImages, [src]: true };
+	}
+
+	function plays(n: number): string {
+		return `${formatCount(n)} ${n === 1 ? 'play' : 'plays'}`;
 	}
 
 	async function refreshNowPlaying() {
@@ -90,405 +101,459 @@
 	});
 </script>
 
-<Panel hasBorder hasTexture={false}>
-	<div class="listening-page">
-		<header class="page-header">
-			<h1>Listening</h1>
-			<p class="lede font-oswald">
-				{#if data.recent?.totalListens != null}
-					<strong>{formatCount(data.recent.totalListens)}</strong> listens{since
-						? ` since ${since}`
-						: ''}
-				{:else}
-					My listening, tracked
-				{/if}
-				· via
-				<a href="https://listenbrainz.org" target="_blank" rel="noreferrer">ListenBrainz</a>
-			</p>
-		</header>
-
-		<!-- Now playing / last played -->
-		{#if current}
-			<section class="now" aria-labelledby="now-heading">
-				<div class="now-art">
-					{#if image(current.image)}
-						<img
-							src={current.image}
-							alt={`Album art for ${current.album ?? current.name}`}
-							onerror={() => markFailed(current.image)}
-						/>
-					{:else}
-						<div class="art-placeholder" aria-hidden="true">♪</div>
-					{/if}
+<div class="listening">
+	<!-- Hero: the record on the turntable -->
+	<section class="hero" aria-labelledby="listening-title">
+		<div class="hero-inner">
+			{#if current}
+				<div class="sleeve-wrap" class:spinning={isPlaying}>
+					<div class="record" aria-hidden="true">
+						<div class="disc">
+							<div
+								class="label"
+								style:background-image={image(current.image)
+									? `url("${current.image}")`
+									: undefined}
+							></div>
+						</div>
+						<div class="sheen"></div>
+					</div>
+					<div class="sleeve">
+						{#if image(current.image)}
+							<img
+								src={current.image}
+								alt={`Album art for ${current.album ?? current.name}`}
+								onerror={() => markFailed(current.image)}
+							/>
+						{:else}
+							<div class="sleeve-blank" aria-hidden="true">♪</div>
+						{/if}
+					</div>
 				</div>
-				<div class="now-details">
-					<h2 id="now-heading" class="eyebrow">
+			{/if}
+
+			<div class="hero-text">
+				<!-- The site header shows the visible page title; this one is for assistive tech. -->
+				<h1 id="listening-title" class="sr-only">Listening</h1>
+				{#if current}
+					<p class="status">
 						<span class="dot" class:playing={isPlaying} aria-hidden="true"></span>
-						{isPlaying ? 'Now playing' : 'Last played'}
-					</h2>
-					<a class="now-track" href={current.url} target="_blank" rel="noreferrer">
-						{current.name}
-					</a>
-					<p class="now-artist">{current.artist}</p>
+						{isPlaying ? 'Now spinning' : 'Last spun'}
+					</p>
+					<a class="track" href={current.url} target="_blank" rel="noreferrer">{current.name}</a>
+					<p class="artist">{current.artist}</p>
 					{#if current.album}
-						<p class="now-album">{current.album}</p>
+						<p class="album">{current.album}</p>
 					{/if}
-				</div>
-			</section>
-		{/if}
-
-		<!-- Range + summary tiles -->
-		<section class="stats" aria-labelledby="stats-heading">
-			<div class="stats-head">
-				<h2 id="stats-heading">Stats</h2>
-				<nav class="ranges" aria-label="Stats range">
-					{#each STATS_RANGES as r (r.value)}
-						<a
-							href={`?range=${r.value}`}
-							class:active={r.value === data.range}
-							aria-current={r.value === data.range ? 'page' : undefined}
-							data-sveltekit-noscroll
-							data-sveltekit-replacestate
-						>
-							{r.label}
-						</a>
-					{/each}
-				</nav>
+				{:else}
+					<p class="artist">Nothing on the turntable right now.</p>
+				{/if}
 			</div>
 
-			{#if !stats}
-				<p class="notice">Couldn’t load stats from ListenBrainz right now. Try again shortly.</p>
-			{:else}
-				<div class="tiles">
-					<div class="tile">
-						<span class="tile-label">Listens</span>
-						<span class="tile-value">{formatCount(stats.listenCount)}</span>
-						{#if change}<span class="tile-note">{change}</span>{/if}
-					</div>
-					<div class="tile">
-						<span class="tile-label">Artists</span>
-						<span class="tile-value">{formatCount(stats.artistCount)}</span>
-					</div>
-					<div class="tile">
-						<span class="tile-label">Albums</span>
-						<span class="tile-value">{formatCount(stats.albumCount)}</span>
-					</div>
-					<div class="tile">
-						<span class="tile-label">Tracks</span>
-						<span class="tile-value">{formatCount(stats.trackCount)}</span>
-					</div>
+			{#if data.recent?.totalListens != null}
+				<div class="odometer">
+					<span class="odometer-value">{formatCount(data.recent.totalListens)}</span>
+					<span class="odometer-label">listens{since ? ` since ${since}` : ''}</span>
+					<a href="https://listenbrainz.org" target="_blank" rel="noreferrer">via ListenBrainz</a>
 				</div>
+			{/if}
+		</div>
+	</section>
 
-				{#if !statsReady}
-					<p class="notice">
-						ListenBrainz hasn’t finished calculating stats for {rangeInfo.label.toLowerCase()} yet. It
-						updates them about once a day, so check back soon.
-					</p>
-				{:else}
-					<div class="charts">
-						{#if stats.activity?.length}
-							<div class="card">
-								<h3>Listens over time</h3>
-								<ActivityChart buckets={stats.activity} range={data.range} />
-							</div>
-						{/if}
-						{#if stats.hourly}
-							<div class="card">
-								<h3>When I listen</h3>
-								<HourHeatmap grid={stats.hourly} />
-							</div>
-						{/if}
+	<!-- Stats -->
+	<section class="block" aria-labelledby="stats-heading">
+		<div class="block-head">
+			<h2 id="stats-heading" class="tape">The numbers</h2>
+			<nav class="ranges" aria-label="Stats range">
+				{#each STATS_RANGES as r (r.value)}
+					<a
+						href={`?range=${r.value}`}
+						class="tape small"
+						class:active={r.value === data.range}
+						aria-current={r.value === data.range ? 'page' : undefined}
+						data-sveltekit-noscroll
+						data-sveltekit-replacestate
+					>
+						{r.label}
+					</a>
+				{/each}
+			</nav>
+		</div>
+
+		{#if !stats}
+			<p class="note">Couldn’t reach ListenBrainz just now. Try again in a bit.</p>
+		{:else}
+			<div class="tickets">
+				{#each tiles as tile (tile.label)}
+					<div class="ticket">
+						<span class="ticket-label">{tile.label}</span>
+						<span class="ticket-value">{formatCount(tile.value)}</span>
+						<span class="ticket-note">{tile.note ?? rangeInfo.label}</span>
 					</div>
+				{/each}
+			</div>
 
-					<div class="tops">
-						{#if stats.artists?.length}
-							{@const max = topMax(stats.artists)}
-							<div class="card">
-								<h3>Top artists</h3>
-								<ol class="ranked">
-									{#each stats.artists as artist, i (artist.name)}
-										<li>
-											<span class="rank">{i + 1}</span>
-											{#if image(artist.image)}
-												<img
-													class="thumb round"
-													src={artist.image}
-													alt=""
-													loading="lazy"
-													onerror={() => markFailed(artist.image)}
-												/>
-											{:else}
-												<span class="thumb round placeholder" aria-hidden="true">♪</span>
-											{/if}
-											<span class="ranked-body">
-												<a href={artist.url} target="_blank" rel="noreferrer">{artist.name}</a>
-												<span class="meter" aria-hidden="true">
-													<span style:width={`${(artist.count / max) * 100}%`}></span>
-												</span>
-											</span>
-											<span class="plays">{formatCount(artist.count)}</span>
-										</li>
-									{/each}
-								</ol>
-							</div>
-						{/if}
-
-						{#if stats.tracks?.length}
-							{@const max = topMax(stats.tracks)}
-							<div class="card">
-								<h3>Top tracks</h3>
-								<ol class="ranked">
-									{#each stats.tracks as track, i (`${track.artist}-${track.name}`)}
-										<li>
-											<span class="rank">{i + 1}</span>
-											{#if image(track.image)}
-												<img
-													class="thumb"
-													src={track.image}
-													alt=""
-													loading="lazy"
-													onerror={() => markFailed(track.image)}
-												/>
-											{:else}
-												<span class="thumb placeholder" aria-hidden="true">♪</span>
-											{/if}
-											<span class="ranked-body">
-												<a href={track.url} target="_blank" rel="noreferrer">{track.name}</a>
-												<span class="sub">{track.artist}</span>
-												<span class="meter" aria-hidden="true">
-													<span style:width={`${(track.count / max) * 100}%`}></span>
-												</span>
-											</span>
-											<span class="plays">{formatCount(track.count)}</span>
-										</li>
-									{/each}
-								</ol>
-							</div>
-						{/if}
-					</div>
-
-					{#if stats.albums?.length}
-						<div class="card">
-							<h3>Top albums</h3>
-							<ol class="albums">
-								{#each stats.albums as album (`${album.artist}-${album.name}`)}
-									<li>
-										<a href={album.url} target="_blank" rel="noreferrer">
-											{#if image(album.image)}
-												<img
-													src={album.image}
-													alt=""
-													loading="lazy"
-													onerror={() => markFailed(album.image)}
-												/>
-											{:else}
-												<span class="cover-placeholder" aria-hidden="true">♪</span>
-											{/if}
-											<span class="album-name">{album.name}</span>
-										</a>
-										<span class="sub">{album.artist}</span>
-										<span class="sub">
-											{formatCount(album.count)}
-											{album.count === 1 ? 'play' : 'plays'}
-										</span>
-									</li>
-								{/each}
-							</ol>
+			{#if !statsReady}
+				<p class="note">
+					ListenBrainz is still crunching {rangeInfo.label.toLowerCase()}. It updates stats about
+					once a day, so check back soon.
+				</p>
+			{:else}
+				<div class="charts">
+					{#if stats.activity?.length}
+						<div class="paper graph taped">
+							<h3>Listens over time</h3>
+							<ActivityChart buckets={stats.activity} range={data.range} />
 						</div>
 					{/if}
-
-					{#if stats.lastUpdated}
-						<p class="updated font-oswald">
-							ListenBrainz last updated these {relativeTime(stats.lastUpdated, now)}.
-						</p>
+					{#if stats.hourly}
+						<div class="paper graph taped tilt-right">
+							<h3>When I listen</h3>
+							<HourHeatmap grid={stats.hourly} />
+						</div>
 					{/if}
-				{/if}
+				</div>
 			{/if}
-		</section>
+		{/if}
+	</section>
 
-		<!-- Recent listens -->
-		<section class="recent" aria-labelledby="recent-heading">
-			<h2 id="recent-heading">Recent listens</h2>
-			{#if !data.recent}
-				<p class="notice">Couldn’t load recent listens from ListenBrainz right now.</p>
-			{:else if !data.recent.listens.length}
-				<p class="notice">No listens yet.</p>
-			{:else}
-				<ol class="recent-list">
-					{#each data.recent.listens as listen, i (`${listen.listenedAt}-${i}`)}
-						<li>
-							{#if image(listen.image)}
-								<img
-									class="thumb"
-									src={listen.image}
-									alt=""
-									loading="lazy"
-									onerror={() => markFailed(listen.image)}
-								/>
-							{:else}
-								<span class="thumb placeholder" aria-hidden="true">♪</span>
-							{/if}
-							<span class="recent-body">
-								<a href={listen.url} target="_blank" rel="noreferrer">{listen.name}</a>
-								<span class="sub">
-									{listen.artist}{listen.album ? ` · ${listen.album}` : ''}
-								</span>
-							</span>
-							<time
-								class="when"
-								datetime={listen.listenedAt
-									? new Date(listen.listenedAt * 1000).toISOString()
-									: undefined}
-							>
-								{relativeTime(listen.listenedAt, now)}
-							</time>
+	{#if stats && statsReady}
+		<!-- Top albums: the polaroid wall -->
+		{#if stats.albums?.length}
+			<section class="block" aria-labelledby="albums-heading">
+				<div class="block-head">
+					<h2 id="albums-heading" class="tape">On repeat</h2>
+				</div>
+				<ol class="wall">
+					{#each stats.albums as album, i (`${album.artist}-${album.name}`)}
+						<li style:--tilt={`${TILTS[i % TILTS.length]}deg`}>
+							<a class="polaroid" href={album.url} target="_blank" rel="noreferrer">
+								<span class="sticker">{i + 1}</span>
+								{#if image(album.image)}
+									<img
+										src={album.image}
+										alt=""
+										loading="lazy"
+										onerror={() => markFailed(album.image)}
+									/>
+								{:else}
+									<span class="polaroid-blank" aria-hidden="true">♪</span>
+								{/if}
+								<span class="caption">{album.name}</span>
+								<span class="caption-sub">{album.artist} · {plays(album.count)}</span>
+							</a>
 						</li>
 					{/each}
 				</ol>
+			</section>
+		{/if}
+
+		<!-- Top artists + tracks -->
+		<section class="lists" aria-label="Top artists and tracks">
+			{#if stats.artists?.length}
+				{@const max = topMax(stats.artists)}
+				<div class="paper lined">
+					<h2 class="hand">Top artists</h2>
+					<ol class="ranked">
+						{#each stats.artists as artist, i (artist.name)}
+							<li>
+								<span class="rank">{i + 1}.</span>
+								{#if image(artist.image)}
+									<img
+										class="pin"
+										src={artist.image}
+										alt=""
+										loading="lazy"
+										onerror={() => markFailed(artist.image)}
+									/>
+								{:else}
+									<span class="pin blank" aria-hidden="true">♪</span>
+								{/if}
+								<span class="ranked-body">
+									<a href={artist.url} target="_blank" rel="noreferrer">{artist.name}</a>
+									<span class="marker" aria-hidden="true">
+										<span style:width={`${(artist.count / max) * 100}%`}></span>
+									</span>
+								</span>
+								<span class="count">{formatCount(artist.count)}</span>
+							</li>
+						{/each}
+					</ol>
+				</div>
+			{/if}
+
+			{#if stats.tracks?.length}
+				{@const max = topMax(stats.tracks)}
+				<div class="paper lined cassette">
+					<h2 class="hand">Top tracks</h2>
+					<ol class="ranked">
+						{#each stats.tracks as track, i (`${track.artist}-${track.name}`)}
+							<li>
+								<span class="rank">{i + 1}.</span>
+								{#if image(track.image)}
+									<img
+										class="pin square"
+										src={track.image}
+										alt=""
+										loading="lazy"
+										onerror={() => markFailed(track.image)}
+									/>
+								{:else}
+									<span class="pin square blank" aria-hidden="true">♪</span>
+								{/if}
+								<span class="ranked-body">
+									<a href={track.url} target="_blank" rel="noreferrer">{track.name}</a>
+									<span class="by">{track.artist}</span>
+									<span class="marker" aria-hidden="true">
+										<span style:width={`${(track.count / max) * 100}%`}></span>
+									</span>
+								</span>
+								<span class="count">{formatCount(track.count)}</span>
+							</li>
+						{/each}
+					</ol>
+				</div>
 			{/if}
 		</section>
-	</div>
-</Panel>
+
+		{#if stats.lastUpdated}
+			<p class="fineprint">
+				Stats as of {relativeTime(stats.lastUpdated, now).toLowerCase()} · ListenBrainz refreshes them
+				daily
+			</p>
+		{/if}
+	{/if}
+
+	<!-- Recent listens: the receipt -->
+	<section class="block" aria-labelledby="recent-heading">
+		<div class="receipt-wrap">
+			<div class="receipt">
+				<h2 id="recent-heading" class="receipt-title">Played lately</h2>
+				<p class="receipt-sub">
+					*** {formatCount(data.recent?.listens.length ?? 0)} most recent ***
+				</p>
+				{#if !data.recent}
+					<p class="receipt-empty">Couldn’t reach ListenBrainz just now.</p>
+				{:else if !data.recent.listens.length}
+					<p class="receipt-empty">No listens yet.</p>
+				{:else}
+					<ol class="receipt-list">
+						{#each data.recent.listens as listen, i (`${listen.listenedAt}-${i}`)}
+							<li>
+								{#if image(listen.image)}
+									<img
+										src={listen.image}
+										alt=""
+										loading="lazy"
+										onerror={() => markFailed(listen.image)}
+									/>
+								{:else}
+									<span class="receipt-blank" aria-hidden="true">♪</span>
+								{/if}
+								<span class="receipt-body">
+									<a href={listen.url} target="_blank" rel="noreferrer">{listen.name}</a>
+									<span class="by">{listen.artist}{listen.album ? ` · ${listen.album}` : ''}</span>
+								</span>
+								<time
+									datetime={listen.listenedAt
+										? new Date(listen.listenedAt * 1000).toISOString()
+										: undefined}
+								>
+									{relativeTime(listen.listenedAt, now)}
+								</time>
+							</li>
+						{/each}
+					</ol>
+				{/if}
+				<p class="receipt-foot">Thank you for listening</p>
+			</div>
+		</div>
+	</section>
+</div>
 
 <style lang="postcss">
-	.listening-page {
-		padding: clamp(0.9rem, 0.8rem + 0.8vw, 1.5rem);
+	.listening {
+		--paper: #fefdf8;
+		--paper-edge: #f0ede3;
+		--ink: #2f2b25;
+		--ink-soft: #5d574d;
+		--vinyl: #141312;
+		--band: #1d1b19;
+
 		display: flex;
 		flex-direction: column;
-		gap: 2rem;
-	}
-
-	.page-header {
-		text-align: center;
-		padding-bottom: 1rem;
-		border-bottom: 3px solid var(--color-primary-darker);
-	}
-
-	.page-header h1 {
-		font-family: var(--font-special-elite);
-		font-size: var(--fs-l);
-		color: var(--color-primary-darker);
-		margin: 0;
-	}
-
-	.lede {
-		margin: 0.4rem 0 0;
-		color: var(--color-tertiary);
-		letter-spacing: 0.03em;
-	}
-
-	.lede strong {
-		color: var(--color-primary-darker);
-	}
-
-	h2 {
-		font-family: var(--font-special-elite);
-		font-size: var(--fs-s);
-		color: var(--color-primary-darker);
-		margin: 0 0 0.75rem;
-	}
-
-	h3 {
-		font-family: var(--font-oswald);
-		font-size: 0.85rem;
-		text-transform: uppercase;
-		letter-spacing: 0.12em;
-		color: var(--color-tertiary-darker);
-		margin: 0 0 0.9rem;
+		gap: clamp(2rem, 4vw, 3.25rem);
+		padding: clamp(0.75rem, 2vw, 1.5rem) clamp(0.5rem, 2vw, 1rem) 3rem;
+		color: var(--ink);
 	}
 
 	a {
-		color: var(--color-primary-darker);
+		color: inherit;
 	}
 
-	a:hover {
-		color: var(--color-primary);
-	}
-
-	.sub {
-		display: block;
-		font-size: 0.85rem;
-		color: var(--color-tertiary);
-		overflow: hidden;
-		text-overflow: ellipsis;
-		white-space: nowrap;
-	}
-
-	.notice {
-		margin: 0.75rem 0 0;
-		padding: 0.75rem 1rem;
-		border-left: 4px solid var(--color-secondary);
-		background: var(--color-white-lightest);
-		font-family: var(--font-oswald);
-	}
-
-	.card {
-		background: var(--color-white-lightest);
-		border: 1px solid color-mix(in oklch, var(--color-primary-darker) 35%, transparent);
-		border-radius: 8px;
-		padding: 1rem 1.1rem 1.1rem;
-		min-width: 0;
-	}
-
-	/* Now playing */
-	.now {
-		display: grid;
-		grid-template-columns: clamp(6.5rem, 22vw, 10rem) 1fr;
-		gap: clamp(1rem, 3vw, 1.75rem);
-		align-items: center;
-		padding: clamp(0.9rem, 2vw, 1.25rem);
-		background: var(--color-white-lightest);
-		border: 2px solid var(--color-primary-darker);
-		border-radius: 10px;
+	/* ---------- Hero ---------- */
+	.hero {
+		position: relative;
+		background: var(--band);
+		color: var(--color-white-lightest);
+		border-radius: 4px;
 		box-shadow: var(--box-shadow-elev-1);
-	}
-
-	.now-art {
-		aspect-ratio: 1;
-		border-radius: 8px;
+		padding: 1.75rem clamp(1rem, 4vw, 2.75rem);
 		overflow: hidden;
-		border: 1px solid var(--color-primary-darker);
 	}
 
-	.now-art img {
+	/* Film-strip sprocket holes, like the site nav. */
+	.hero::before,
+	.hero::after {
+		content: '';
+		position: absolute;
+		left: 0;
+		right: 0;
+		height: 0.5rem;
+		background: radial-gradient(circle at center, #3b3835 0 40%, transparent 42%) 0 0 / 1.1rem
+			0.5rem repeat-x;
+		opacity: 0.9;
+	}
+
+	.hero::before {
+		top: 0.45rem;
+	}
+
+	.hero::after {
+		bottom: 0.45rem;
+	}
+
+	.hero-inner {
+		display: grid;
+		grid-template-columns: auto minmax(0, 1fr) auto;
+		align-items: center;
+		gap: clamp(1.25rem, 4vw, 3rem);
+	}
+
+	.sleeve-wrap {
+		--size: clamp(9rem, 22vw, 14.5rem);
+		position: relative;
+		width: calc(var(--size) * 1.55);
+		height: var(--size);
+	}
+
+	.sleeve {
+		position: absolute;
+		inset: 0 auto 0 0;
+		width: var(--size);
+		height: var(--size);
+		z-index: 1;
+		box-shadow:
+			0.4rem 0.6rem 1.4rem rgb(0 0 0 / 0.55),
+			inset 0 0 0 1px rgb(255 255 255 / 0.06);
+	}
+
+	.sleeve img {
 		width: 100%;
 		height: 100%;
 		object-fit: cover;
 		display: block;
 	}
 
-	.art-placeholder,
-	.cover-placeholder {
+	.sleeve-blank {
 		width: 100%;
 		height: 100%;
 		display: grid;
 		place-items: center;
-		background: var(--color-secondary-lighter);
-		color: var(--color-primary-darkest);
-		font-size: 2rem;
+		background: var(--color-primary-darker);
+		color: var(--color-white-lightest);
+		font-size: 3rem;
 	}
 
-	.now-details {
+	.record {
+		position: absolute;
+		top: 4%;
+		left: calc(var(--size) * 0.6);
+		width: calc(var(--size) * 0.92);
+		height: calc(var(--size) * 0.92);
+	}
+
+	.disc {
+		position: absolute;
+		inset: 0;
+		border-radius: 50%;
+		background:
+			radial-gradient(circle at center, transparent 0 31%, rgb(0 0 0 / 0.5) 31.5%, transparent 33%),
+			repeating-radial-gradient(circle at center, var(--vinyl) 0 1.5px, #22201e 1.5px 3px);
+		box-shadow:
+			0 0 0 2px #0b0a0a,
+			0.3rem 0.5rem 1.2rem rgb(0 0 0 / 0.6);
+	}
+
+	.label {
+		position: absolute;
+		inset: 33%;
+		border-radius: 50%;
+		background: var(--color-primary) center / cover no-repeat;
+		box-shadow: 0 0 0 2px rgb(0 0 0 / 0.35);
+	}
+
+	/* Spindle hole */
+	.label::after {
+		content: '';
+		position: absolute;
+		inset: 44%;
+		border-radius: 50%;
+		background: var(--band);
+	}
+
+	.sheen {
+		position: absolute;
+		inset: 0;
+		border-radius: 50%;
+		background: conic-gradient(
+			from 30deg,
+			transparent 0 8%,
+			rgb(255 255 255 / 0.09) 12%,
+			transparent 18% 50%,
+			rgb(255 255 255 / 0.07) 62%,
+			transparent 68%
+		);
+		pointer-events: none;
+	}
+
+	.spinning .disc {
+		animation: spin 1.8s linear infinite;
+	}
+
+	.hero-text {
 		min-width: 0;
 	}
 
-	.eyebrow {
+	.sr-only {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		padding: 0;
+		margin: -1px;
+		overflow: hidden;
+		clip: rect(0 0 0 0);
+		white-space: nowrap;
+		border: 0;
+	}
+
+	.status {
 		display: flex;
 		align-items: center;
-		gap: 0.4rem;
-		margin: 0 0 0.3rem;
+		gap: 0.45rem;
+		margin: 0 0 0.35rem;
 		font-family: var(--font-oswald);
 		font-size: 0.8rem;
 		text-transform: uppercase;
-		letter-spacing: 0.15em;
-		color: var(--color-tertiary);
+		letter-spacing: 0.2em;
+		color: var(--color-white-darkest);
 	}
 
 	.dot {
 		width: 0.55rem;
 		height: 0.55rem;
 		border-radius: 999px;
-		background: var(--color-tertiary-lighter);
+		background: var(--color-tertiary);
 	}
 
 	.dot.playing {
@@ -496,276 +561,603 @@
 		animation: pulse 1.6s ease-in-out infinite;
 	}
 
-	.now-track {
+	.track {
 		display: block;
-		font-family: var(--font-oswald);
+		font-family: var(--font-permanent-marker);
 		font-size: var(--fs-m);
-		font-weight: 600;
-		line-height: 1.1;
+		line-height: 1.15;
+		color: var(--color-white-lightest);
 		text-decoration: none;
 		overflow-wrap: anywhere;
 	}
 
-	.now-artist {
-		margin: 0.35rem 0 0;
+	.track:hover {
+		color: var(--color-secondary-lighter);
+	}
+
+	.artist {
+		margin: 0.4rem 0 0;
 		font-family: var(--font-oswald);
 		font-size: var(--fs-base);
-		color: var(--color-tertiary-darker);
+		letter-spacing: 0.03em;
 	}
 
-	.now-album {
+	.album {
 		margin: 0.15rem 0 0;
-		font-family: var(--font-crimson-text);
-		font-style: italic;
-		color: var(--color-tertiary);
+		font-family: var(--font-special-elite);
+		color: var(--color-white-darkest);
 	}
 
-	/* Stats */
-	.stats-head {
+	.odometer {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-end;
+		text-align: right;
+		gap: 0.2rem;
+		padding-left: clamp(1rem, 3vw, 2rem);
+		border-left: 1px dashed rgb(255 255 255 / 0.2);
+	}
+
+	.odometer-value {
+		font-family: var(--font-oswald);
+		font-size: var(--fs-l);
+		font-weight: 600;
+		line-height: 1;
+		color: var(--color-secondary-lighter);
+		font-variant-numeric: tabular-nums;
+	}
+
+	.odometer-label {
+		font-family: var(--font-oswald);
+		font-size: 0.85rem;
+		text-transform: uppercase;
+		letter-spacing: 0.15em;
+		color: var(--color-white-darker);
+	}
+
+	.odometer a {
+		font-family: var(--font-special-elite);
+		font-size: 0.8rem;
+		color: var(--color-white-darkest);
+	}
+
+	.odometer a:hover {
+		color: var(--color-white-lightest);
+	}
+
+	/* ---------- Label-maker tape (headings, range switcher) ---------- */
+	.block-head {
 		display: flex;
 		flex-wrap: wrap;
-		align-items: baseline;
+		align-items: center;
 		justify-content: space-between;
-		gap: 0.75rem;
+		gap: 0.75rem 1rem;
+		margin-bottom: 1.25rem;
+	}
+
+	.tape {
+		display: inline-block;
+		margin: 0;
+		padding: 0.3rem 0.9rem 0.35rem;
+		background: #191817;
+		color: #f3f1ec;
+		font-family: var(--font-oswald);
+		font-size: clamp(1.05rem, 0.9rem + 0.6vw, 1.4rem);
+		font-weight: 500;
+		text-transform: uppercase;
+		letter-spacing: 0.22em;
+		border-radius: 3px;
+		box-shadow:
+			inset 0 1px 0 rgb(255 255 255 / 0.12),
+			0 2px 5px rgb(0 0 0 / 0.35);
+		text-shadow:
+			0 -1px 0 rgb(0 0 0 / 0.7),
+			0 1px 0 rgb(255 255 255 / 0.18);
+		transform: rotate(-1deg);
 	}
 
 	.ranges {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.35rem;
+		gap: 0.5rem;
 	}
 
-	.ranges a {
-		padding: 0.35rem 0.8rem;
-		border: 2px solid var(--color-primary-darker);
-		border-radius: 999px;
-		font-family: var(--font-oswald);
-		font-size: 0.85rem;
+	.tape.small {
+		font-size: 0.8rem;
+		letter-spacing: 0.16em;
+		padding: 0.25rem 0.65rem;
 		text-decoration: none;
-		color: var(--color-primary-darker);
-		background: var(--color-white-lightest);
+		transform: rotate(0.6deg);
+		transition:
+			transform 0.15s ease,
+			background 0.15s ease;
 	}
 
-	.ranges a:hover {
-		background: var(--color-primary-lightest);
+	.tape.small:nth-child(even) {
+		transform: rotate(-0.8deg);
 	}
 
-	.ranges a.active {
+	.tape.small:hover {
+		transform: rotate(0deg) translateY(-1px);
+	}
+
+	.tape.small.active {
 		background: var(--color-primary-darker);
-		color: var(--color-white-lightest);
 	}
 
-	.ranges a:focus-visible {
+	.tape.small:focus-visible {
 		outline: 2px solid var(--color-secondary);
 		outline-offset: 2px;
 	}
 
-	.tiles {
-		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
-		gap: 0.75rem;
-		margin-top: 0.5rem;
+	.note,
+	.fineprint {
+		font-family: var(--font-special-elite);
+		color: var(--ink);
 	}
 
-	.tile {
+	.note {
+		margin: 1rem 0 0;
+		padding: 0.8rem 1rem;
+		background: #fef3c7;
+		box-shadow: 0 4px 10px -4px rgb(0 0 0 / 0.3);
+		max-width: 40rem;
+		transform: rotate(-0.4deg);
+	}
+
+	.fineprint {
+		margin: -1.5rem 0 0;
+		font-size: 0.8rem;
+		text-align: right;
+		color: var(--color-tertiary-darker);
+	}
+
+	/* ---------- Ticket stubs ---------- */
+	.tickets {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 10.5rem), 1fr));
+		gap: 1rem;
+		filter: drop-shadow(0 3px 5px rgb(0 0 0 / 0.25));
+	}
+
+	.ticket {
+		position: relative;
 		display: flex;
 		flex-direction: column;
-		padding: 0.8rem 1rem;
-		background: var(--color-white-lightest);
-		border-top: 4px solid var(--color-primary-darker);
-		border-radius: 6px;
+		align-items: center;
+		padding: 0.9rem 1.5rem 0.8rem;
+		background: var(--paper);
+		/* Notched sides like a torn ticket stub. */
+		mask:
+			radial-gradient(circle at 0 50%, transparent 0.55rem, #000 0.58rem) left / 51% 100% no-repeat,
+			radial-gradient(circle at 100% 50%, transparent 0.55rem, #000 0.58rem) right / 51% 100%
+				no-repeat;
 	}
 
-	.tile-label {
+	.ticket::before {
+		content: '';
+		position: absolute;
+		inset: 0.4rem 0.9rem;
+		border: 1px dashed color-mix(in oklch, var(--color-primary-darker) 45%, transparent);
+		pointer-events: none;
+	}
+
+	.ticket-label {
 		font-family: var(--font-oswald);
 		font-size: 0.75rem;
 		text-transform: uppercase;
-		letter-spacing: 0.12em;
-		color: var(--color-tertiary);
+		letter-spacing: 0.25em;
+		color: var(--color-primary-darker);
 	}
 
-	.tile-value {
+	.ticket-value {
 		font-family: var(--font-oswald);
-		font-size: var(--fs-m);
+		font-size: var(--fs-l);
 		font-weight: 600;
-		line-height: 1.15;
-		color: var(--color-tertiary-darkest);
+		line-height: 1.05;
+		color: var(--ink);
+		font-variant-numeric: tabular-nums;
 	}
 
-	.tile-note {
-		font-size: 0.8rem;
-		color: var(--color-tertiary);
+	.ticket-note {
+		font-family: var(--font-special-elite);
+		font-size: 0.75rem;
+		color: var(--ink-soft);
+	}
+
+	/* ---------- Paper cards ---------- */
+	.paper {
+		position: relative;
+		background: var(--paper);
+		border: 1px solid var(--paper-edge);
+		padding: 1.4rem 1.25rem 1.25rem;
+		box-shadow: 0 0.75rem 1.5rem -1rem rgb(0 0 0 / 0.45);
+		min-width: 0;
+	}
+
+	.paper h3 {
+		margin: 0 0 1rem;
+		font-family: var(--font-permanent-marker);
+		font-size: 1.25rem;
+		font-weight: normal;
+		color: var(--ink);
+		letter-spacing: 0.03em;
+	}
+
+	/* Faint graph paper. */
+	.paper.graph {
+		background:
+			linear-gradient(rgb(70 110 170 / 0.07) 1px, transparent 1px) 0 0 / 100% 1.25rem,
+			linear-gradient(90deg, rgb(70 110 170 / 0.07) 1px, transparent 1px) 0 0 / 1.25rem 100%,
+			var(--paper);
+	}
+
+	.taped {
+		transform: rotate(-0.6deg);
+	}
+
+	.taped.tilt-right {
+		transform: rotate(0.7deg);
+	}
+
+	/* Strip of masking tape holding the card down. */
+	.taped::before {
+		content: '';
+		position: absolute;
+		top: -0.75rem;
+		left: 50%;
+		width: 6.5rem;
+		height: 1.5rem;
+		transform: translateX(-50%) rotate(-3deg);
+		background: rgb(235 226 196 / 0.82);
+		box-shadow: 0 1px 2px rgb(0 0 0 / 0.15);
 	}
 
 	.charts {
 		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
-		gap: 1rem;
-		margin-top: 1rem;
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+		gap: 2rem 1.5rem;
+		margin-top: 2rem;
 	}
 
-	.tops {
+	/* ---------- Polaroid wall ---------- */
+	.wall {
+		list-style: none;
+		margin: 0;
+		padding: 0;
 		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
-		gap: 1rem;
-		margin: 1rem 0;
+		grid-template-columns: repeat(auto-fill, minmax(min(45%, 11rem), 1fr));
+		gap: 1.75rem 1.25rem;
+	}
+
+	.wall li {
+		min-width: 0;
+		transform: rotate(var(--tilt));
+		transition: transform 0.2s ease;
+	}
+
+	.wall li:hover,
+	.wall li:focus-within {
+		transform: rotate(0deg) translateY(-4px) scale(1.03);
+		z-index: 1;
+	}
+
+	.polaroid {
+		position: relative;
+		display: block;
+		padding: 0.7rem 0.7rem 0.9rem;
+		background: var(--paper);
+		border: 2px solid var(--paper-edge);
+		box-shadow: 0.35rem 0.8rem 1.5rem -0.8rem rgb(0 0 0 / 0.5);
+		text-decoration: none;
+		text-align: center;
+	}
+
+	.polaroid img,
+	.polaroid-blank {
+		display: block;
+		width: 100%;
+		aspect-ratio: 1;
+		object-fit: cover;
+		background: #dcd8cf;
+	}
+
+	.polaroid-blank {
+		display: grid;
+		place-items: center;
+		font-size: 2.5rem;
+		color: var(--ink-soft);
+	}
+
+	.caption {
+		display: block;
+		margin-top: 0.6rem;
+		font-family: var(--font-permanent-marker);
+		font-size: 1rem;
+		line-height: 1.2;
+		color: var(--ink);
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	.caption-sub {
+		display: block;
+		margin-top: 0.15rem;
+		font-family: var(--font-special-elite);
+		font-size: 0.75rem;
+		color: var(--ink-soft);
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	.sticker {
+		position: absolute;
+		top: -0.6rem;
+		left: -0.6rem;
+		z-index: 1;
+		width: 2rem;
+		height: 2rem;
+		display: grid;
+		place-items: center;
+		border-radius: 50%;
+		background: var(--color-primary);
+		color: var(--color-white-lightest);
+		font-family: var(--font-permanent-marker);
+		font-size: 0.95rem;
+		box-shadow: 0 2px 4px rgb(0 0 0 / 0.35);
+		transform: rotate(-8deg);
+	}
+
+	/* ---------- Lined paper lists ---------- */
+	.lists {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+		gap: 2rem 1.5rem;
+		align-items: start;
+	}
+
+	.paper.lined {
+		--row: 3.25rem;
+		padding-left: 2.6rem;
+		background:
+			linear-gradient(
+				90deg,
+				transparent 2rem,
+				rgb(200 60 60 / 0.35) 2rem 2.1rem,
+				transparent 2.1rem
+			),
+			var(--paper);
+	}
+
+	.paper.lined:nth-child(odd) {
+		transform: rotate(-0.5deg);
+	}
+
+	.paper.lined:nth-child(even) {
+		transform: rotate(0.5deg);
+	}
+
+	/* Cassette J-card stripes across the top. */
+	.paper.cassette {
+		padding-top: 2.1rem;
+	}
+
+	.paper.cassette::before {
+		content: '';
+		position: absolute;
+		top: 0.6rem;
+		left: 0;
+		right: 0;
+		height: 0.8rem;
+		background: linear-gradient(
+			var(--color-primary) 0 30%,
+			transparent 30% 45%,
+			var(--color-secondary) 45% 70%,
+			transparent 70% 82%,
+			var(--color-tertiary-darker) 82%
+		);
+	}
+
+	.hand {
+		margin: 0 0 0.35rem;
+		font-family: var(--font-permanent-marker);
+		font-size: var(--fs-s);
+		font-weight: normal;
+		color: var(--color-primary-darker);
+		line-height: 1.2;
 	}
 
 	.ranked {
 		list-style: none;
 		margin: 0;
 		padding: 0;
-		display: flex;
-		flex-direction: column;
-		gap: 0.55rem;
+		background: repeating-linear-gradient(
+			transparent 0 calc(var(--row) - 1px),
+			rgb(70 110 170 / 0.22) calc(var(--row) - 1px) var(--row)
+		);
 	}
 
 	.ranked li {
+		height: var(--row);
 		display: grid;
-		grid-template-columns: 1.4rem 2.5rem 1fr auto;
+		grid-template-columns: 1.6rem 2.2rem minmax(0, 1fr) auto;
 		gap: 0.6rem;
 		align-items: center;
 	}
 
 	.rank {
-		font-family: var(--font-oswald);
-		font-size: 0.85rem;
-		color: var(--color-tertiary);
+		margin-left: -2.3rem;
+		width: 1.9rem;
 		text-align: right;
+		font-family: var(--font-permanent-marker);
+		color: var(--color-primary-darker);
 	}
 
-	.thumb {
-		width: 2.5rem;
-		height: 2.5rem;
-		border-radius: 4px;
+	.pin {
+		width: 2.2rem;
+		height: 2.2rem;
+		border-radius: 50%;
 		object-fit: cover;
 		display: block;
+		box-shadow: 0 1px 3px rgb(0 0 0 / 0.35);
 	}
 
-	.thumb.round {
-		border-radius: 50%;
+	.pin.square {
+		border-radius: 2px;
 	}
 
-	.thumb.placeholder {
+	.pin.blank {
 		display: grid;
 		place-items: center;
-		background: var(--color-secondary-lighter);
-		color: var(--color-primary-darkest);
+		background: #dcd8cf;
+		color: var(--ink-soft);
 	}
 
-	.ranked-body,
-	.recent-body {
+	.ranked-body {
 		min-width: 0;
 	}
 
 	.ranked-body a,
-	.recent-body a {
+	.receipt-body a {
 		display: block;
 		font-family: var(--font-oswald);
 		font-weight: 600;
+		font-size: 1.02rem;
+		line-height: 1.2;
 		text-decoration: none;
 		overflow: hidden;
 		text-overflow: ellipsis;
 		white-space: nowrap;
 	}
 
-	.meter {
-		display: block;
-		height: 4px;
-		margin-top: 0.3rem;
-		background: color-mix(in oklch, var(--color-tertiary) 15%, transparent);
-		border-radius: 999px;
-		overflow: hidden;
+	.ranked-body a:hover,
+	.receipt-body a:hover {
+		color: var(--color-primary-darker);
+		text-decoration: underline;
 	}
 
-	.meter span {
+	.by {
+		display: block;
+		font-family: var(--font-special-elite);
+		font-size: 0.78rem;
+		color: var(--ink-soft);
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	/* A highlighter stroke for relative play counts. */
+	.marker {
+		display: block;
+		height: 0.3rem;
+		margin-top: 0.2rem;
+	}
+
+	.marker span {
 		display: block;
 		height: 100%;
-		background: var(--color-primary);
-		border-radius: 999px;
+		min-width: 0.4rem;
+		background: color-mix(in oklch, var(--color-primary) 75%, transparent);
+		border-radius: 999px 3px 999px 3px;
 	}
 
-	.plays {
+	.count {
 		font-family: var(--font-oswald);
-		font-size: 0.9rem;
-		color: var(--color-tertiary-darker);
+		font-size: 1rem;
+		color: var(--ink);
 		font-variant-numeric: tabular-nums;
 	}
 
-	.albums {
-		list-style: none;
-		margin: 0;
-		padding: 0;
-		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr));
-		gap: 0.9rem 0.75rem;
+	/* ---------- Receipt ---------- */
+	.receipt-wrap {
+		filter: drop-shadow(0 6px 10px rgb(0 0 0 / 0.3));
+		max-width: 62rem;
+		margin: 0 auto;
 	}
 
-	.albums li {
+	.receipt {
+		padding: 1.75rem clamp(1rem, 3vw, 2.25rem) 2.5rem;
+		background: #fdfcf6;
+		font-family: var(--font-special-elite);
+		/* Torn zig-zag bottom edge. */
+		mask:
+			linear-gradient(#000 0 0) top / 100% calc(100% - 0.7rem) no-repeat,
+			conic-gradient(from -45deg at bottom, transparent, #000 1deg 89deg, transparent 90deg)
+				bottom / 1.4rem 0.7rem repeat-x;
+	}
+
+	.receipt-title {
+		margin: 0;
+		text-align: center;
+		font-family: var(--font-special-elite);
+		font-size: var(--fs-s);
+		font-weight: normal;
+		letter-spacing: 0.12em;
+		text-transform: uppercase;
+	}
+
+	.receipt-sub,
+	.receipt-foot,
+	.receipt-empty {
+		margin: 0.25rem 0 0;
+		text-align: center;
+		font-size: 0.8rem;
+		color: var(--ink-soft);
+	}
+
+	.receipt-foot {
+		margin-top: 1.25rem;
+		text-transform: uppercase;
+		letter-spacing: 0.2em;
+	}
+
+	.receipt-list {
+		list-style: none;
+		margin: 1rem 0 0;
+		padding: 0.5rem 0 0;
+		border-top: 2px dashed rgb(47 43 37 / 0.35);
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr));
+		column-gap: 2.5rem;
+	}
+
+	.receipt-list li {
+		display: grid;
+		grid-template-columns: 2.25rem minmax(0, 1fr) auto;
+		gap: 0.7rem;
+		align-items: center;
+		padding: 0.5rem 0;
+		border-bottom: 1px dashed rgb(47 43 37 / 0.25);
+	}
+
+	.receipt-list img,
+	.receipt-blank {
+		width: 2.25rem;
+		height: 2.25rem;
+		object-fit: cover;
+		display: grid;
+		place-items: center;
+		background: #dcd8cf;
+		filter: saturate(0.85);
+	}
+
+	.receipt-body {
 		min-width: 0;
 	}
 
-	.albums a {
-		display: block;
-		text-decoration: none;
-	}
-
-	.albums img,
-	.albums .cover-placeholder {
-		width: 100%;
-		aspect-ratio: 1;
-		object-fit: cover;
-		border-radius: 6px;
-		display: block;
-		box-shadow: 0 2px 6px rgb(0 0 0 / 0.25);
-		transition: transform 0.15s ease;
-	}
-
-	.albums a:hover img {
-		transform: translateY(-2px);
-	}
-
-	.album-name {
-		display: block;
-		margin-top: 0.45rem;
-		font-family: var(--font-oswald);
-		font-weight: 600;
-		overflow: hidden;
-		text-overflow: ellipsis;
+	.receipt-list time {
+		font-size: 0.78rem;
+		color: var(--ink-soft);
 		white-space: nowrap;
 	}
 
-	.updated {
-		margin: 0.75rem 0 0;
-		font-size: 0.8rem;
-		color: var(--color-tertiary);
-		text-align: right;
-	}
-
-	/* Recent */
-	.recent-list {
-		list-style: none;
-		margin: 0;
-		padding: 0;
-		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
-		gap: 0.25rem 1.5rem;
-	}
-
-	.recent-list li {
-		display: grid;
-		grid-template-columns: 2.5rem 1fr auto;
-		gap: 0.7rem;
-		align-items: center;
-		padding: 0.45rem 0;
-		border-bottom: 1px dashed color-mix(in oklch, var(--color-tertiary) 30%, transparent);
-	}
-
-	.when {
-		font-family: var(--font-oswald);
-		font-size: 0.8rem;
-		color: var(--color-tertiary);
-		white-space: nowrap;
+	/* ---------- Motion ---------- */
+	@keyframes spin {
+		to {
+			transform: rotate(360deg);
+		}
 	}
 
 	@keyframes pulse {
@@ -780,12 +1172,36 @@
 		}
 	}
 
+	/* ---------- Small screens ---------- */
+	@media (max-width: 52rem) {
+		.hero-inner {
+			grid-template-columns: 1fr;
+			justify-items: center;
+			text-align: center;
+		}
+
+		.status {
+			justify-content: center;
+		}
+
+		.odometer {
+			align-items: center;
+			text-align: center;
+			padding: 1rem 0 0;
+			border-left: 0;
+			border-top: 1px dashed rgb(255 255 255 / 0.2);
+			width: 100%;
+		}
+	}
+
 	@media (prefers-reduced-motion: reduce) {
+		.spinning .disc,
 		.dot.playing {
 			animation: none;
 		}
 
-		.albums img {
+		.wall li,
+		.tape.small {
 			transition: none;
 		}
 	}
