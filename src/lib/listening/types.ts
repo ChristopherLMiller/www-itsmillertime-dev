@@ -7,6 +7,9 @@ export const STATS_RANGES = [
 	{ value: 'all_time', label: 'All time', previous: null }
 ] as const;
 
+/** `depends` key of the listening page's load; invalidated when a new track starts. */
+export const LISTENING_DEPENDENCY = 'listening:data';
+
 export type StatsRange = (typeof STATS_RANGES)[number]['value'];
 
 export function isStatsRange(value: unknown): value is StatsRange {
@@ -25,6 +28,18 @@ export type NowPlayingResponse = {
 	isPlaying: boolean;
 	track: ListeningTrack | null;
 };
+
+function isTrack(value: unknown): value is ListeningTrack {
+	if (!value || typeof value !== 'object') return false;
+	const t = value as Record<string, unknown>;
+	return typeof t.name === 'string' && typeof t.artist === 'string' && typeof t.url === 'string';
+}
+
+export function isNowPlayingResponse(value: unknown): value is NowPlayingResponse {
+	if (!value || typeof value !== 'object') return false;
+	const v = value as Record<string, unknown>;
+	return typeof v.isPlaying === 'boolean' && (v.track === null || isTrack(v.track));
+}
 
 export type RecentListen = ListeningTrack & {
 	/** Unix seconds. */
