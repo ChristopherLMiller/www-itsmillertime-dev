@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { PUBLIC_PAYLOAD_API_ENDPOINT } from '$app/env/public';
 	import { page } from '$app/state';
+	import { hasRecentLiveNowPlaying, liveNowPlaying } from '#lib/listening/liveNowPlaying.svelte.ts';
 	import { onMount, tick } from 'svelte';
 
 	const nowPlayingUrl = `${PUBLIC_PAYLOAD_API_ENDPOINT.replace(/\/$/, '')}/listenbrainz/now-playing`;
@@ -27,7 +28,8 @@
 	};
 
 	const {
-		refreshIntervalMs = 20000,
+		/** Fallback only: changes normally arrive live over /api/cms-events. */
+		refreshIntervalMs = 60000,
 		position = 'bottom-right',
 		className = '',
 		showWhenIdle = false,
@@ -35,7 +37,7 @@
 	}: NowPlayingWidgetProps = $props();
 
 	const DISMISS_KEY = 'now-playing-widget-dismissed';
-	const LISTENING_PATH = '/listening';
+	const MUSIC_PATH = '/music';
 	/** Pointer travel (px) before a press becomes a drag; anything less is a click. */
 	const DRAG_THRESHOLD = 4;
 
@@ -57,9 +59,9 @@
 	let artistOverflows = $state(false);
 	let albumOverflows = $state(false);
 
-	// The listening page shows the same track, so the widget stays out of its way.
-	const onListeningPage = $derived(page.url.pathname.startsWith(LISTENING_PATH));
-	const hasTrack = $derived(Boolean(track) && (isPlaying || showWhenIdle) && !onListeningPage);
+	// The music page shows the same track, so the widget stays out of its way.
+	const onMusicPage = $derived(page.url.pathname.startsWith(MUSIC_PATH));
+	const hasTrack = $derived(Boolean(track) && (isPlaying || showWhenIdle) && !onMusicPage);
 	const shouldShow = $derived(hasTrack && !dismissed);
 	const statusText = $derived(isPlaying ? 'Now playing' : idleLabel);
 	const image = $derived(track?.image && track.image !== failedImage ? track.image : null);
@@ -160,7 +162,16 @@
 		}
 	}
 
+	// Live pushes from the site server's poller (see nowPlayingHub.server.ts).
+	$effect(() => {
+		const live = liveNowPlaying.value;
+		if (!liveNowPlaying.receivedAt || !live) return;
+		isPlaying = live.isPlaying;
+		track = live.track;
+	});
+
 	async function fetchNowPlaying() {
+		const startedAt = Date.now();
 		try {
 			const response = await fetch(nowPlayingUrl, {
 				headers: {
@@ -174,9 +185,13 @@
 			}
 
 			const data: NowPlayingResponse = await response.json();
+			// A live push that landed meanwhile is newer than this answer.
+			if (liveNowPlaying.receivedAt > startedAt) return;
 			isPlaying = Boolean(data?.isPlaying);
 			track = data?.track ?? null;
 		} catch {
+			if (liveNowPlaying.receivedAt > startedAt || hasRecentLiveNowPlaying(refreshIntervalMs))
+				return;
 			isPlaying = false;
 			track = null;
 		}
@@ -209,12 +224,17 @@
 			void fetchNowPlaying();
 			intervalId = setInterval(() => {
 				if (document.visibilityState === 'hidden') return;
+				if (hasRecentLiveNowPlaying(refreshIntervalMs)) return;
 				void fetchNowPlaying();
 			}, refreshIntervalMs);
 		}
 
 		function onVisibilityChange() {
-			if (document.visibilityState === 'visible' && !cancelled) {
+			if (
+				document.visibilityState === 'visible' &&
+				!cancelled &&
+				!hasRecentLiveNowPlaying(20_000)
+			) {
 				void fetchNowPlaying();
 			}
 		}
@@ -262,7 +282,7 @@
 		<button class="close-btn" onclick={dismiss} aria-label="Dismiss now playing widget">
 			&times;
 		</button>
-		<a class="artwork" href={LISTENING_PATH} tabindex="-1" aria-hidden="true">
+		<a class="artwork" href={MUSIC_PATH} tabindex="-1" aria-hidden="true">
 			{#if image}
 				<img
 					src={image}
@@ -277,8 +297,8 @@
 		</a>
 		<a
 			class="details"
-			href={LISTENING_PATH}
-			aria-label={`${statusText}: ${track?.name} by ${track?.artist}. Open listening page`}
+			href={MUSIC_PATH}
+			aria-label={`${statusText}: ${track?.name} by ${track?.artist}. Open music page`}
 		>
 			<span class="status">
 				<span class="dot {isPlaying ? 'playing' : ''}" aria-hidden="true"></span>

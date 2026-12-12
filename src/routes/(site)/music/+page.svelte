@@ -1,9 +1,12 @@
 <script lang="ts">
 	import { PUBLIC_PAYLOAD_API_ENDPOINT } from '$app/env/public';
+	import { invalidate } from '$app/navigation';
 	import ActivityChart from '#lib/components/listening/ActivityChart.svelte';
 	import HourHeatmap from '#lib/components/listening/HourHeatmap.svelte';
 	import { formatCount, relativeTime } from '#lib/listening/format.ts';
+	import { hasRecentLiveNowPlaying, liveNowPlaying } from '#lib/listening/liveNowPlaying.svelte.ts';
 	import {
+		LISTENING_DEPENDENCY,
 		STATS_RANGES,
 		type ListeningTrack,
 		type NowPlayingResponse,
@@ -14,12 +17,15 @@
 	const { data } = $props();
 
 	const NOW_PLAYING_URL = `${PUBLIC_PAYLOAD_API_ENDPOINT.replace(/\/$/, '')}/listenbrainz/now-playing`;
-	const REFRESH_MS = 20_000;
+	/** Fallback only: changes normally arrive live over /api/cms-events. */
+	const REFRESH_MS = 60_000;
 	/** Polaroid tilt by position, so the album wall looks hand-placed. */
 	const TILTS = [-2.2, 1.4, -0.8, 2, -1.6, 0.9, 1.8, -1.2];
 
-	/** Polled on the client; starts from the server's answer. */
+	/** Live pushes or fallback polls; starts from the server's answer. */
 	let live = $state<NowPlayingResponse | null>(null);
+	/** Last track seen, to refresh recent listens when a new one starts. */
+	let lastTrackKey: string | null = null;
 	/** For relative times; the server's render uses the same starting value. */
 	let now = $state(Date.now());
 	let failedImages = $state<Record<string, true>>({});
@@ -73,13 +79,36 @@
 		return `${formatCount(n)} ${n === 1 ? 'play' : 'plays'}`;
 	}
 
+	function trackKey(np: NowPlayingResponse | null): string {
+		return np?.track ? `${np.track.artist}\u0000${np.track.name}` : '';
+	}
+
+	function apply(np: NowPlayingResponse) {
+		live = np;
+		const key = trackKey(np);
+		lastTrackKey ??= trackKey(data.nowPlaying);
+		if (key && key !== lastTrackKey) {
+			// The previous track has likely been scrobbled by now; pull it into recent listens.
+			void invalidate(LISTENING_DEPENDENCY);
+		}
+		lastTrackKey = key;
+	}
+
+	// Live pushes from the site server's poller (see nowPlayingHub.server.ts).
+	$effect(() => {
+		const pushed = liveNowPlaying.value;
+		if (liveNowPlaying.receivedAt && pushed) apply(pushed);
+	});
+
 	async function refreshNowPlaying() {
+		const startedAt = Date.now();
 		try {
 			const res = await fetch(NOW_PLAYING_URL, {
 				headers: { Accept: 'application/json' },
 				cache: 'no-store'
 			});
-			if (res.ok) live = (await res.json()) as NowPlayingResponse;
+			if (!res.ok || liveNowPlaying.receivedAt > startedAt) return;
+			apply((await res.json()) as NowPlayingResponse);
 		} catch {
 			void 0;
 		}
@@ -88,10 +117,14 @@
 	onMount(() => {
 		const poll = setInterval(() => {
 			now = Date.now();
-			if (document.visibilityState === 'visible') void refreshNowPlaying();
+			if (document.visibilityState === 'visible' && !hasRecentLiveNowPlaying(REFRESH_MS)) {
+				void refreshNowPlaying();
+			}
 		}, REFRESH_MS);
 		const onVisible = () => {
-			if (document.visibilityState === 'visible') void refreshNowPlaying();
+			if (document.visibilityState === 'visible' && !hasRecentLiveNowPlaying(20_000)) {
+				void refreshNowPlaying();
+			}
 		};
 		document.addEventListener('visibilitychange', onVisible);
 		return () => {
