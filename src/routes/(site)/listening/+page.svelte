@@ -287,7 +287,10 @@
 											<span class="album-name">{album.name}</span>
 										</a>
 										<span class="sub">{album.artist}</span>
-										<span class="sub">{formatCount(album.count)} {album.count === 1 ? 'play' : 'plays'}</span>
+										<span class="sub">
+											{formatCount(album.count)}
+											{album.count === 1 ? 'play' : 'plays'}
+										</span>
 									</li>
 								{/each}
 							</ol>
