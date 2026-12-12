@@ -25,6 +25,13 @@ const TIMEOUT_MS = 5000;
 
 type Fonts = Parameters<typeof satori>[1]['fonts'];
 let fonts: Fonts | null = null;
+let logo: string | null = null;
+
+/** Site logo for the blank sleeve (the share fonts have no ♪ glyph). */
+function loadLogo(): string {
+	logo ??= `data:image/png;base64,${readFileSync(join(process.cwd(), 'static', 'logo-new.png')).toString('base64')}`;
+	return logo;
+}
 
 function loadFonts(): Fonts {
 	if (!fonts) {
@@ -163,13 +170,12 @@ function card(
 					width: 400,
 					height: 400,
 					background: '#7a1f17',
-					color: '#fff',
-					fontSize: 140,
 					display: 'flex',
 					alignItems: 'center',
-					justifyContent: 'center'
+					justifyContent: 'center',
+					padding: 40
 				},
-				'♪'
+				h('img', { width: 320, objectFit: 'contain' }, undefined, { src: loadLogo(), width: 320 })
 			);
 
 	const text = h(
