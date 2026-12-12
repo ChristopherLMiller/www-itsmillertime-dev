@@ -46,7 +46,7 @@ function shareMeta(
 			.join(' '),
 		ogURL: `${site}/music`,
 		metaImage: {
-			url: `${site}/og-image/music?v=${version}`,
+			url: `${site}/og-image/music.jpg?v=${version}`,
 			width: 1200,
 			height: 630
 		}
