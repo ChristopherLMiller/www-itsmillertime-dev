@@ -1,4 +1,4 @@
-import { PUBLIC_PAYLOAD_URL, PUBLIC_URL } from '$app/env/public';
+import { PUBLIC_PAYLOAD_URL } from '$app/env/public';
 import {
 	LISTENING_DEPENDENCY,
 	isStatsRange,
@@ -18,8 +18,12 @@ function shortHash(text: string): string {
 	return (hash >>> 0).toString(36);
 }
 
-function shareMeta(nowPlaying: NowPlayingResponse | null, recent: RecentResponse | null) {
-	const site = PUBLIC_URL.replace(/\/$/, '');
+/** `site` is the origin the request came in on, as other pages use: PUBLIC_URL can name a host that does not serve the site. */
+function shareMeta(
+	site: string,
+	nowPlaying: NowPlayingResponse | null,
+	recent: RecentResponse | null
+) {
 	const track = nowPlaying?.track ?? recent?.listens[0] ?? null;
 	const isPlaying = Boolean(nowPlaying?.isPlaying && nowPlaying.track);
 	const total =
@@ -80,6 +84,6 @@ export const load: PageServerLoad = async ({ fetch, url, depends }) => {
 		nowPlaying,
 		recent,
 		stats,
-		meta: shareMeta(nowPlaying, recent)
+		meta: shareMeta(url.origin, nowPlaying, recent)
 	};
 };
