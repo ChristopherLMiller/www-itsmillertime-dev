@@ -52,7 +52,8 @@
 	let artistOverflows = $state(false);
 	let albumOverflows = $state(false);
 
-	const shouldShow = $derived(Boolean(track) && (isPlaying || showWhenIdle) && !dismissed);
+	const hasTrack = $derived(Boolean(track) && (isPlaying || showWhenIdle));
+	const shouldShow = $derived(hasTrack && !dismissed);
 	const statusText = $derived(isPlaying ? 'Now playing' : idleLabel);
 	const image = $derived(track?.image && track.image !== failedImage ? track.image : null);
 
@@ -74,9 +75,14 @@
 	function dismiss(e: MouseEvent) {
 		e.stopPropagation();
 		e.preventDefault();
-		dismissed = true;
+		setDismissed(true);
+	}
+
+	function setDismissed(value: boolean) {
+		dismissed = value;
 		try {
-			localStorage.setItem(DISMISS_KEY, '1');
+			if (value) localStorage.setItem(DISMISS_KEY, '1');
+			else localStorage.removeItem(DISMISS_KEY);
 		} catch {
 			void 0;
 		}
@@ -161,13 +167,13 @@
 		}
 	}
 
-	let positionApplied = false;
+	/** The card is re-created after being closed or hidden, so each new element gets the corner position. */
+	let positionedEl: HTMLDivElement | null = null;
 
 	$effect(() => {
-		if (widgetEl && !positionApplied) {
-			const pos = getInitialPosition();
-			Object.assign(widgetEl.style, pos);
-			positionApplied = true;
+		if (widgetEl && widgetEl !== positionedEl) {
+			Object.assign(widgetEl.style, getInitialPosition());
+			positionedEl = widgetEl;
 		}
 	});
 
@@ -270,6 +276,18 @@
 			{/if}
 		</a>
 	</div>
+{:else if hasTrack}
+	<button
+		class="reopen-btn {position}"
+		onclick={() => setDismissed(false)}
+		aria-label={`Show ${statusText.toLowerCase()}: ${track?.name} by ${track?.artist}`}
+		title={`${statusText}: ${track?.name} — ${track?.artist}`}
+	>
+		<span aria-hidden="true">♪</span>
+		{#if isPlaying}
+			<span class="dot playing" aria-hidden="true"></span>
+		{/if}
+	</button>
 {/if}
 
 <style lang="postcss">
@@ -343,6 +361,66 @@
 	.close-btn:focus-visible {
 		outline: 2px solid var(--color-secondary);
 		outline-offset: 1px;
+	}
+
+	.reopen-btn {
+		position: fixed;
+		z-index: 10000;
+		width: 2.5rem;
+		height: 2.5rem;
+		padding: 0;
+		border-radius: 999px;
+		border: 2px solid var(--color-primary-darker);
+		background: var(--color-white-lightest);
+		color: var(--color-primary-darkest);
+		box-shadow: var(--box-shadow-elev-1);
+		font-size: 1.1rem;
+		line-height: 1;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		cursor: pointer;
+		opacity: 0.85;
+		transition:
+			opacity 0.15s ease,
+			box-shadow 0.2s ease;
+	}
+
+	.reopen-btn:hover,
+	.reopen-btn:focus-visible {
+		opacity: 1;
+		box-shadow: var(--box-shadow-elev-2);
+	}
+
+	.reopen-btn:focus-visible {
+		outline: 2px solid var(--color-secondary);
+		outline-offset: 2px;
+	}
+
+	.reopen-btn.bottom-right {
+		bottom: 1rem;
+		right: 1rem;
+	}
+
+	.reopen-btn.bottom-left {
+		bottom: 1rem;
+		left: 1rem;
+	}
+
+	.reopen-btn.top-right {
+		top: 1rem;
+		right: 1rem;
+	}
+
+	.reopen-btn.top-left {
+		top: 1rem;
+		left: 1rem;
+	}
+
+	.reopen-btn .dot {
+		position: absolute;
+		top: 0.1rem;
+		right: 0.1rem;
 	}
 
 	.artwork {
@@ -486,7 +564,8 @@
 	}
 
 	@media (prefers-reduced-motion: reduce) {
-		.now-playing-widget {
+		.now-playing-widget,
+		.reopen-btn {
 			transition: none;
 		}
 
