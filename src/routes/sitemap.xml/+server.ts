@@ -1,8 +1,9 @@
-import { PUBLIC_URL } from '$app/env/public';
 import { getPayloadSDK } from '#lib/payload/sdk.server.ts';
 import type { RequestHandler } from '@sveltejs/kit';
 
-export const GET: RequestHandler = async function GET({ fetch, setHeaders }) {
+export const GET: RequestHandler = async function GET({ fetch, setHeaders, url }) {
+	// The request's origin, not PUBLIC_URL: that names the bare domain, which doesn't serve the site.
+	const PUBLIC_URL = url.origin;
 	const sdk = getPayloadSDK(fetch);
 	// Count how many posts are published first
 	const postsCount = await sdk.count({
