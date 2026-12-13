@@ -3,6 +3,7 @@
 	import { invalidate } from '$app/navigation';
 	import ActivityChart from '#lib/components/listening/ActivityChart.svelte';
 	import HourHeatmap from '#lib/components/listening/HourHeatmap.svelte';
+	import MarqueeLights from '#lib/components/listening/MarqueeLights.svelte';
 	import { formatCount, relativeTime } from '#lib/listening/format.ts';
 	import { hasRecentLiveNowPlaying, liveNowPlaying } from '#lib/listening/liveNowPlaying.svelte.ts';
 	import {
@@ -75,6 +76,29 @@
 		if (src) failedImages = { ...failedImages, [src]: true };
 	}
 
+	/**
+	 * Splits text into words of marquee letter tiles. Each tile gets a slight, stable tilt
+	 * and sideways nudge (slotted by hand, not random per render, so SSR and hydration
+	 * agree) and an order for the slot-in animation.
+	 */
+	function tileWords(text: string) {
+		let order = 0;
+		return text
+			.split(/\s+/)
+			.filter(Boolean)
+			.map((word) =>
+				Array.from(word, (char) => {
+					const seed = (order * 37 + char.charCodeAt(0) * 11) % 9;
+					return {
+						char,
+						tilt: `${(seed - 4) * 0.18}deg`,
+						nudge: `${((seed * 5) % 3) - 1}px`,
+						order: order++
+					};
+				})
+			);
+	}
+
 	function plays(n: number): string {
 		return `${formatCount(n)} ${n === 1 ? 'play' : 'plays'}`;
 	}
@@ -134,9 +158,29 @@
 	});
 </script>
 
+{#snippet letters(text: string)}
+	<span class="tiles" aria-hidden="true">
+		{#each tileWords(text) as word, w (w)}
+			<span class="word">
+				{#each word as tile, c (c)}
+					<span
+						class="tile"
+						style:--tilt={tile.tilt}
+						style:--nudge={tile.nudge}
+						style:--i={tile.order}
+					>
+						{tile.char}
+					</span>
+				{/each}
+			</span>
+		{/each}
+	</span>
+{/snippet}
+
 <div class="listening">
-	<!-- Hero: the record on the turntable -->
+	<!-- Hero: the record on the marquee, lit by chasing bulbs -->
 	<section class="hero" aria-labelledby="listening-title">
+		<MarqueeLights />
 		<div class="hero-inner">
 			{#if current}
 				<div class="sleeve-wrap" class:spinning={isPlaying}>
@@ -168,19 +212,38 @@
 			<div class="hero-text">
 				<!-- The site header shows the visible page title; this one is for assistive tech. -->
 				<h1 id="listening-title" class="sr-only">Listening</h1>
-				{#if current}
-					<p class="status">
-						<span class="dot" class:playing={isPlaying} aria-hidden="true"></span>
-						{isPlaying ? 'Now spinning' : 'Last spun'}
-					</p>
-					<a class="track" href={current.url} target="_blank" rel="noreferrer">{current.name}</a>
-					<p class="artist">{current.artist}</p>
-					{#if current.album}
-						<p class="album">{current.album}</p>
-					{/if}
-				{:else}
-					<p class="artist">Nothing on the turntable right now.</p>
-				{/if}
+				<!-- Changeable marquee letters; re-hung one by one when the track changes. -->
+				{#key current ? `${current.artist}\u0000${current.name}` : ''}
+					<div class="letterboard">
+						{#if current}
+							{@const status = isPlaying ? 'Now spinning' : 'Last spun'}
+							<p class="line status">
+								<span class="dot" class:playing={isPlaying} aria-hidden="true"></span>
+								<span class="sr-only">{status}</span>
+								{@render letters(status)}
+							</p>
+							<a class="line track" href={current.url} target="_blank" rel="noreferrer">
+								<span class="sr-only">{current.name}</span>
+								{@render letters(current.name)}
+							</a>
+							<p class="line artist">
+								<span class="sr-only">{current.artist}</span>
+								{@render letters(current.artist)}
+							</p>
+							{#if current.album}
+								<p class="line album">
+									<span class="sr-only">{current.album}</span>
+									{@render letters(current.album)}
+								</p>
+							{/if}
+						{:else}
+							<p class="line artist">
+								<span class="sr-only">Nothing on the turntable right now.</span>
+								{@render letters('Nothing on the turntable right now')}
+							</p>
+						{/if}
+					</div>
+				{/key}
 			</div>
 
 			{#if data.recent?.totalListens != null}
@@ -431,29 +494,18 @@
 		color: var(--color-white-lightest);
 		border-radius: 4px;
 		box-shadow: var(--box-shadow-elev-1);
-		padding: 1.75rem clamp(1rem, 4vw, 2.75rem);
+		padding: 2.5rem clamp(1.75rem, 4vw, 3.25rem);
 		overflow: hidden;
 	}
 
-	/* Film-strip sprocket holes, like the site nav. */
-	.hero::before,
-	.hero::after {
+	/* Painted trim just inside the bulbs. */
+	.hero::before {
 		content: '';
 		position: absolute;
-		left: 0;
-		right: 0;
-		height: 0.5rem;
-		background: radial-gradient(circle at center, #3b3835 0 40%, transparent 42%) 0 0 / 1.1rem
-			0.5rem repeat-x;
-		opacity: 0.9;
-	}
-
-	.hero::before {
-		top: 0.45rem;
-	}
-
-	.hero::after {
-		bottom: 0.45rem;
+		inset: 1.55rem;
+		border: 1px solid rgb(240 180 67 / 0.28);
+		border-radius: 2px;
+		pointer-events: none;
 	}
 
 	.hero-inner {
@@ -570,16 +622,114 @@
 		border: 0;
 	}
 
-	.status {
+	/* ---------- Marquee letterboard ---------- */
+	/*
+	 * Dark track rails run edge to edge across a backlit panel. Letter tiles sit in the
+	 * channels between rails, their top and bottom edges tucked behind them; a wrapped
+	 * line gets a track per row.
+	 */
+	.letterboard {
+		--rail: 0.42rem;
+		--pad: clamp(0.75rem, 2vw, 1.25rem);
+		position: relative;
+		display: flex;
+		flex-direction: column;
+		padding: 0 var(--pad);
+		border: 0.4rem solid #26211d;
+		border-radius: 3px;
+		/* Backlit milk-glass panel, brightest at the middle. */
+		background: radial-gradient(ellipse at 50% 40%, #fffcf0 0 35%, #f1e8d0 75%, #ddd0b0);
+		box-shadow:
+			inset 0 0 1.25rem rgb(120 90 40 / 0.25),
+			0 0 0 1px rgb(240 180 67 / 0.35),
+			0 0 2rem rgb(255 200 110 / 0.18);
+		overflow: hidden;
+	}
+
+	.line {
+		/* Channel height between rails, and how far tiles slip behind each rail. */
+		--channel: 1.2em;
+		--tuck: 0.09em;
+		position: relative;
 		display: flex;
 		align-items: center;
-		gap: 0.45rem;
-		margin: 0 0 0.35rem;
+		gap: 0.5rem;
+		margin: 0 calc(-1 * var(--pad));
+		padding: var(--rail) var(--pad) 0;
+		text-decoration: none;
+	}
+
+	.line:last-child {
+		padding-bottom: var(--rail);
+	}
+
+	/* The rails, drawn over the tiles so their edges sit behind the lips. */
+	.line::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+		pointer-events: none;
+		background: repeating-linear-gradient(
+			to bottom,
+			#4a433c 0,
+			#2a2521 1px,
+			#1d1916 calc(var(--rail) - 1px),
+			#0e0c0a var(--rail),
+			rgb(0 0 0 / 0.22) var(--rail),
+			transparent calc(var(--rail) + 0.18em),
+			transparent calc(var(--rail) + var(--channel))
+		);
+	}
+
+	.tiles {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--rail) 0.45em;
+	}
+
+	.word {
+		display: inline-flex;
+		flex-wrap: wrap;
+		gap: var(--rail) 1px;
+	}
+
+	.tile {
+		display: inline-grid;
+		place-items: center;
+		min-width: 0.7em;
+		height: calc(var(--channel) + 2 * var(--tuck));
+		margin: calc(-1 * var(--tuck)) 0;
+		padding: 0 0.06em;
 		font-family: var(--font-oswald);
-		font-size: 0.8rem;
+		font-weight: 700;
+		line-height: 1;
 		text-transform: uppercase;
-		letter-spacing: 0.2em;
-		color: var(--color-white-darkest);
+		color: #171412;
+		/* Clear plastic letter card catching the backlight. */
+		background: linear-gradient(rgb(255 255 255 / 0.6), rgb(255 255 255 / 0.15));
+		box-shadow:
+			inset 1px 0 0 rgb(255 255 255 / 0.5),
+			inset -1px 0 0 rgb(0 0 0 / 0.1),
+			1px 0 2px rgb(0 0 0 / 0.12);
+		transform: translateX(var(--nudge)) rotate(var(--tilt));
+		animation: slot-in 0.3s ease-out both;
+		animation-delay: calc(min(var(--i), 40) * 22ms);
+	}
+
+	/* Pressed in from the front of the board. */
+	@keyframes slot-in {
+		from {
+			opacity: 0;
+			transform: translateX(var(--nudge)) scale(1.18);
+		}
+	}
+
+	.status {
+		font-size: clamp(1rem, 0.9rem + 0.4vw, 1.2rem);
+	}
+
+	.status .tile {
+		color: #b3261e;
 	}
 
 	.dot {
@@ -595,30 +745,28 @@
 	}
 
 	.track {
-		display: block;
-		font-family: var(--font-permanent-marker);
-		font-size: var(--fs-m);
-		line-height: 1.15;
-		color: var(--color-white-lightest);
-		text-decoration: none;
-		overflow-wrap: anywhere;
+		font-size: clamp(1.75rem, 1.2rem + 2vw, 2.8rem);
 	}
 
-	.track:hover {
-		color: var(--color-secondary-lighter);
+	.track:hover .tile {
+		color: var(--color-primary-darker);
+	}
+
+	.track:focus-visible {
+		outline: 2px solid var(--color-secondary);
+		outline-offset: 3px;
 	}
 
 	.artist {
-		margin: 0.4rem 0 0;
-		font-family: var(--font-oswald);
-		font-size: var(--fs-base);
-		letter-spacing: 0.03em;
+		font-size: clamp(1.35rem, 1rem + 1vw, 1.8rem);
 	}
 
 	.album {
-		margin: 0.15rem 0 0;
-		font-family: var(--font-special-elite);
-		color: var(--color-white-darkest);
+		font-size: clamp(1.1rem, 0.95rem + 0.5vw, 1.35rem);
+	}
+
+	.album .tile {
+		color: #3d3832;
 	}
 
 	.odometer {
@@ -1213,8 +1361,13 @@
 			text-align: center;
 		}
 
-		.status {
+		.status,
+		.tiles {
 			justify-content: center;
+		}
+
+		.letterboard {
+			width: 100%;
 		}
 
 		.odometer {
@@ -1229,7 +1382,8 @@
 
 	@media (prefers-reduced-motion: reduce) {
 		.spinning .disc,
-		.dot.playing {
+		.dot.playing,
+		.tile {
 			animation: none;
 		}
 
