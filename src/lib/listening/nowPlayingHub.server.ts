@@ -17,6 +17,8 @@ const REPLAY_MAX_AGE_MS = 30_000;
 type Listener = (data: NowPlayingResponse) => void;
 
 const listeners = new Set<Listener>();
+/** Subscribers that joined without a fresh replay: they get the next answer even if unchanged. */
+const awaitingFirst = new Set<Listener>();
 let last: NowPlayingResponse | null = null;
 let lastKey = '';
 let lastAt = 0;
@@ -49,10 +51,24 @@ async function poll(): Promise<void> {
 		if (!isNowPlayingResponse(data)) return;
 		lastAt = Date.now();
 		const key = keyOf(data);
-		if (key === lastKey) return;
-		last = data;
-		lastKey = key;
-		broadcast(data);
+		if (key !== lastKey) {
+			last = data;
+			lastKey = key;
+			awaitingFirst.clear();
+			broadcast(data);
+			return;
+		}
+		// Unchanged, but a browser reconnecting after a while (phone unlock) still needs it.
+		const waiting = [...awaitingFirst];
+		awaitingFirst.clear();
+		for (const listener of waiting) {
+			if (!listeners.has(listener)) continue;
+			try {
+				listener(data);
+			} catch (error) {
+				console.error('[now-playing] listener failed', error);
+			}
+		}
 	} catch (error) {
 		console.warn('[now-playing] poll failed', error);
 	}
@@ -71,11 +87,13 @@ async function loop(): Promise<void> {
 export function subscribeNowPlaying(listener: Listener): () => void {
 	listeners.add(listener);
 	if (last && Date.now() - lastAt < REPLAY_MAX_AGE_MS) listener(last);
+	else awaitingFirst.add(listener);
 	if (!running) {
 		running = true;
 		void loop();
 	}
 	return () => {
 		listeners.delete(listener);
+		awaitingFirst.delete(listener);
 	};
 }

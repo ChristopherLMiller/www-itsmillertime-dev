@@ -25,11 +25,17 @@ export function applyCmsContentEvent(queryClient: QueryClient, event: CmsContent
 	}
 }
 
+/**
+ * Hidden this long, the stream is reopened on return instead of trusted: mobile browsers
+ * (Android Chrome, iOS Safari) freeze the tab and drop the socket when the phone locks,
+ * yet can leave the EventSource looking open, so no pushes (or error/reconnect) arrive.
+ */
+const RECONNECT_AFTER_HIDDEN_MS = 10_000;
+
 export function subscribeToCmsEvents(queryClient: QueryClient): () => void {
 	if (!browser) return () => {};
 
-	const source = new EventSource('/api/cms-events');
-	source.onmessage = (message) => {
+	const onMessage = (message: MessageEvent) => {
 		let parsed: unknown;
 		try {
 			parsed = JSON.parse(message.data);
@@ -49,5 +55,38 @@ export function subscribeToCmsEvents(queryClient: QueryClient): () => void {
 		applyCmsContentEvent(queryClient, event);
 	};
 
-	return () => source.close();
+	let source: EventSource | null = null;
+	const connect = () => {
+		source?.close();
+		source = new EventSource('/api/cms-events');
+		source.onmessage = onMessage;
+	};
+
+	let hiddenAt: number | null = null;
+	const onVisibilityChange = () => {
+		if (document.visibilityState === 'hidden') {
+			hiddenAt = Date.now();
+			return;
+		}
+		const wasHiddenLong = hiddenAt !== null && Date.now() - hiddenAt >= RECONNECT_AFTER_HIDDEN_MS;
+		hiddenAt = null;
+		if (wasHiddenLong || source?.readyState === EventSource.CLOSED) connect();
+	};
+	/** Restored from the back/forward cache: the old connection is gone. */
+	const onPageShow = (event: PageTransitionEvent) => {
+		if (event.persisted) connect();
+	};
+
+	connect();
+	document.addEventListener('visibilitychange', onVisibilityChange);
+	window.addEventListener('pageshow', onPageShow);
+	window.addEventListener('online', connect);
+
+	return () => {
+		document.removeEventListener('visibilitychange', onVisibilityChange);
+		window.removeEventListener('pageshow', onPageShow);
+		window.removeEventListener('online', connect);
+		source?.close();
+		source = null;
+	};
 }

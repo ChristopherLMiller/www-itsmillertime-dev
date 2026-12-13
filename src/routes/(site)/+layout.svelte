@@ -63,6 +63,18 @@
 </script>
 
 <svelte:head>
+	<link
+		rel="alternate"
+		type="application/rss+xml"
+		title="ItsMillerTime — Articles"
+		href="/articles/rss.xml"
+	/>
+	<link
+		rel="alternate"
+		type="application/rss+xml"
+		title="ItsMillerTime — Models"
+		href="/models/rss.xml"
+	/>
 	<link rel="preconnect" href="https://fonts.googleapis.com" />
 
 	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />

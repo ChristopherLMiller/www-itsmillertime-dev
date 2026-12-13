@@ -56,106 +56,133 @@
 
 <footer>
 	<div class="footer-content">
-		<div class="block">
-			<h6>Contact Me</h6>
-			<p>
-				Reach out to me today with any questions or concerns, or anything else I may be able to do
-				for you!
-			</p>
+		<section class="block contact" aria-labelledby="footer-contact">
+			<h2 id="footer-contact">Contact Me</h2>
+			<p class="intro">Questions, ideas, or anything else I can help with? Drop me a line.</p>
 
 			<form onsubmit={handleSubmit}>
-				<div class="input-wrapper">
+				<div class="field">
 					<label for="contact-name">Name</label>
-					<input type="text" id="contact-name" name="name" required disabled={submitting} />
+					<input
+						type="text"
+						id="contact-name"
+						name="name"
+						autocomplete="name"
+						required
+						disabled={submitting}
+					/>
 				</div>
 
-				<div class="input-wrapper">
+				<div class="field">
 					<label for="contact-email">Email</label>
-					<input type="email" id="contact-email" name="email" required disabled={submitting} />
+					<input
+						type="email"
+						id="contact-email"
+						name="email"
+						autocomplete="email"
+						required
+						disabled={submitting}
+					/>
 				</div>
 
-				<div class="input-wrapper">
+				<div class="field wide">
 					<label for="contact-message">Message</label>
-					<textarea id="contact-message" name="message" rows="4" required disabled={submitting}
+					<textarea id="contact-message" name="message" rows="3" required disabled={submitting}
 					></textarea>
 				</div>
 
-				{#if error}
-					<p class="form-error" role="alert">{error}</p>
-				{/if}
-
-				{#if success}
-					<p class="form-success">Thanks! Your message has been sent.</p>
-				{/if}
-
-				<button type="submit" class="submit-btn" disabled={submitting}>
-					{submitting ? 'Sending...' : 'Send'}
-				</button>
+				<div class="form-foot wide">
+					{#if error}
+						<p class="form-error" role="alert">{error}</p>
+					{:else if success}
+						<p class="form-success" role="status">Thanks! Your message has been sent.</p>
+					{/if}
+					<button type="submit" class="submit-btn" disabled={submitting}>
+						{submitting ? 'Sending...' : 'Send'}
+					</button>
+				</div>
 			</form>
-		</div>
-		<div class="block">
-			<h6>Follow Me</h6>
-			<p>Be sure to see the latest and greatest content from me:</p>
-			<div class="icons">
-				<a href="https://github.com/ChristopherLMiller" target="_blank" aria-label="GitHub profile">
-					<img
-						src="https://cdn.itsmillertime.dev/6/github_a145b04078.svg"
-						alt="github icon"
-						width="50"
-						height="50"
-						decoding="async"
-					/>
-				</a>
-				<a
-					href="https://www.linkedin.com/in/christopher-l-miller/"
-					target="_blank"
-					aria-label="LinkedIn profile"
-				>
-					<img
-						src="https://cdn.itsmillertime.dev/6/linkedin_3376a13066.svg"
-						alt="linkedin icon"
-						width="50"
-						height="50"
-						decoding="async"
-					/>
-				</a>
-				<a href="https://www.instagram.com/moose51789/" target="_blank" aria-label="Instagram">
-					<img
-						src="https://cdn.itsmillertime.dev/6/instagram_a24a931e4d.svg"
-						alt="instagram icon"
-						width="50"
-						height="50"
-						decoding="async"
-					/>
-				</a>
-				<a
-					href="https://www.youtube.com/channel/UCn0P6xSTSYMML80hwj7FDZg"
-					target="_blank"
-					aria-label="YouTube Channel"
-				>
-					<img
-						src="https://cdn.itsmillertime.dev/6/youtube_df6751d4bb.svg"
-						alt="youtube icon"
-						width="50"
-						height="50"
-						decoding="async"
-					/>
-				</a>
-			</div>
+		</section>
 
-			<h6>Usage</h6>
-			<p>
-				Use of this site constitutes your agreement to our <a href="/privacy-policy">
-					Privacy Policy
-				</a>. The material on this site may not be reproduced, distributed, transmitted, cached or
-				otherwise used, except with prior written permission of Its Miller Time Dev.
-			</p>
+		<div class="side">
+			<section class="block" aria-labelledby="footer-follow">
+				<h2 id="footer-follow">Follow Me</h2>
+				<ul class="icons">
+					<li>
+						<a href="https://github.com/ChristopherLMiller" target="_blank" rel="noreferrer">
+							<img
+								src="https://cdn.itsmillertime.dev/6/github_a145b04078.svg"
+								alt=""
+								width="28"
+								height="28"
+								decoding="async"
+							/>
+							<span>GitHub</span>
+						</a>
+					</li>
+					<li>
+						<a
+							href="https://www.linkedin.com/in/christopher-l-miller/"
+							target="_blank"
+							rel="noreferrer"
+						>
+							<img
+								src="https://cdn.itsmillertime.dev/6/linkedin_3376a13066.svg"
+								alt=""
+								width="28"
+								height="28"
+								decoding="async"
+							/>
+							<span>LinkedIn</span>
+						</a>
+					</li>
+					<li>
+						<a href="https://www.instagram.com/moose51789/" target="_blank" rel="noreferrer">
+							<img
+								src="https://cdn.itsmillertime.dev/6/instagram_a24a931e4d.svg"
+								alt=""
+								width="28"
+								height="28"
+								decoding="async"
+							/>
+							<span>Instagram</span>
+						</a>
+					</li>
+					<li>
+						<a
+							href="https://www.youtube.com/channel/UCn0P6xSTSYMML80hwj7FDZg"
+							target="_blank"
+							rel="noreferrer"
+						>
+							<img
+								src="https://cdn.itsmillertime.dev/6/youtube_df6751d4bb.svg"
+								alt=""
+								width="28"
+								height="28"
+								decoding="async"
+							/>
+							<span>YouTube</span>
+						</a>
+					</li>
+				</ul>
+			</section>
 
-			<p>Copyright &copy; 2017-{new Date().getFullYear()}</p>
+			<section class="block" aria-labelledby="footer-usage">
+				<h2 id="footer-usage">Usage</h2>
+				<p class="fine-print">
+					Use of this site constitutes your agreement to our
+					<a href="/privacy-policy">Privacy Policy</a>. The material on this site may not be
+					reproduced, distributed, transmitted, cached or otherwise used, except with prior written
+					permission of Its Miller Time Dev.
+				</p>
+			</section>
 		</div>
 	</div>
-	<div class="bottom-bar" data-site-footer-version>
-		ItsMillerTime | v{pkg.version}{#if pullRequestNumber}-PR{pullRequestNumber}{/if}
+	<div class="bottom-bar">
+		<span>&copy; 2017–{new Date().getFullYear()}</span>
+		<span data-site-footer-version>
+			ItsMillerTime | v{pkg.version}{#if pullRequestNumber}-PR{pullRequestNumber}{/if}
+		</span>
 	</div>
 </footer>
 
@@ -172,58 +199,80 @@
 		box-shadow: var(--box-shadow-elev-1);
 		font-family: var(--font-roboto);
 		font-weight: 300;
-		letter-spacing: 2px;
+		font-size: 1.05rem;
+		line-height: 1.55;
 	}
 
 	.footer-content {
 		grid-area: footer-content;
 		display: grid;
-		gap: 3rem;
-		padding: 3rem;
-		grid-template-columns: repeat(1, 1fr);
+		gap: 2.25rem 3.5rem;
+		padding: 2.5rem 1.25rem;
 		color: var(--color-tertiary-darker);
 
-		@media (min-width: 650px) {
-			grid-template-columns: repeat(2, 1fr);
+		@media (min-width: 760px) {
+			grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+			padding-block: 3rem;
 		}
 	}
 
-	.block {
-		text-align: center;
+	.side {
+		display: flex;
+		flex-direction: column;
+		gap: 2rem;
+	}
 
-		h6 {
-			font-size: var(--fs-m);
-			font-family: var(--font-oswald);
-			color: var(--color-primary-darker);
-			text-transform: uppercase;
-			letter-spacing: 5px;
-		}
+	.block h2 {
+		margin: 0 0 0.75rem;
+		font-family: var(--font-oswald);
+		font-size: 1.45rem;
+		font-weight: 500;
+		line-height: 1.2;
+		letter-spacing: 0.15em;
+		text-transform: uppercase;
+		color: var(--color-primary-darker);
+	}
 
-		p {
-			padding-block-end: 1rem;
-			line-height: 1em;
+	.block p {
+		margin: 0;
+	}
+
+	.block .intro {
+		margin-block-end: 1.1rem;
+	}
+
+	form {
+		display: grid;
+		gap: 0.9rem 1rem;
+
+		@media (min-width: 480px) {
+			grid-template-columns: 1fr 1fr;
 		}
 	}
 
-	.input-wrapper {
-		margin-block-end: 1rem;
-		text-align: left;
+	.wide {
+		grid-column: 1 / -1;
+	}
 
+	.field {
 		label {
 			display: block;
-			font-size: var(--fs-xs);
-			margin-block-end: 0.25rem;
+			margin-block-end: 0.3rem;
+			font-size: 0.85rem;
+			font-weight: 500;
+			letter-spacing: 0.08em;
+			text-transform: uppercase;
 			color: var(--color-tertiary-darkest);
 		}
 
 		input,
 		textarea {
 			width: 100%;
-			padding: 0.5rem 0.75rem;
+			padding: 0.55rem 0.75rem;
 			border: 2px solid var(--color-tertiary-lightest);
 			border-radius: 4px;
 			font-family: var(--font-roboto);
-			font-size: var(--fs-base);
+			font-size: 1.05rem;
 			background: var(--color-white-lightest);
 			color: var(--color-tertiary-darkest);
 			box-sizing: border-box;
@@ -239,31 +288,40 @@
 		}
 
 		textarea {
+			display: block;
 			resize: vertical;
-			min-height: 4rem;
+			min-height: 6rem;
+		}
+	}
+
+	.form-foot {
+		display: flex;
+		align-items: center;
+		justify-content: flex-end;
+		gap: 1rem;
+
+		p {
+			margin-inline-end: auto;
+			font-size: 0.95rem;
 		}
 	}
 
 	.form-error {
 		color: var(--color-primary-darker);
-		font-size: var(--fs-xs);
-		margin-block-end: 0.5rem;
 	}
 
 	.form-success {
 		color: oklch(0.4 0.15 145);
-		font-size: var(--fs-xs);
-		margin-block-end: 0.5rem;
 	}
 
 	.submit-btn {
-		padding: 0.5rem 1.5rem;
+		padding: 0.55rem 1.75rem;
 		border: 2px solid var(--color-primary);
 		border-radius: 4px;
 		background: var(--color-primary);
 		color: var(--color-white-lightest);
 		font-family: var(--font-roboto);
-		font-size: var(--fs-base);
+		font-size: 1.05rem;
 		font-weight: 500;
 		cursor: pointer;
 		transition: all 0.2s ease;
@@ -279,6 +337,57 @@
 		}
 	}
 
+	.icons {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 0.6rem;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+
+		a {
+			display: flex;
+			align-items: center;
+			gap: 0.65rem;
+			padding: 0.55rem 0.75rem;
+			border: 2px solid var(--color-tertiary-lightest);
+			border-radius: 4px;
+			background: rgb(255 255 255 / 0.35);
+			color: var(--color-tertiary-darkest);
+			font-family: var(--font-oswald);
+			font-size: 1.05rem;
+			font-weight: 400;
+			letter-spacing: 0.06em;
+			text-decoration: none;
+			transition:
+				border-color 0.2s ease,
+				background 0.2s ease;
+
+			&:hover,
+			&:focus-visible {
+				border-color: var(--color-primary);
+				background: rgb(255 255 255 / 0.6);
+			}
+
+			&:hover img {
+				transform: rotate(360deg);
+			}
+		}
+
+		img {
+			flex: none;
+			display: block;
+			width: 28px;
+			height: 28px;
+			transition: transform 0.5s ease-in-out;
+		}
+	}
+
+	.fine-print {
+		font-size: 0.95rem;
+		color: var(--color-tertiary-darkest);
+	}
+
 	.bottom-bar {
 		grid-area: footer-bottom-bar;
 		background: var(--color-tertiary-darker);
@@ -286,31 +395,18 @@
 		font-family: var(--font-permanent-marker);
 		line-height: 1em;
 		display: flex;
-		justify-content: end;
+		justify-content: space-between;
 		align-items: center;
+		gap: 1rem;
 		padding-inline: 2rem;
 		height: var(--top-bar-height);
 		box-shadow: var(--box-shadow-elev-1);
 	}
 
-	.icons {
-		display: flex;
-		justify-content: space-evenly;
-		padding-block-end: 3rem;
-
-		a {
-			border: none;
-
-			img {
-				height: 50px;
-				width: 50px;
-				transition: all 0.5s ease-in-out;
-				transform-origin: center;
-
-				&:hover {
-					transform: scale(1.1) rotate(360deg);
-				}
-			}
+	@media (prefers-reduced-motion: reduce) {
+		.icons img,
+		.icons a {
+			transition: none;
 		}
 	}
 </style>
