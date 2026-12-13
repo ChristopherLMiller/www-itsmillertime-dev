@@ -1,7 +1,8 @@
-import { PUBLIC_URL } from '$app/env/public';
 import type { RequestHandler } from '@sveltejs/kit';
 
-export const GET: RequestHandler = async function GET({ setHeaders }) {
+export const GET: RequestHandler = async function GET({ setHeaders, url }) {
+	// The request's origin, not PUBLIC_URL: that names the bare domain, which doesn't serve the site.
+	const PUBLIC_URL = url.origin;
 	const robotsTxt = `
   User-agent: *
   Disallow: /admin
