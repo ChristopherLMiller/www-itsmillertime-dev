@@ -102,4 +102,25 @@ describe('nowPlayingHub', () => {
 		first();
 		second();
 	});
+
+	it('sends an unchanged answer to a subscriber that rejoins after the replay went stale', async () => {
+		responses = [{ isPlaying: true, track: track('a') }];
+		const { subscribeNowPlaying } = await loadHub();
+		const first = subscribeNowPlaying(() => {});
+		await flush();
+		first();
+		await vi.advanceTimersByTimeAsync(60_000);
+
+		const rejoined = vi.fn();
+		const second = subscribeNowPlaying(rejoined);
+		expect(rejoined).not.toHaveBeenCalled();
+		await flush();
+		expect(rejoined).toHaveBeenCalledTimes(1);
+		expect(rejoined).toHaveBeenCalledWith(expect.objectContaining({ isPlaying: true }));
+
+		// Later unchanged polls stay quiet.
+		await vi.advanceTimersByTimeAsync(5_000);
+		expect(rejoined).toHaveBeenCalledTimes(1);
+		second();
+	});
 });
