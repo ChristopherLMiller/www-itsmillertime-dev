@@ -2,6 +2,11 @@
 	import { page } from '$app/state';
 	import pkg from '../../../../package.json';
 
+	const feeds = [
+		{ href: '/articles/rss.xml', label: 'Articles RSS' },
+		{ href: '/models/rss.xml', label: 'Models RSS' }
+	];
+
 	let submitting = $state(false);
 	let success = $state(false);
 	let error = $state<string | null>(null);
@@ -164,6 +169,24 @@
 							<span>YouTube</span>
 						</a>
 					</li>
+					{#each feeds as feed (feed.href)}
+						<li>
+							<a href={feed.href} type="application/rss+xml">
+								<svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true">
+									<rect width="24" height="24" rx="5" fill="#f26522" />
+									<circle cx="6.5" cy="17.5" r="2" fill="#fff" />
+									<path
+										d="M4.5 10.5a9 9 0 0 1 9 9M4.5 5a14.5 14.5 0 0 1 14.5 14.5"
+										fill="none"
+										stroke="#fff"
+										stroke-width="2.6"
+										stroke-linecap="round"
+									/>
+								</svg>
+								<span>{feed.label}</span>
+							</a>
+						</li>
+					{/each}
 				</ul>
 			</section>
 
@@ -369,12 +392,14 @@
 				background: rgb(255 255 255 / 0.6);
 			}
 
-			&:hover img {
+			&:hover img,
+			&:hover svg {
 				transform: rotate(360deg);
 			}
 		}
 
-		img {
+		img,
+		svg {
 			flex: none;
 			display: block;
 			width: 28px;
@@ -405,6 +430,7 @@
 
 	@media (prefers-reduced-motion: reduce) {
 		.icons img,
+		.icons svg,
 		.icons a {
 			transition: none;
 		}
