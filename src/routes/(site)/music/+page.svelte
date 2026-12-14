@@ -40,19 +40,22 @@
 
 	const nowPlaying = $derived(live ?? data.nowPlaying);
 	const isPlaying = $derived(Boolean(nowPlaying?.isPlaying && nowPlaying.track));
-	/** The live Music Assistant track, only while it is actually playing. */
-	const liveTrack = $derived(isPlaying ? (nowPlaying?.track ?? null) : null);
-	/** Paused, idle or offline: the last listen ListenBrainz recorded ("Last spun"). */
+	/** Paused in Music Assistant: the track is still loaded, though it may not be scrobbled yet. */
+	const isPaused = $derived(Boolean(nowPlaying?.state === 'paused' && nowPlaying.track));
+	/** The live Music Assistant track, while it is playing or paused. */
+	const liveTrack = $derived(isPlaying || isPaused ? (nowPlaying?.track ?? null) : null);
+	/** Idle or offline: the last listen ListenBrainz recorded ("Last spun"). */
 	const current = $derived<ListeningTrack | null>(
 		liveTrack ?? data.recent?.listens[0] ?? nowPlaying?.track ?? null
 	);
 	let clockMs = $state(Date.now());
 	const progress = $derived(trackProgress(liveTrack, isPlaying, clockMs));
+	/** Tuning-dial scale: a tick every 10% of the track. */
+	const DIAL_TICKS = [10, 20, 30, 40, 50, 60, 70, 80, 90];
 	const playbackNote = $derived.by(() => {
 		if (!liveTrack) return null;
 		const parts: string[] = [];
 		if (liveTrack.mediaType === 'radio' && liveTrack.station) parts.push(liveTrack.station);
-		if (nowPlaying?.player) parts.push(`on ${nowPlaying.player}`);
 		return parts.length ? parts.join(' · ') : null;
 	});
 
@@ -187,6 +190,27 @@
 	});
 </script>
 
+{#snippet clockTiles(text: string)}
+	<!-- Tilt by position only, so digits don't wobble as they tick. -->
+	<span class="tiles clock" aria-hidden="true">
+		{#each text.split(' ') as word, w (w)}
+			<span class="word">
+				{#each Array.from(word) as char, c (c)}
+					{@const i = w * 8 + c}
+					<span
+						class="tile"
+						style:--tilt={`${(((i * 5) % 9) - 4) * 0.18}deg`}
+						style:--nudge={`${(i % 3) - 1}px`}
+						style:--i={i}
+					>
+						{char}
+					</span>
+				{/each}
+			</span>
+		{/each}
+	</span>
+{/snippet}
+
 {#snippet letters(text: string)}
 	<span class="tiles" aria-hidden="true">
 		{#each tileWords(text) as word, w (w)}
@@ -245,7 +269,7 @@
 				{#key current ? `${current.artist}\u0000${current.name}` : ''}
 					<div class="letterboard">
 						{#if current}
-							{@const status = isPlaying ? 'Now spinning' : 'Last spun'}
+							{@const status = isPlaying ? 'Now spinning' : isPaused ? 'Paused' : 'Last spun'}
 							<p class="line status">
 								<span class="dot" class:playing={isPlaying} aria-hidden="true"></span>
 								<span class="sr-only">{status}</span>
@@ -265,6 +289,31 @@
 									{@render letters(current.album)}
 								</p>
 							{/if}
+							<!-- Bottom row of the board: elapsed and length in tiles, a tuning dial
+							     between them. Always there, so the board keeps its height; empty while
+							     paused, idle or on a stream with no length. -->
+							<div class="line showtime" class:inactive={!isPlaying || !progress}>
+								{@render clockTiles(progress ? formatClock(progress.elapsed) : '0:00')}
+								<!-- Tuning-dial face: a tick every 10%, and a needle sweeping across. -->
+								<div
+									class="dial"
+									role={progress ? 'progressbar' : undefined}
+									aria-hidden={progress ? undefined : 'true'}
+									aria-label={progress ? 'Track progress' : undefined}
+									aria-valuemin={progress ? 0 : undefined}
+									aria-valuemax={progress ? Math.round(progress.duration) : undefined}
+									aria-valuenow={progress ? Math.round(progress.elapsed) : undefined}
+									aria-valuetext={progress
+										? `${formatClock(progress.elapsed)} of ${formatClock(progress.duration)}`
+										: undefined}
+								>
+									{#each DIAL_TICKS as tick (tick)}
+										<span class="tick" style:left={`${tick}%`}></span>
+									{/each}
+									<span class="needle" style:left={`${(progress?.fraction ?? 0) * 100}%`}></span>
+								</div>
+								{@render clockTiles(progress ? formatClock(progress.duration) : '0:00')}
+							</div>
 						{:else}
 							<p class="line artist">
 								<span class="sr-only">Nothing on the turntable right now.</span>
@@ -273,28 +322,9 @@
 						{/if}
 					</div>
 				{/key}
-				{#if liveTrack && (progress || playbackNote)}
-					<div class="playback">
-						{#if progress}
-							<div
-								class="playback-bar"
-								role="progressbar"
-								aria-label="Track progress"
-								aria-valuemin={0}
-								aria-valuemax={Math.round(progress.duration)}
-								aria-valuenow={Math.round(progress.elapsed)}
-								aria-valuetext={`${formatClock(progress.elapsed)} of ${formatClock(progress.duration)}`}
-							>
-								<span class="playback-fill" style:width={`${progress.fraction * 100}%`}></span>
-							</div>
-							<span class="playback-time">
-								{formatClock(progress.elapsed)} / {formatClock(progress.duration)}
-							</span>
-						{/if}
-						{#if playbackNote}
-							<span class="playback-note">{playbackNote}</span>
-						{/if}
-					</div>
+				<!-- Radio: the station, under the board. -->
+				{#if playbackNote}
+					<p class="playback-note">{playbackNote}</p>
 				{/if}
 			</div>
 
@@ -662,43 +692,13 @@
 		min-width: 0;
 	}
 
-	.playback {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 0.35rem 0.75rem;
-		margin-top: 0.75rem;
+	.playback-note {
+		margin: 0.75rem 0 0;
 		font-family: var(--font-oswald);
 		font-size: 0.8rem;
 		letter-spacing: 0.08em;
 		text-transform: uppercase;
 		color: rgb(255 255 255 / 0.75);
-	}
-
-	.playback-bar {
-		flex: 1 1 100%;
-		height: 4px;
-		border-radius: 999px;
-		background: rgb(255 255 255 / 0.15);
-		overflow: hidden;
-	}
-
-	.playback-fill {
-		display: block;
-		height: 100%;
-		background: #f0b443;
-		box-shadow: 0 0 6px rgb(255 200 110 / 0.6);
-		transition: width 1s linear;
-	}
-
-	.playback-time {
-		font-variant-numeric: tabular-nums;
-	}
-
-	@media (prefers-reduced-motion: reduce) {
-		.playback-fill {
-			transition: none;
-		}
 	}
 
 	.sr-only {
@@ -858,6 +858,89 @@
 
 	.album .tile {
 		color: #3d3832;
+	}
+
+	/* ---------- Showtime row: elapsed / length in tiles ---------- */
+	.showtime {
+		font-size: clamp(1rem, 0.9rem + 0.4vw, 1.2rem);
+		gap: 0.6rem;
+	}
+
+	.clock .tile {
+		font-variant-numeric: tabular-nums;
+		color: #3d3832;
+	}
+
+	/* A radio tuning dial: backlit glass, printed scale, red needle. */
+	.dial {
+		position: relative;
+		flex: 1;
+		min-width: 4rem;
+		align-self: stretch;
+		margin: 0.1em 0;
+		border-radius: 2px;
+		background: linear-gradient(#fdf5d8, #f0dca2);
+		box-shadow:
+			inset 0 0 0 1px rgb(23 20 18 / 0.5),
+			inset 0 0 0.5em rgb(170 120 40 / 0.35);
+	}
+
+	/* The scale's baseline. */
+	.dial::before {
+		content: '';
+		position: absolute;
+		left: 0.3em;
+		right: 0.3em;
+		bottom: 0.18em;
+		height: 1px;
+		background: #3d3832;
+	}
+
+	/* A small tick at every 1%; the 10% ticks sit on top. */
+	.dial::after {
+		content: '';
+		position: absolute;
+		left: 0;
+		right: 0;
+		bottom: 0.18em;
+		height: 0.18em;
+		background: repeating-linear-gradient(
+			to right,
+			transparent 0 calc(1% - 1px),
+			rgb(61 56 50 / 0.7) calc(1% - 1px) 1%
+		);
+		pointer-events: none;
+	}
+
+	.tick {
+		position: absolute;
+		bottom: 0.18em;
+		width: 1.5px;
+		height: 0.4em;
+		background: #3d3832;
+		transform: translateX(-50%);
+	}
+
+	.needle {
+		position: absolute;
+		top: 0.06em;
+		bottom: 0.06em;
+		width: 2px;
+		background: #b3261e;
+		box-shadow: 0 0 3px rgb(179 38 30 / 0.55);
+		transform: translateX(-50%);
+		transition: left 1s linear;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.needle {
+			transition: none;
+		}
+	}
+
+	/* Paused, idle or a stream: the row stays, as an empty slot on the board. */
+	.showtime.inactive > * {
+		visibility: hidden;
 	}
 
 	.odometer {
