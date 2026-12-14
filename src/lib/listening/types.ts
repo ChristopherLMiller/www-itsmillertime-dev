@@ -1,4 +1,7 @@
-/** Shapes of the CMS's /api/listenbrainz/* endpoints (cms-itsmillertime-dev). */
+/**
+ * Shapes of the CMS's /api/listenbrainz/* endpoints (cms-itsmillertime-dev). Now playing comes
+ * from /api/music-assistant/* instead, mapped to `NowPlayingResponse` in musicAssistant.ts.
+ */
 
 export const STATS_RANGES = [
 	{ value: 'this_week', label: 'This week', previous: 'last week' },
@@ -24,9 +27,33 @@ export type ListeningTrack = {
 	image: string | null;
 };
 
+export type PlaybackState = 'playing' | 'paused' | 'idle' | 'unknown';
+
+/** Live track from Music Assistant (see musicAssistant.ts); the extra fields are optional for older payloads. */
+export type NowPlayingTrack = ListeningTrack & {
+	version?: string | null;
+	artists?: string[];
+	/** `track`, `radio`, `podcast_episode`, `audiobook`, … */
+	mediaType?: string;
+	/** Station name for radio. */
+	station?: string | null;
+	/** Seconds; null for live streams. */
+	duration?: number | null;
+	/** Seconds, as of `positionAt` (unix seconds). */
+	position?: number;
+	positionAt?: number;
+	/** Unix seconds when position 0 was reached; elapsed is `now - startedAt` while playing. */
+	startedAt?: number;
+	endsAt?: number | null;
+};
+
 export type NowPlayingResponse = {
 	isPlaying: boolean;
-	track: ListeningTrack | null;
+	/** Music Assistant's playback state; `paused` keeps the track but `isPlaying` is false. */
+	state?: PlaybackState;
+	/** Name of the Music Assistant player. */
+	player?: string | null;
+	track: NowPlayingTrack | null;
 };
 
 function isTrack(value: unknown): value is ListeningTrack {

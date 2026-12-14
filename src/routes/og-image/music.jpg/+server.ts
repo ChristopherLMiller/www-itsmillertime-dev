@@ -4,7 +4,11 @@ import satori from 'satori';
 import sharp from 'sharp';
 import { getPayloadApiBaseUrl } from '#lib/payload/api-base-url.server.ts';
 import {
-	isNowPlayingResponse,
+	MA_NOW_PLAYING_PATH,
+	fromMaSnapshot,
+	isMaSnapshot
+} from '#lib/listening/musicAssistant.ts';
+import {
 	type ListeningTrack,
 	type RecentListen,
 	type RecentResponse
@@ -54,7 +58,7 @@ function loadFonts(): Fonts {
 
 async function getJson(path: string): Promise<unknown> {
 	try {
-		const res = await fetch(`${getPayloadApiBaseUrl()}/listenbrainz/${path}`, {
+		const res = await fetch(`${getPayloadApiBaseUrl()}/${path}`, {
 			headers: { Accept: 'application/json' },
 			signal: AbortSignal.timeout(TIMEOUT_MS)
 		});
@@ -525,10 +529,10 @@ function cachedRender(key: string, render: () => Promise<Buffer>): Promise<Buffe
 export const GET: RequestHandler = async () => {
 	try {
 		const [nowBody, recentBody] = await Promise.all([
-			getJson('now-playing'),
-			getJson('recent?count=1')
+			getJson(MA_NOW_PLAYING_PATH.slice(1)),
+			getJson('listenbrainz/recent?count=1')
 		]);
-		const nowPlaying = isNowPlayingResponse(nowBody) ? nowBody : null;
+		const nowPlaying = isMaSnapshot(nowBody) ? fromMaSnapshot(nowBody) : null;
 		const recent = recentBody as RecentResponse | null;
 		const isPlaying = Boolean(nowPlaying?.isPlaying && nowPlaying.track);
 		// The latest listen carries listenedAt, which the "last spun" date needs.
