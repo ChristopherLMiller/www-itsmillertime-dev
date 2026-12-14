@@ -17,7 +17,7 @@ import type { RequestHandler } from './$types';
 
 /**
  * Share image for /music: the current (or last) track's sleeve and vinyl on a
- * dark film strip, billed on a concert ticket. The page links here with a
+ * dark marquee ringed with bulbs, billed on a concert ticket. The page links here with a
  * per-track `v` param so social sites fetch a new card when the track changes.
  * The route ends in .jpg so Cloudflare caches it like any other image.
  */
@@ -130,22 +130,67 @@ const h = (type: string, style: Record<string, unknown>, children?: unknown, ext
 const img = (src: string, style: Record<string, unknown>): El =>
 	h('img', style, undefined, { src, width: style.width, height: style.height });
 
-function sprockets(position: 'top' | 'bottom'): El {
-	return h(
-		'div',
-		{
+/** The marquee's lamp, as on /music (MarqueeLights.svelte). */
+function bulb(lit: boolean): El {
+	return h('div', {
+		width: 16,
+		height: 16,
+		borderRadius: 16,
+		background:
+			'radial-gradient(circle at 40% 35%, #fffdf2 0%, #ffe7a0 32%, #f0b443 68%, #a8701e 100%)',
+		border: '2px solid #15120f',
+		boxShadow: lit
+			? '0 0 8px 3px rgba(255,200,95,0.6), 0 0 22px 8px rgba(255,170,60,0.22)'
+			: 'none',
+		opacity: lit ? 1 : 0.42
+	});
+}
+
+/** Marquee bulbs round the edge, caught mid-chase (every third one dark), and the trim inside them. */
+function marqueeLights(): El[] {
+	const INSET = 12;
+	const row = (side: 'top' | 'bottom', offset: number) =>
+		h(
+			'div',
+			{
+				position: 'absolute',
+				left: INSET,
+				right: INSET,
+				[side]: INSET,
+				display: 'flex',
+				justifyContent: 'space-between'
+			},
+			Array.from({ length: 40 }, (_, i) => bulb((i + offset) % 3 !== 0))
+		);
+	const col = (side: 'left' | 'right', offset: number) =>
+		h(
+			'div',
+			{
+				position: 'absolute',
+				top: INSET + 34,
+				bottom: INSET + 34,
+				[side]: INSET,
+				display: 'flex',
+				flexDirection: 'column',
+				justifyContent: 'space-between'
+			},
+			Array.from({ length: 20 }, (_, i) => bulb((i + offset) % 3 !== 0))
+		);
+	return [
+		row('top', 0),
+		row('bottom', 1),
+		col('left', 2),
+		col('right', 0),
+		h('div', {
 			position: 'absolute',
-			left: 0,
-			right: 0,
-			[position]: 14,
-			display: 'flex',
-			justifyContent: 'space-between',
-			padding: '0 14px'
-		},
-		Array.from({ length: 48 }, () =>
-			h('div', { width: 11, height: 11, borderRadius: 3, background: '#3b3835' })
-		)
-	);
+			top: 44,
+			left: 44,
+			right: 44,
+			bottom: 44,
+			border: '1px solid rgba(240,180,67,0.28)',
+			borderRadius: 2
+		})
+	];
 }
 
 function record(cover: string | null): El {
@@ -377,7 +422,8 @@ function ticket(track: ListeningTrack | RecentListen | null, isPlaying: boolean,
 		'div',
 		{
 			position: 'absolute',
-			left: 612,
+			// Clear of the marquee bulbs on the right edge.
+			left: 582,
 			top: 95,
 			width: W,
 			height: H,
@@ -494,13 +540,7 @@ function card(
 	return h(
 		'div',
 		{ width: '100%', height: '100%', display: 'flex', position: 'relative', background: BAND },
-		[
-			sprockets('top'),
-			sprockets('bottom'),
-			record(cover),
-			sleeve(cover),
-			ticket(track, isPlaying, stats)
-		]
+		[...marqueeLights(), record(cover), sleeve(cover), ticket(track, isPlaying, stats)]
 	);
 }
 
