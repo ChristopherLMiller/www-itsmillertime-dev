@@ -1,5 +1,10 @@
 import { PUBLIC_PAYLOAD_URL } from '$app/env/public';
 import {
+	MA_NOW_PLAYING_PATH,
+	fromMaSnapshot,
+	isMaSnapshot
+} from '#lib/listening/musicAssistant.ts';
+import {
 	LISTENING_DEPENDENCY,
 	isStatsRange,
 	type NowPlayingResponse,
@@ -24,8 +29,9 @@ function shareMeta(
 	nowPlaying: NowPlayingResponse | null,
 	recent: RecentResponse | null
 ) {
-	const track = nowPlaying?.track ?? recent?.listens[0] ?? null;
 	const isPlaying = Boolean(nowPlaying?.isPlaying && nowPlaying.track);
+	const track =
+		(isPlaying ? nowPlaying?.track : null) ?? recent?.listens[0] ?? nowPlaying?.track ?? null;
 	const total =
 		typeof recent?.totalListens === 'number'
 			? `${new Intl.NumberFormat('en-US').format(recent.totalListens)} listens and counting.`
@@ -54,7 +60,7 @@ function shareMeta(
 }
 
 async function getJson<T>(fetchFn: typeof fetch, path: string): Promise<T | null> {
-	const url = `${PUBLIC_PAYLOAD_URL.replace(/\/$/, '')}/api/listenbrainz/${path}`;
+	const url = `${PUBLIC_PAYLOAD_URL.replace(/\/$/, '')}/api/${path}`;
 	try {
 		const res = await fetchFn(url, { headers: { Accept: 'application/json' } });
 		if (!res.ok) {
@@ -74,10 +80,18 @@ export const load: PageServerLoad = async ({ fetch, url, depends }) => {
 	const range: StatsRange = isStatsRange(param) ? param : 'this_month';
 
 	const [nowPlaying, recent, stats] = await Promise.all([
-		getJson<NowPlayingResponse>(fetch, 'now-playing'),
-		getJson<RecentResponse>(fetch, `recent?count=${RECENT_COUNT}`),
-		getJson<StatsResponse>(fetch, `stats?range=${range}`)
-	]);
+		// Live now playing comes from Music Assistant; history and stats from ListenBrainz.
+		getJson<unknown>(fetch, MA_NOW_PLAYING_PATH.slice(1)),
+		getJson<RecentResponse>(fetch, `listenbrainz/recent?count=${RECENT_COUNT}`),
+		getJson<StatsResponse>(fetch, `listenbrainz/stats?range=${range}`)
+	]).then(
+		([np, rest, st]) =>
+			[isMaSnapshot(np) ? fromMaSnapshot(np) : null, rest, st] as [
+				NowPlayingResponse | null,
+				RecentResponse | null,
+				StatsResponse | null
+			]
+	);
 
 	return {
 		range,

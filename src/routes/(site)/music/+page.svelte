@@ -7,6 +7,13 @@
 	import { formatCount, relativeTime } from '#lib/listening/format.ts';
 	import { hasRecentLiveNowPlaying, liveNowPlaying } from '#lib/listening/liveNowPlaying.svelte.ts';
 	import {
+		MA_NOW_PLAYING_PATH,
+		formatClock,
+		fromMaSnapshot,
+		isMaSnapshot,
+		trackProgress
+	} from '#lib/listening/musicAssistant.ts';
+	import {
 		LISTENING_DEPENDENCY,
 		STATS_RANGES,
 		type ListeningTrack,
@@ -17,7 +24,7 @@
 
 	const { data } = $props();
 
-	const NOW_PLAYING_URL = `${PUBLIC_PAYLOAD_API_ENDPOINT.replace(/\/$/, '')}/listenbrainz/now-playing`;
+	const NOW_PLAYING_URL = `${PUBLIC_PAYLOAD_API_ENDPOINT.replace(/\/$/, '')}${MA_NOW_PLAYING_PATH}`;
 	/** Fallback only: changes normally arrive live over /api/cms-events. */
 	const REFRESH_MS = 60_000;
 	/** Polaroid tilt by position, so the album wall looks hand-placed. */
@@ -32,10 +39,29 @@
 	let failedImages = $state<Record<string, true>>({});
 
 	const nowPlaying = $derived(live ?? data.nowPlaying);
-	const current = $derived<ListeningTrack | null>(
-		nowPlaying?.track ?? data.recent?.listens[0] ?? null
-	);
 	const isPlaying = $derived(Boolean(nowPlaying?.isPlaying && nowPlaying.track));
+	/** The live Music Assistant track, only while it is actually playing. */
+	const liveTrack = $derived(isPlaying ? (nowPlaying?.track ?? null) : null);
+	/** Paused, idle or offline: the last listen ListenBrainz recorded ("Last spun"). */
+	const current = $derived<ListeningTrack | null>(
+		liveTrack ?? data.recent?.listens[0] ?? nowPlaying?.track ?? null
+	);
+	let clockMs = $state(Date.now());
+	const progress = $derived(trackProgress(liveTrack, isPlaying, clockMs));
+	const playbackNote = $derived.by(() => {
+		if (!liveTrack) return null;
+		const parts: string[] = [];
+		if (liveTrack.mediaType === 'radio' && liveTrack.station) parts.push(liveTrack.station);
+		if (nowPlaying?.player) parts.push(`on ${nowPlaying.player}`);
+		return parts.length ? parts.join(' · ') : null;
+	});
+
+	$effect(() => {
+		if (!isPlaying) return;
+		clockMs = Date.now();
+		const id = setInterval(() => (clockMs = Date.now()), 1000);
+		return () => clearInterval(id);
+	});
 	const stats = $derived(data.stats);
 	const rangeInfo = $derived(STATS_RANGES.find((r) => r.value === data.range) ?? STATS_RANGES[1]);
 	const statsReady = $derived(Boolean(stats?.artists || stats?.albums || stats?.tracks));
@@ -118,7 +144,7 @@
 		lastTrackKey = key;
 	}
 
-	// Live pushes from the site server's poller (see nowPlayingHub.server.ts).
+	// Live pushes from Music Assistant, relayed by the site server (see nowPlayingHub.server.ts).
 	$effect(() => {
 		const pushed = liveNowPlaying.value;
 		if (liveNowPlaying.receivedAt && pushed) apply(pushed);
@@ -132,7 +158,10 @@
 				cache: 'no-store'
 			});
 			if (!res.ok || liveNowPlaying.receivedAt > startedAt) return;
-			apply((await res.json()) as NowPlayingResponse);
+			const body: unknown = await res.json();
+			if (isMaSnapshot(body) && liveNowPlaying.receivedAt <= startedAt) {
+				apply(fromMaSnapshot(body));
+			}
 		} catch {
 			void 0;
 		}
@@ -244,6 +273,29 @@
 						{/if}
 					</div>
 				{/key}
+				{#if liveTrack && (progress || playbackNote)}
+					<div class="playback">
+						{#if progress}
+							<div
+								class="playback-bar"
+								role="progressbar"
+								aria-label="Track progress"
+								aria-valuemin={0}
+								aria-valuemax={Math.round(progress.duration)}
+								aria-valuenow={Math.round(progress.elapsed)}
+								aria-valuetext={`${formatClock(progress.elapsed)} of ${formatClock(progress.duration)}`}
+							>
+								<span class="playback-fill" style:width={`${progress.fraction * 100}%`}></span>
+							</div>
+							<span class="playback-time">
+								{formatClock(progress.elapsed)} / {formatClock(progress.duration)}
+							</span>
+						{/if}
+						{#if playbackNote}
+							<span class="playback-note">{playbackNote}</span>
+						{/if}
+					</div>
+				{/if}
 			</div>
 
 			{#if data.recent?.totalListens != null}
@@ -608,6 +660,45 @@
 
 	.hero-text {
 		min-width: 0;
+	}
+
+	.playback {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.35rem 0.75rem;
+		margin-top: 0.75rem;
+		font-family: var(--font-oswald);
+		font-size: 0.8rem;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: rgb(255 255 255 / 0.75);
+	}
+
+	.playback-bar {
+		flex: 1 1 100%;
+		height: 4px;
+		border-radius: 999px;
+		background: rgb(255 255 255 / 0.15);
+		overflow: hidden;
+	}
+
+	.playback-fill {
+		display: block;
+		height: 100%;
+		background: #f0b443;
+		box-shadow: 0 0 6px rgb(255 200 110 / 0.6);
+		transition: width 1s linear;
+	}
+
+	.playback-time {
+		font-variant-numeric: tabular-nums;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.playback-fill {
+			transition: none;
+		}
 	}
 
 	.sr-only {
