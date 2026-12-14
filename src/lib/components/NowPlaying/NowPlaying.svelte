@@ -5,6 +5,7 @@
 	import {
 		MA_NOW_PLAYING_PATH,
 		fromMaSnapshot,
+		formatClock,
 		isMaSnapshot,
 		trackProgress
 	} from '#lib/listening/musicAssistant.ts';
@@ -36,7 +37,8 @@
 	const DRAG_THRESHOLD = 4;
 
 	let isPlaying = $state(false);
-	/** Ticks once a second while playing, for the progress bar. */
+	let isPaused = $state(false);
+	/** Ticks once a second while playing, for the elapsed time. */
 	let nowMs = $state(Date.now());
 	let track = $state<NowPlayingTrack | null>(null);
 	let widgetEl = $state<HTMLDivElement | null>(null);
@@ -59,7 +61,7 @@
 	const onMusicPage = $derived(page.url.pathname.startsWith(MUSIC_PATH));
 	const hasTrack = $derived(Boolean(track) && (isPlaying || showWhenIdle) && !onMusicPage);
 	const shouldShow = $derived(hasTrack && !dismissed);
-	const statusText = $derived(isPlaying ? 'Now playing' : idleLabel);
+	const statusText = $derived(isPlaying ? 'Now playing' : isPaused ? 'Paused' : idleLabel);
 	const image = $derived(track?.image && track.image !== failedImage ? track.image : null);
 	const progress = $derived(trackProgress(track, isPlaying, nowMs));
 
@@ -171,6 +173,7 @@
 		const live = liveNowPlaying.value;
 		if (!liveNowPlaying.receivedAt || !live) return;
 		isPlaying = live.isPlaying;
+		isPaused = live.state === 'paused';
 		track = live.track;
 	});
 
@@ -194,11 +197,13 @@
 			// A live push that landed meanwhile is newer than this answer.
 			if (liveNowPlaying.receivedAt > startedAt) return;
 			isPlaying = data.isPlaying;
+			isPaused = data.state === 'paused';
 			track = data.track;
 		} catch {
 			if (liveNowPlaying.receivedAt > startedAt || hasRecentLiveNowPlaying(refreshIntervalMs))
 				return;
 			isPlaying = false;
+			isPaused = false;
 			track = null;
 		}
 	}
@@ -309,6 +314,12 @@
 			<span class="status">
 				<span class="dot {isPlaying ? 'playing' : ''}" aria-hidden="true"></span>
 				{statusText}
+				{#if progress}
+					<!-- On the status line, so it takes no extra room; ticks every second, so not announced. -->
+					<span class="time" aria-hidden="true">
+						{formatClock(progress.elapsed)} / {formatClock(progress.duration)}
+					</span>
+				{/if}
 			</span>
 			<span class="track" class:scrollable={trackOverflows} bind:this={trackEl}>
 				<span class="marquee-inner">{track?.name}</span>
@@ -322,11 +333,6 @@
 				</span>
 			{/if}
 		</a>
-		{#if progress}
-			<span class="progress" aria-hidden="true">
-				<span class="progress-fill" style:width={`${progress.fraction * 100}%`}></span>
-			</span>
-		{/if}
 	</div>
 {:else if hasTrack}
 	<button
@@ -520,7 +526,7 @@
 	}
 
 	.status {
-		display: inline-flex;
+		display: flex;
 		align-items: center;
 		gap: 0.3rem;
 		font-size: 0.65rem;
@@ -574,23 +580,16 @@
 		display: inline-block;
 	}
 
-	.progress {
-		position: absolute;
-		left: 6px;
-		right: 6px;
-		bottom: 2px;
-		height: 2px;
-		border-radius: 999px;
-		background: var(--color-white-darker);
-		overflow: hidden;
-		pointer-events: none;
-	}
-
-	.progress-fill {
-		display: block;
-		height: 100%;
-		background: var(--color-secondary);
-		transition: width 1s linear;
+	.time {
+		margin-left: auto;
+		/* Clear of the close button on the corner. */
+		margin-right: 0.5rem;
+		font-size: 0.8rem;
+		/* Fits within the status line's own height, so the card doesn't grow when it appears. */
+		line-height: 1;
+		letter-spacing: 0.05em;
+		font-variant-numeric: tabular-nums;
+		white-space: nowrap;
 	}
 
 	.scrollable .marquee-inner {
@@ -642,10 +641,6 @@
 
 		.dot.playing {
 			animation: none;
-		}
-
-		.progress-fill {
-			transition: none;
 		}
 
 		.now-playing-widget:hover .scrollable .marquee-inner {
