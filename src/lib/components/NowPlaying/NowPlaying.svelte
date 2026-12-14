@@ -2,22 +2,16 @@
 	import { PUBLIC_PAYLOAD_API_ENDPOINT } from '$app/env/public';
 	import { page } from '$app/state';
 	import { hasRecentLiveNowPlaying, liveNowPlaying } from '#lib/listening/liveNowPlaying.svelte.ts';
+	import {
+		MA_NOW_PLAYING_PATH,
+		fromMaSnapshot,
+		isMaSnapshot,
+		trackProgress
+	} from '#lib/listening/musicAssistant.ts';
+	import type { NowPlayingTrack } from '#lib/listening/types.ts';
 	import { onMount, tick } from 'svelte';
 
-	const nowPlayingUrl = `${PUBLIC_PAYLOAD_API_ENDPOINT.replace(/\/$/, '')}/listenbrainz/now-playing`;
-
-	type NowPlayingTrack = {
-		name: string;
-		artist: string;
-		album: string | null;
-		url: string;
-		image: string | null;
-	};
-
-	type NowPlayingResponse = {
-		isPlaying: boolean;
-		track: NowPlayingTrack | null;
-	};
+	const nowPlayingUrl = `${PUBLIC_PAYLOAD_API_ENDPOINT.replace(/\/$/, '')}${MA_NOW_PLAYING_PATH}`;
 
 	type NowPlayingWidgetProps = {
 		refreshIntervalMs?: number;
@@ -42,6 +36,8 @@
 	const DRAG_THRESHOLD = 4;
 
 	let isPlaying = $state(false);
+	/** Ticks once a second while playing, for the progress bar. */
+	let nowMs = $state(Date.now());
 	let track = $state<NowPlayingTrack | null>(null);
 	let widgetEl = $state<HTMLDivElement | null>(null);
 	let isDragging = $state(false);
@@ -65,6 +61,14 @@
 	const shouldShow = $derived(hasTrack && !dismissed);
 	const statusText = $derived(isPlaying ? 'Now playing' : idleLabel);
 	const image = $derived(track?.image && track.image !== failedImage ? track.image : null);
+	const progress = $derived(trackProgress(track, isPlaying, nowMs));
+
+	$effect(() => {
+		if (!isPlaying || !shouldShow) return;
+		nowMs = Date.now();
+		const id = setInterval(() => (nowMs = Date.now()), 1000);
+		return () => clearInterval(id);
+	});
 
 	function checkOverflow(el: HTMLSpanElement | null): boolean {
 		if (!el) return false;
@@ -162,7 +166,7 @@
 		}
 	}
 
-	// Live pushes from the site server's poller (see nowPlayingHub.server.ts).
+	// Live pushes from Music Assistant, relayed by the site server (see nowPlayingHub.server.ts).
 	$effect(() => {
 		const live = liveNowPlaying.value;
 		if (!liveNowPlaying.receivedAt || !live) return;
@@ -184,11 +188,13 @@
 				throw new Error('Failed to load now playing');
 			}
 
-			const data: NowPlayingResponse = await response.json();
+			const body: unknown = await response.json();
+			if (!isMaSnapshot(body)) throw new Error('Unexpected now playing response');
+			const data = fromMaSnapshot(body);
 			// A live push that landed meanwhile is newer than this answer.
 			if (liveNowPlaying.receivedAt > startedAt) return;
-			isPlaying = Boolean(data?.isPlaying);
-			track = data?.track ?? null;
+			isPlaying = data.isPlaying;
+			track = data.track;
 		} catch {
 			if (liveNowPlaying.receivedAt > startedAt || hasRecentLiveNowPlaying(refreshIntervalMs))
 				return;
@@ -316,6 +322,11 @@
 				</span>
 			{/if}
 		</a>
+		{#if progress}
+			<span class="progress" aria-hidden="true">
+				<span class="progress-fill" style:width={`${progress.fraction * 100}%`}></span>
+			</span>
+		{/if}
 	</div>
 {:else if hasTrack}
 	<button
@@ -563,6 +574,25 @@
 		display: inline-block;
 	}
 
+	.progress {
+		position: absolute;
+		left: 6px;
+		right: 6px;
+		bottom: 2px;
+		height: 2px;
+		border-radius: 999px;
+		background: var(--color-white-darker);
+		overflow: hidden;
+		pointer-events: none;
+	}
+
+	.progress-fill {
+		display: block;
+		height: 100%;
+		background: var(--color-secondary);
+		transition: width 1s linear;
+	}
+
 	.scrollable .marquee-inner {
 		padding-right: 2.5rem;
 	}
@@ -612,6 +642,10 @@
 
 		.dot.playing {
 			animation: none;
+		}
+
+		.progress-fill {
+			transition: none;
 		}
 
 		.now-playing-widget:hover .scrollable .marquee-inner {
