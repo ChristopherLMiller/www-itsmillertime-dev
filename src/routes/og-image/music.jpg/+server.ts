@@ -13,6 +13,7 @@ import {
 	type RecentListen,
 	type RecentResponse
 } from '#lib/listening/types.ts';
+import { createRenderCache } from '#lib/utils/renderCache.ts';
 import type { RequestHandler } from './$types';
 
 /**
@@ -544,27 +545,7 @@ function card(
 	);
 }
 
-/**
- * Finished cards by what they show, so crawlers re-fetching the same card
- * (Discord, Slack and others each fetch separately) skip the cover download
- * and render. In-flight renders are shared too.
- */
-const MAX_CACHED = 20;
-const rendered = new Map<string, Promise<Buffer>>();
-
-function cachedRender(key: string, render: () => Promise<Buffer>): Promise<Buffer> {
-	const hit = rendered.get(key);
-	if (hit) return hit;
-	const pending = render();
-	rendered.set(key, pending);
-	// A failed render must not stick.
-	pending.catch(() => rendered.delete(key));
-	if (rendered.size > MAX_CACHED) {
-		const oldest = rendered.keys().next().value;
-		if (oldest !== undefined) rendered.delete(oldest);
-	}
-	return pending;
-}
+const cards = createRenderCache(20);
 
 export const GET: RequestHandler = async () => {
 	try {
@@ -592,7 +573,7 @@ export const GET: RequestHandler = async () => {
 
 		const day = new Date().toLocaleDateString('en-US', { timeZone: TIME_ZONE });
 		const key = [isPlaying, track?.artist, track?.name, track?.image, stats.total, day].join('|');
-		const jpeg = await cachedRender(key, async () => {
+		const jpeg = await cards.get(key, async () => {
 			const cover = await coverDataUri(track?.image ?? null);
 			const svg = await satori(
 				card(track, isPlaying, cover, stats) as Parameters<typeof satori>[0],

@@ -8,6 +8,7 @@
 		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 		%sveltekit.head%
 		<script
+			nonce="%sveltekit.nonce%"
 			defer
 			data-domain="itsmillertime.dev"
 			src="https://frosty-lake.itsmillertime.dev/js/script.js"
@@ -19,7 +20,7 @@
 			client bundles, so SSR painted the correct blog list and then stale JS hydrated
 			over it. This runs before the SvelteKit body mount and clears that once.
 		-->
-		<script>
+		<script nonce="%sveltekit.nonce%">
 			(function () {
 				try {
 					var flag = 'itsmillertime-sw-reset-v5-articles-ssr-only';

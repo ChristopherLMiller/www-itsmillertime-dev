@@ -25,8 +25,27 @@ export default defineConfig({
 			// multipart POSTs are not rejected by adapter-node before they reach routes (default 512K).
 			// Web Share Target POSTs use multipart/form-data and often omit or mismatch `Origin`; SvelteKit
 			// would otherwise return 403 "Cross-site POST form submissions are forbidden" in production.
-			// `['*']` disables origin checks for form-like POSTs (see kit.csrf in SvelteKit docs).
-			csrf: { trustedOrigins: ['*'] }
+			// `['*']` turns that check off; `requestGuards.server.ts` does it instead, for every route
+			// except the share target.
+			csrf: { trustedOrigins: ['*'] },
+
+			// Scripts need the page's nonce, or to be loaded by a script that has it (Disqus, YouTube).
+			// The other security headers are in `headers.server.ts`.
+			csp: {
+				mode: 'nonce',
+				directives: {
+					'script-src': [
+						'strict-dynamic',
+						// Svelte's server-rendered `onload="this.__e=event"`, and no other inline handler.
+						'unsafe-hashes',
+						'sha256-7dQwUgLau1NFCCGjfn9FsYptB6ZtWxJin6VohGIu20I='
+					],
+					'worker-src': ['self', 'blob:'],
+					'object-src': ['none'],
+					'base-uri': ['self'],
+					'frame-ancestors': ['self']
+				}
+			}
 		})
 	],
 	define: { PKG: pkg },
