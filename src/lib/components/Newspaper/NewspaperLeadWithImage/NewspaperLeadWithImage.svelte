@@ -274,6 +274,8 @@
 		column-count: 1;
 		column-gap: var(--newspaper-multicol-gap);
 		text-align: justify;
+		hyphens: auto;
+		hyphenate-limit-chars: 7 3 3;
 	}
 
 	@media (min-width: 768px) {
@@ -316,6 +318,8 @@
 		padding: 0;
 		line-height: inherit;
 		text-align: justify;
+		hyphens: auto;
+		hyphenate-limit-chars: 7 3 3;
 	}
 
 	.main-headline-body-column-flow :global(p + p) {

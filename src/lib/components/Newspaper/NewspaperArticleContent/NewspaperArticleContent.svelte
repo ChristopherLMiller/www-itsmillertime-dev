@@ -56,6 +56,28 @@
 	);
 	const featured = $derived(featuredMedia(article));
 
+	let bodyEl: HTMLElement | undefined = $state();
+	let endEl: HTMLElement | undefined = $state();
+
+	/**
+	 * Wrapped columns reserve a full row even when the last one holds a few lines. Pull what follows
+	 * up to where the text really ends.
+	 */
+	$effect(() => {
+		const body = bodyEl;
+		const end = endEl;
+		if (!body || !end || !CSS.supports('column-wrap', 'wrap')) return;
+		const trim = () => {
+			const unused = body.getBoundingClientRect().bottom - end.getBoundingClientRect().bottom;
+			body.style.marginBlockEnd = `${-Math.max(0, unused)}px`;
+		};
+		const observer = new ResizeObserver(trim);
+		observer.observe(body);
+		// Text can reflow without changing the number of rows.
+		for (const child of body.children) observer.observe(child);
+		return () => observer.disconnect();
+	});
+
 	function tagLabel(tag: number | PostsTag): string {
 		if (typeof tag === 'object' && tag?.title) return tag.title;
 		return String(tag);
@@ -82,7 +104,7 @@
 		<hr class="article-rule" />
 	{/if}
 
-	<article class="article-body post contents">
+	<article class="article-body post contents" bind:this={bodyEl}>
 		<h1
 			class="article-title"
 			style:view-transition-name={article.slug ? `article-headline-${article.slug}` : undefined}
@@ -179,12 +201,14 @@
 			</aside>
 		{/if}
 
-		{#if footer}
-			<div class="article-footer">
-				{@render footer()}
-			</div>
-		{/if}
+		<div class="article-end" bind:this={endEl}></div>
 	</article>
+
+	{#if footer}
+		<div class="article-footer">
+			{@render footer()}
+		</div>
+	{/if}
 </div>
 
 <style lang="postcss">
@@ -321,6 +345,8 @@
 		line-height: 1.42;
 		color: #333;
 		text-align: justify;
+		hyphens: auto;
+		hyphenate-limit-chars: 7 3 3;
 		padding-bottom: 1.5rem;
 		margin-bottom: 0.5rem;
 		margin-top: 0.35rem;
@@ -334,6 +360,50 @@
 		}
 	}
 
+	/* Read down one column and on to the next without scrolling back up: the columns are cut into
+	   rows that fit between the sticky nav and the bottom of the window. */
+	@supports (column-wrap: wrap) {
+		@media (min-width: 768px) {
+			.article-body {
+				--column-row-height: max(26rem, 100dvh - var(--top-bar-offset) - 7rem);
+
+				column-height: var(--column-row-height);
+				column-wrap: wrap;
+				row-gap: 2.5rem;
+				padding-bottom: 0;
+				border-bottom: none;
+			}
+
+			.article-end {
+				column-span: all;
+				padding-top: 1.5rem;
+				border-bottom: 1px solid #ccc;
+			}
+
+			/* Columns can't split an image, so a tall one would leave a gap at the foot of a column.
+			   At half a row, text fits around it. */
+			.article-lexical :global(.image-container) {
+				width: min(100%, var(--column-row-height) * 0.5 * (var(--image-aspect)));
+				margin-inline: auto;
+			}
+		}
+	}
+
+	/* Drop cap on the opening paragraph. */
+	@supports (initial-letter: 3) or (-webkit-initial-letter: 3) {
+		.article-lexical :global(> div > p:first-child) {
+			text-indent: 0;
+		}
+
+		.article-lexical :global(> div > p:first-child::first-letter) {
+			-webkit-initial-letter: 3;
+			initial-letter: 3;
+			margin-inline-end: 0.4rem;
+			font-weight: 700;
+			color: #1a1a1a;
+		}
+	}
+
 	.article-lexical :global(p) {
 		margin: 0 0 0.85rem;
 	}
@@ -344,6 +414,7 @@
 	.article-lexical :global(h4) {
 		font-family: 'Times New Roman', Times, serif;
 		color: #1a1a1a;
+		text-align: start;
 		break-after: avoid;
 	}
 
@@ -407,7 +478,7 @@
 	}
 
 	.article-footer {
-		break-inside: avoid;
+		position: relative;
 		margin-top: 0.85rem;
 		text-align: start;
 		font-family: 'Times New Roman', Times, serif;

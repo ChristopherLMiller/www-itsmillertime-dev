@@ -29,6 +29,7 @@
 		position: sticky;
 		top: var(--top-bar-offset);
 		z-index: 999;
+		container-type: scroll-state;
 	}
 
 	.nav-contents {
@@ -40,6 +41,7 @@
 		box-shadow:
 			14px -14px 0px var(--color-primary),
 			var(--box-shadow-elev-1);
+		transition: box-shadow 200ms ease;
 		flex-wrap: wrap;
 		margin-inline: auto;
 		height: min-content;
@@ -50,6 +52,15 @@
 			flex-wrap: nowrap;
 			/* One row: 30px icon + 0.5rem padding top/bottom */
 			min-height: calc(30px + 1rem);
+		}
+	}
+
+	/* Stuck to the top bar: tuck the red slab away and lift the bar off the page. */
+	@container scroll-state(stuck: top) {
+		.nav-contents {
+			box-shadow:
+				0 0 0 var(--color-primary),
+				0 6px 18px rgb(0 0 0 / 0.55);
 		}
 	}
 </style>

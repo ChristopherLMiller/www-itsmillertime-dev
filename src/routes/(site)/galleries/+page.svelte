@@ -360,7 +360,7 @@
 			<label for="per-page-select">Show</label>
 			<select
 				id="per-page-select"
-				class="per-page-select"
+				class="per-page-select themed-select"
 				bind:value={selectedPerPage}
 				onchange={handlePerPageChange}
 			>
@@ -479,18 +479,6 @@
 		}
 	}
 
-	@supports (grid-template-rows: masonry) and (not (display: grid-lanes)) {
-		.galleries-grid {
-			grid-template-rows: masonry;
-		}
-	}
-
-	@supports (display: masonry) and (not (display: grid-lanes)) {
-		.galleries-grid {
-			display: masonry;
-		}
-	}
-
 	@supports (display: grid-lanes) {
 		.galleries-grid {
 			display: grid-lanes;
@@ -570,7 +558,6 @@
 		background-color: var(--color-white-lightest);
 		color: var(--color-primary);
 		cursor: pointer;
-		appearance: none;
 		background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23333' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
 		background-repeat: no-repeat;
 		background-position: right 0.5rem center;

@@ -122,6 +122,7 @@
 		navStore.close();
 	}
 
+	/** For browsers without `closedby`. */
 	function handleDialogClick(event: MouseEvent) {
 		if (event.target === menuDialog) {
 			navStore.close();
@@ -162,6 +163,7 @@
 			<dialog
 				bind:this={menuDialog}
 				class="menu-dialog"
+				closedby="any"
 				aria-labelledby="menu-dialog-title"
 				onclick={handleDialogClick}
 				onclose={handleDialogClose}
@@ -372,19 +374,49 @@
 		width: auto;
 		height: auto;
 		max-width: min(calc(100vw - 2rem), 26rem);
-		max-height: calc(100vh - 2rem);
+		max-height: calc(100dvh - 2rem);
 		overscroll-behavior: contain;
+		opacity: 0;
+		translate: 0 -6px;
+		transition:
+			opacity 180ms ease,
+			translate 180ms ease,
+			overlay 180ms allow-discrete,
+			display 180ms allow-discrete;
+	}
+
+	.menu-dialog[open] {
+		opacity: 1;
+		translate: 0 0;
+
+		@starting-style {
+			opacity: 0;
+			translate: 0 -6px;
+		}
 	}
 
 	.menu-dialog::backdrop {
 		background: rgba(0, 0, 0, 0.65);
 		overscroll-behavior: none;
 		touch-action: none;
+		opacity: 0;
+		transition:
+			opacity 180ms ease,
+			overlay 180ms allow-discrete,
+			display 180ms allow-discrete;
+	}
+
+	.menu-dialog[open]::backdrop {
+		opacity: 1;
+
+		@starting-style {
+			opacity: 0;
+		}
 	}
 
 	.menu-dialog__panel {
 		width: min(26rem, calc(100vw - 2rem));
-		max-height: calc(100vh - 2rem);
+		max-height: calc(100dvh - 2rem);
 		overflow-y: auto;
 		overscroll-behavior: contain;
 		touch-action: pan-y;
@@ -395,7 +427,6 @@
 		font-family: var(--font-oswald);
 		font-size: var(--fs-base);
 		box-shadow: none;
-		animation: menu-panel-in 180ms ease;
 
 		@media screen and (min-width: 768px) {
 			box-shadow: var(--box-shadow-elev-1);
@@ -563,24 +594,14 @@
 		}
 	}
 
-	@keyframes menu-panel-in {
-		from {
-			opacity: 0;
-			transform: translateY(-4px);
-		}
-		to {
-			opacity: 1;
-			transform: translateY(0);
-		}
-	}
-
 	@media (prefers-reduced-motion: reduce) {
 		.menu-tab:hover {
 			transform: none;
 		}
 
-		.menu-dialog__panel {
-			animation: none;
+		.menu-dialog,
+		.menu-dialog::backdrop {
+			transition: none;
 		}
 	}
 </style>
