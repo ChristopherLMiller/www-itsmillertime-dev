@@ -1,7 +1,8 @@
 import { PAYLOAD_WEBHOOK_API_KEY } from '$app/env/private';
 import { invalidateLayoutServerCache } from '#lib/cache/layoutCache.server.ts';
+import { clearPublicCache, setPublicCacheLive } from '#lib/cache/publicCache.server.ts';
 import { shouldBustLayoutServerCache } from '#lib/cms-events/queryKeysForEvent.ts';
-import { toPublicCmsEvent } from '#lib/cms-events/toPublicEvent.ts';
+import { isWebhookPayload, toPublicCmsEvent } from '#lib/cms-events/toPublicEvent.ts';
 import type { CmsContentEvent } from '#lib/cms-events/types.ts';
 import { getPayloadApiBaseUrl } from '#lib/payload/api-base-url.server.ts';
 
@@ -53,6 +54,8 @@ async function consumeSse(response: Response, signal: AbortSignal): Promise<void
 				if (!raw) continue;
 				try {
 					const parsed: unknown = JSON.parse(raw);
+					// Includes events that are not passed on to browsers, such as unpublishing.
+					if (isWebhookPayload(parsed) && parsed.action !== 'read') clearPublicCache();
 					const event = toPublicCmsEvent(parsed);
 					if (event) dispatch(event);
 				} catch {
@@ -89,6 +92,7 @@ async function connectLoop(): Promise<void> {
 				console.error(`[cms-events] CMS stream failed (${response.status}) ${streamUrl()}`);
 			} else {
 				delayMs = 1000;
+				setPublicCacheLive(true);
 				await consumeSse(response, abort.signal);
 			}
 		} catch (error) {
@@ -96,6 +100,7 @@ async function connectLoop(): Promise<void> {
 			console.error('[cms-events] CMS stream error', error);
 		}
 
+		setPublicCacheLive(false);
 		if (abort.signal.aborted) return;
 		await new Promise((resolve) => setTimeout(resolve, delayMs));
 		delayMs = Math.min(maxDelayMs, delayMs * 2);

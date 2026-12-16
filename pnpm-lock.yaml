@@ -11,6 +11,27 @@ importers:
 
   .:
     dependencies:
+      '@fontsource/crimson-text':
+        specifier: ^5.3.1
+        version: 5.3.1
+      '@fontsource/delius':
+        specifier: ^5.3.1
+        version: 5.3.1
+      '@fontsource/oswald':
+        specifier: ^5.3.1
+        version: 5.3.1
+      '@fontsource/permanent-marker':
+        specifier: ^5.3.1
+        version: 5.3.1
+      '@fontsource/roboto':
+        specifier: ^5.3.1
+        version: 5.3.1
+      '@fontsource/source-code-pro':
+        specifier: ^5.3.2
+        version: 5.3.2
+      '@fontsource/special-elite':
+        specifier: ^5.3.1
+        version: 5.3.1
       '@js-temporal/polyfill':
         specifier: ^0.5.1
         version: 0.5.1
@@ -548,6 +569,27 @@ packages:
   '@eslint/plugin-kit@0.7.3':
     resolution: {integrity: sha512-IkO+/KEUvwbVpiURZg+P7zF74z5Jxe0UgJxVni+RtoHQ6IZieXaO02kmadomap/q+l6bc/jdPGGqTjhuZnuz1Q==}
     engines: {node: ^20.19.0 || ^22.13.0 || >=24}
+
+  '@fontsource/crimson-text@5.3.1':
+    resolution: {integrity: sha512-lmXEP7OUFimlNlNfXdlc0Q1BZB2a6+uaosjAH6lolLo+JatT3QpN4K0qARplX6JD+B2FeIM2w8lqhetcNDHn9Q==}
+
+  '@fontsource/delius@5.3.1':
+    resolution: {integrity: sha512-Jy8HhE3ewws1RNAyu/QfrOqks8UXNI3RDWyN9SWG35vDsfULqxDMI8yrBlC5IsQpXD1FwhOF3TE44mCTRihJLw==}
+
+  '@fontsource/oswald@5.3.1':
+    resolution: {integrity: sha512-O361rZh0GFNCui7R9o8i2meojQS0u5INNqZdSk5hQ0lRRmoz5Ua4Q8qu2Bl2F97R7rz7oupTsQPeUW4rEwFPSw==}
+
+  '@fontsource/permanent-marker@5.3.1':
+    resolution: {integrity: sha512-SFmKIu0K0K5kV1nXKgkQy/xvWv9bxaTu4+Dtylo9tbE0PQZYgyR2L1Q5au0jX8oou+YK81hpwILA9z7/fgSy5w==}
+
+  '@fontsource/roboto@5.3.1':
+    resolution: {integrity: sha512-tkzW42hwQnrcWdr3yjZldgTslD3z9l8z93BE478r/hAWTDKoq4fZR6tgAaGVheYH8j+M/ffa8R8iaDPsau2fyw==}
+
+  '@fontsource/source-code-pro@5.3.2':
+    resolution: {integrity: sha512-pQX3lBJMQ+GXkMUy3zuRX5y4TUdeugcSqK6zsAJ3uEP2n54MArqx/S9f1y5JEzmfrm7kZWUQpQrfVWAoxr6ksA==}
+
+  '@fontsource/special-elite@5.3.1':
+    resolution: {integrity: sha512-FhXVJhNc+h6NCekbrLItM74x7maX1qg0PxCYVjJ9E20a5O6qqXJcH9BMvzoZlt3Cha9+y0Yio7rTsGerK5eTQA==}
 
   '@humanfs/core@0.19.2':
     resolution: {integrity: sha512-UhXNm+CFMWcbChXywFwkmhqjs3PRCmcSa/hfBgLIb7oQ5HNb1wS0icWsGtSAUNgefHeI+eBrA8I1fxmbHsGdvA==}
@@ -4049,6 +4091,20 @@ snapshots:
     dependencies:
       '@eslint/core': 1.2.1
       levn: 0.4.1
+
+  '@fontsource/crimson-text@5.3.1': {}
+
+  '@fontsource/delius@5.3.1': {}
+
+  '@fontsource/oswald@5.3.1': {}
+
+  '@fontsource/permanent-marker@5.3.1': {}
+
+  '@fontsource/roboto@5.3.1': {}
+
+  '@fontsource/source-code-pro@5.3.2': {}
+
+  '@fontsource/special-elite@5.3.1': {}
 
   '@humanfs/core@0.19.2':
     dependencies:

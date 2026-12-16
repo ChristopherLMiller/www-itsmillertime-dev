@@ -1,15 +1,23 @@
 import {
 	normalizeGalleriesQuery,
 	type GalleriesListCacheData,
+	type GalleriesListQuery,
 	type GalleriesListPagination,
 	type GalleryAlbumCacheData,
 	type GalleryAlbumImageDoc,
 	type GalleryAlbumPageDoc
 } from '#lib/cache/galleryCache.ts';
+import { cachedForAnonymous } from '#lib/cache/publicCache.server.ts';
 import { getPayloadSDK } from '#lib/payload/sdk.server.ts';
-import type { GalleryAlbum, GalleryCategory, GalleryTag } from '#lib/types/payload-types.ts';
+import type {
+	GalleryAlbum,
+	GalleryCategory,
+	GalleryImage,
+	GalleryTag
+} from '#lib/types/payload-types.ts';
 import {
 	canAccessGallerySettings,
+	mediaRequiresAuthProxy,
 	type GalleryAccessUser
 } from '#lib/utils/gallery-access/index.ts';
 
@@ -29,6 +37,50 @@ const albumSettingsSelect = {
 	defaultSort: true
 } as const;
 
+/**
+ * The CMS answers as if signed out when its own session lookup fails, with no error to tell the
+ * two apart. If a signed-in visitor gets a result that looks signed out, ask once more.
+ */
+async function retryIfSignedOut<T>(
+	user: GalleryAccessUser | null | undefined,
+	load: () => Promise<T>,
+	looksSignedOut: (result: T) => boolean
+): Promise<T> {
+	const result = await load();
+	return user && looksSignedOut(result) ? load() : result;
+}
+
+const COVER_SIZE_KEYS = ['thumbnail', 'small', 'medium', 'large', 'xlarge'] as const;
+
+/** Keep what the landing page renders. The full image carries its EXIF, most of the page's weight. */
+export function slimAlbumCover(image: number | GalleryImage | null | undefined) {
+	if (image == null || typeof image !== 'object') return image;
+	const sizes: Record<string, unknown> = {};
+	for (const key of COVER_SIZE_KEYS) {
+		const size = image.sizes?.[key];
+		if (!size?.url) continue;
+		sizes[key] = {
+			url: size.url,
+			width: size.width,
+			height: size.height,
+			mimeType: size.mimeType
+		};
+	}
+	return {
+		id: image.id,
+		alt: image.alt,
+		url: image.url,
+		thumbnailURL: image.thumbnailURL,
+		filename: image.filename,
+		mimeType: image.mimeType,
+		width: image.width,
+		height: image.height,
+		blurhash: image.blurhash,
+		settings: { isNsfw: image.settings?.isNsfw, visibility: image.settings?.visibility },
+		sizes
+	};
+}
+
 export async function loadGalleriesListPageData(
 	pageRaw: number,
 	limitRaw: number,
@@ -37,10 +89,19 @@ export async function loadGalleriesListPageData(
 	options: GalleryLoadOptions = {}
 ): Promise<GalleriesListCacheData> {
 	const query = normalizeGalleriesQuery(pageRaw, limitRaw, categoryRaw, tagRaw);
-	const { fetch, request } = options;
+	return cachedForAnonymous(`galleries:${JSON.stringify(query)}`, options, (o) =>
+		fetchGalleriesList(query, o)
+	);
+}
+
+async function fetchGalleriesList(
+	query: GalleriesListQuery,
+	options: GalleryLoadOptions
+): Promise<GalleriesListCacheData> {
+	const { fetch, request, user } = options;
 	const sdk = getPayloadSDK(fetch, request);
 
-	const [galleriesData, categoriesData, tagsData] = await Promise.all([
+	const findAlbums = () =>
 		sdk.find({
 			collection: 'gallery-albums',
 			sort: '-createdAt',
@@ -73,7 +134,12 @@ export async function loadGalleriesListPageData(
 					}
 				]
 			}
-		}),
+		});
+
+	const [galleriesData, categoriesData, tagsData] = await Promise.all([
+		retryIfSignedOut(user, findAlbums, (r) =>
+			r.docs.every((album) => !mediaRequiresAuthProxy(album.settings))
+		),
 		sdk.find({
 			collection: 'gallery-categories',
 			limit: 100,
@@ -92,75 +158,83 @@ export async function loadGalleriesListPageData(
 
 	return {
 		query,
-		galleries: galleries as GalleryAlbum[],
+		galleries: galleries.map((album) => ({
+			...album,
+			meta: { ...album.meta, image: slimAlbumCover(album.meta?.image) }
+		})) as GalleryAlbum[],
 		meta: meta as GalleriesListPagination,
 		categories: categoriesData.docs as GalleryCategory[],
 		tags: tagsData.docs as GalleryTag[]
 	};
 }
 
-export async function loadGalleryAlbumPageData(
+async function fetchGalleryAlbumPageData(
 	slug: string,
 	origin: string,
-	options: GalleryLoadOptions = {}
+	options: GalleryLoadOptions
 ): Promise<GalleryAlbumCacheData | null> {
 	const { fetch, request, user = null } = options;
 	const sdk = getPayloadSDK(fetch, request);
 
-	const galleriesData = await sdk.find({
-		collection: 'gallery-albums',
-		where: {
-			slug: {
-				equals: slug
-			}
-		},
-		limit: 1,
-		depth: 2,
-		select: {
-			slug: true,
-			title: true,
-			settings: {
-				...albumSettingsSelect,
-				category: true,
-				tags: true
+	const findAlbum = () =>
+		sdk.find({
+			collection: 'gallery-albums',
+			where: {
+				slug: {
+					equals: slug
+				}
 			},
-			content: true,
-			meta: {
-				description: true,
+			limit: 1,
+			depth: 2,
+			select: {
+				slug: true,
 				title: true,
-				image: true
-			},
-			createdAt: true,
-			updatedAt: true
-		}
-	});
+				settings: {
+					...albumSettingsSelect,
+					category: true,
+					tags: true
+				},
+				content: true,
+				meta: {
+					description: true,
+					title: true,
+					image: true
+				},
+				createdAt: true,
+				updatedAt: true
+			}
+		});
 
+	const galleriesData = await retryIfSignedOut(user, findAlbum, (r) => r.docs.length === 0);
 	const gallery = galleriesData.docs[0];
 	if (!gallery || !canAccessGallerySettings(gallery.settings, user)) {
 		return null;
 	}
 
 	const imageSort = gallery.settings?.defaultSort ?? '-createdAt';
-	const imagesData = await sdk.find({
-		collection: 'gallery-images',
-		where: {
-			albums: {
-				contains: gallery.id
+	const findImages = () =>
+		sdk.find({
+			collection: 'gallery-images',
+			where: {
+				albums: {
+					contains: gallery.id
+				}
+			},
+			sort: imageSort,
+			limit: GALLERY_ALBUM_IMAGE_BATCH_SIZE,
+			page: 1,
+			depth: 0,
+			select: {
+				id: true,
+				width: true,
+				height: true,
+				blurhash: true,
+				medusaProductId: true,
+				settings: { isNsfw: true }
 			}
-		},
-		sort: imageSort,
-		limit: GALLERY_ALBUM_IMAGE_BATCH_SIZE,
-		page: 1,
-		depth: 0,
-		select: {
-			id: true,
-			width: true,
-			height: true,
-			blurhash: true,
-			medusaProductId: true,
-			settings: { isNsfw: true }
-		}
-	});
+		});
+
+	const imagesData = await retryIfSignedOut(user, findImages, (r) => r.totalDocs === 0);
 
 	const galleryWithPagedImages = {
 		...gallery,
@@ -190,6 +264,16 @@ export async function loadGalleryAlbumPageData(
 			canonicalURL: `${origin}/galleries/${slug}`
 		}
 	};
+}
+
+export function loadGalleryAlbumPageData(
+	slug: string,
+	origin: string,
+	options: GalleryLoadOptions = {}
+): Promise<GalleryAlbumCacheData | null> {
+	return cachedForAnonymous(`gallery:${origin}:${slug}`, options, (o) =>
+		fetchGalleryAlbumPageData(slug, origin, o)
+	);
 }
 
 export { albumSettingsSelect };

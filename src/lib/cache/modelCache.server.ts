@@ -5,6 +5,7 @@ import {
 	type ModelsListPagination,
 	type ModelsListQuery
 } from '#lib/cache/modelCache.ts';
+import { cachedForAnonymous } from '#lib/cache/publicCache.server.ts';
 import { getPayloadSDK } from '#lib/payload/sdk.server.ts';
 import type { Manufacturer, Model, ModelsTag, Scale } from '#lib/types/payload-types.ts';
 
@@ -112,7 +113,9 @@ export async function loadModelsListPageData(
 	query: ModelsListQuery,
 	options: ModelsLoadOptions = {}
 ): Promise<ModelsListCacheData> {
-	return fetchModelsListFromCMS(query, options);
+	return cachedForAnonymous(`models:${JSON.stringify(query)}`, options, (o) =>
+		fetchModelsListFromCMS(query, o)
+	);
 }
 
 export function buildModelPageMeta(doc: Model, origin: string, slug: string): ModelPageMeta {
@@ -160,10 +163,10 @@ function isReadableModel(model: Model | null, includeNotStarted: boolean): model
 	return model.model_meta?.status !== 'NOT_STARTED';
 }
 
-export async function loadModelPageData(
+async function fetchModelPageData(
 	slug: string,
 	origin: string,
-	options: ModelsLoadOptions = {}
+	options: ModelsLoadOptions
 ): Promise<ModelCacheData | null> {
 	const includeNotStarted = options.includeNotStarted === true;
 	const doc = await fetchModelBySlugFromCMS(slug, options);
@@ -173,4 +176,14 @@ export async function loadModelPageData(
 		model: doc,
 		meta: buildModelPageMeta(doc, origin, slug)
 	};
+}
+
+export function loadModelPageData(
+	slug: string,
+	origin: string,
+	options: ModelsLoadOptions = {}
+): Promise<ModelCacheData | null> {
+	return cachedForAnonymous(`model:${origin}:${slug}`, options, (o) =>
+		fetchModelPageData(slug, origin, o)
+	);
 }

@@ -8,6 +8,11 @@ declare global {
 		interface Locals {
 			/** `undefined` = not resolved yet; `null` = resolved, signed out. */
 			session?: SessionShape;
+			/**
+			 * The session cookie is present but the CMS could not fully confirm who it belongs to.
+			 * "No access" answers must not be treated as final while this is set.
+			 */
+			sessionUncertain?: boolean;
 		}
 		// interface PageData {}
 		// interface PageState {}

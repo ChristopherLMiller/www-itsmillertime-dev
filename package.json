@@ -1,7 +1,7 @@
 {
 	"name": "www-itsmillertime-dev",
 	"private": true,
-	"version": "0.51.1",
+	"version": "0.52.0",
 	"type": "module",
 	"scripts": {
 		"dev": "pnpm run fetch-payload-types && vite dev",
@@ -62,6 +62,13 @@
 	},
 	"packageManager": "pnpm@11.18.0",
 	"dependencies": {
+		"@fontsource/crimson-text": "^5.3.1",
+		"@fontsource/delius": "^5.3.1",
+		"@fontsource/oswald": "^5.3.1",
+		"@fontsource/permanent-marker": "^5.3.1",
+		"@fontsource/roboto": "^5.3.1",
+		"@fontsource/source-code-pro": "^5.3.2",
+		"@fontsource/special-elite": "^5.3.1",
 		"@js-temporal/polyfill": "^0.5.1",
 		"@payloadcms/sdk": "^3.95.0",
 		"@tanstack/query-async-storage-persister": "^5.108.7",

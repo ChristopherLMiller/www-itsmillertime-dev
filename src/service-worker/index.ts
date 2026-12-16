@@ -12,7 +12,10 @@ const PRECACHE_EXCLUDE = new Set(['logo-new.png', 'ImpactLabel-lVYZ.ttf']);
 
 /** Build output and `static/` files, as URLs (`$app/manifest` paths are base-relative). */
 const ASSETS = [
-	...immutable.map(({ path }) => asset(path as AssetPath)),
+	// The browser fetches and caches the few fonts a page uses; don't download every subset.
+	...immutable
+		.filter(({ path }) => !/\.woff2?$/.test(path))
+		.map(({ path }) => asset(path as AssetPath)),
 	...assets.filter(({ path }) => !PRECACHE_EXCLUDE.has(path)).map(({ path }) => asset(path))
 ];
 

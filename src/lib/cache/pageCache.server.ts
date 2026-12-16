@@ -1,4 +1,5 @@
 import type { CmsPageCacheData, CmsPageMeta } from '#lib/cache/pageCache.ts';
+import { cachedForAnonymous } from '#lib/cache/publicCache.server.ts';
 import { getPayloadSDK } from '#lib/payload/sdk.server.ts';
 import type { Page } from '#lib/types/payload-types.ts';
 
@@ -11,10 +12,10 @@ function buildMeta(doc: Page, canonicalURL: string): CmsPageMeta {
 	return doc.meta ? { ...doc.meta, canonicalURL } : { canonicalURL };
 }
 
-export async function loadCmsPageData(
+async function fetchCmsPageData(
 	slug: string,
 	canonicalURL: string,
-	options: CmsPageLoadOptions = {}
+	options: CmsPageLoadOptions
 ): Promise<CmsPageCacheData | null> {
 	const { fetch, request } = options;
 	const pageData = await getPayloadSDK(fetch, request).find({
@@ -48,4 +49,14 @@ export async function loadCmsPageData(
 		page: doc as Page,
 		meta: buildMeta(doc as Page, canonicalURL)
 	};
+}
+
+export function loadCmsPageData(
+	slug: string,
+	canonicalURL: string,
+	options: CmsPageLoadOptions = {}
+): Promise<CmsPageCacheData | null> {
+	return cachedForAnonymous(`page:${canonicalURL}:${slug}`, options, (o) =>
+		fetchCmsPageData(slug, canonicalURL, o)
+	);
 }
