@@ -29,13 +29,21 @@ export default defineConfig({
 			// except the share target.
 			csrf: { trustedOrigins: ['*'] },
 
-			// Scripts need the page's nonce, or to be loaded by a script that has it (Disqus, YouTube).
+			// Scripts must be ours, carry the page's nonce, or come from one of the addresses listed.
+			// Not 'strict-dynamic': it would block the analytics tag Cloudflare adds to pages, and let
+			// Disqus load its advertising partners' scripts.
 			// The other security headers are in `headers.server.ts`.
 			csp: {
 				mode: 'nonce',
 				directives: {
 					'script-src': [
-						'strict-dynamic',
+						'self',
+						'https://frosty-lake.itsmillertime.dev',
+						'https://static.cloudflareinsights.com',
+						'https://itsmillertimedev.disqus.com/embed.js',
+						'https://c.disquscdn.com',
+						'https://www.youtube.com/iframe_api',
+						'https://www.youtube.com/s/player/',
 						// Svelte's server-rendered `onload="this.__e=event"`, and no other inline handler.
 						'unsafe-hashes',
 						'sha256-7dQwUgLau1NFCCGjfn9FsYptB6ZtWxJin6VohGIu20I='
