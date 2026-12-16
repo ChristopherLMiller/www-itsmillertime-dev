@@ -54,6 +54,18 @@
 	h6 {
 		overflow-wrap: break-word;
 	}
+	/* Even headline lines; no stray last words in paragraphs */
+	h1,
+	h2,
+	h3,
+	h4,
+	h5,
+	h6 {
+		text-wrap: balance;
+	}
+	p {
+		text-wrap: pretty;
+	}
 	/*
     8. Create a root stacking context
   */

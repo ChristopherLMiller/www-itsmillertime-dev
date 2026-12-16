@@ -651,24 +651,7 @@
 		gap: 1.875rem;
 	}
 
-	/*
-	  Native masonry: the old `grid-template-rows: masonry` / `display: masonry`
-	  prototypes were replaced by `display: grid-lanes` (Safari 26.4+; Chrome/Firefox
-	  still flag-gated). Don't combine the old row keyword with grid-lanes — that
-	  switches the packing axis and looks like a regular grid.
-	*/
-	@supports (grid-template-rows: masonry) and (not (display: grid-lanes)) {
-		.gallery-grid {
-			grid-template-rows: masonry;
-		}
-	}
-
-	@supports (display: masonry) and (not (display: grid-lanes)) {
-		.gallery-grid {
-			display: masonry;
-		}
-	}
-
+	/* Native masonry: Safari 26.4+. Other browsers use the `masonryPack` action until they ship it. */
 	@supports (display: grid-lanes) {
 		.gallery-grid {
 			display: grid-lanes;

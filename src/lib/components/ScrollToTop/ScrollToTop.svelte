@@ -1,38 +1,11 @@
 <script lang="ts">
-	import { scrollY } from 'svelte/reactivity/window';
-	import { watchFooterVersionBar } from '#lib/utils/footer-version-bar/index.ts';
-
-	/** Start fading in after this many pixels scrolled. */
-	const FADE_START = 240;
-	/** Fully opaque after this many additional pixels. */
-	const FADE_RANGE = 320;
-
-	const progress = $derived.by(() => {
-		const y = scrollY.current ?? 0;
-		if (y <= FADE_START) return 0;
-		return Math.min(1, (y - FADE_START) / FADE_RANGE);
-	});
-
-	const interactive = $derived(progress > 0.05);
-
-	$effect(() => watchFooterVersionBar());
-
 	function scrollToTop() {
 		const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 		window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
 	}
 </script>
 
-<button
-	type="button"
-	class="scroll-to-top"
-	style:opacity={progress}
-	style:pointer-events={interactive ? 'auto' : 'none'}
-	tabindex={interactive ? 0 : -1}
-	aria-hidden={!interactive}
-	aria-label="Scroll to top"
-	onclick={scrollToTop}
->
+<button type="button" class="scroll-to-top" aria-label="Scroll to top" onclick={scrollToTop}>
 	<svg
 		class="scroll-to-top__arrow"
 		viewBox="0 0 24 24"
@@ -50,7 +23,7 @@
 
 		position: fixed;
 		right: var(--scroll-to-top-inset);
-		bottom: var(--chrome-corner-bottom);
+		bottom: calc(var(--chrome-corner-gap) + env(safe-area-inset-bottom, 0px));
 		z-index: 9990;
 		display: flex;
 		align-items: center;
@@ -65,11 +38,40 @@
 		color: var(--color-white-lightest);
 		box-shadow: var(--box-shadow-elev-1);
 		cursor: pointer;
-		transition:
-			right 180ms ease,
-			bottom 180ms ease,
-			background 150ms ease,
-			opacity 180ms ease;
+		transition: background 150ms ease;
+	}
+
+	/* Fade in over 240px to 560px of scrolling, then rise ahead of the footer's version bar (its
+	   timeline is set in Footer.svelte). Elsewhere the button is always there. */
+	@supports (animation-timeline: scroll()) and (timeline-scope: --x) {
+		.scroll-to-top {
+			visibility: hidden;
+			opacity: 0;
+			animation:
+				scroll-to-top-reveal linear both,
+				scroll-to-top-lift linear both;
+			animation-timeline: scroll(root), --footer-version-bar;
+			animation-range:
+				240px 560px,
+				entry 0% entry 100%;
+		}
+	}
+
+	@keyframes scroll-to-top-reveal {
+		from {
+			visibility: hidden;
+			opacity: 0;
+		}
+		to {
+			visibility: visible;
+			opacity: 1;
+		}
+	}
+
+	@keyframes scroll-to-top-lift {
+		to {
+			bottom: var(--chrome-above-footer);
+		}
 	}
 
 	.scroll-to-top:hover {
@@ -89,13 +91,5 @@
 		stroke-width: 3.25;
 		stroke-linecap: square;
 		stroke-linejoin: miter;
-	}
-
-	@media (prefers-reduced-motion: reduce) {
-		.scroll-to-top {
-			transition:
-				background 150ms ease,
-				opacity 180ms ease;
-		}
 	}
 </style>

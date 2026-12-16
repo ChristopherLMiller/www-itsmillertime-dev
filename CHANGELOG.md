@@ -1,5 +1,23 @@
 # www-itsmillertime-dev
 
+## 0.53.0
+
+### Minor Changes
+
+- Articles: run the two columns in screen-height rows (Chrome), add a drop cap (Chrome and Safari) and hyphenate the text
+- Articles: show comments at full width below the columns
+- Theme the open filter lists in browsers that support it
+- Board games: flip a game's popover below the card when there is no room above, and skip rendering games that are off screen
+- Animate the main menu closing, and change the sticky nav's shadow once it sticks (Chrome)
+- Balance headline line breaks
+
+### Patch Changes
+
+- Replace the scripts behind the scroll-to-top button and gallery film strip marker with CSS, and simplify the page loading bar
+- Model build logs: use `<details>`, so the text is always in the page
+- Drop the obsolete masonry syntax. `grid-lanes` and the JavaScript fallback stay
+- Remove the unused `Dropdown` component and anchor action
+
 ## 0.52.1
 
 ### Patch Changes

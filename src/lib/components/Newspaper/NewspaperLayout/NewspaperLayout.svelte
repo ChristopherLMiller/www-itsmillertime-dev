@@ -138,8 +138,16 @@
 	});
 </script>
 
-<div class="newspaper-sheet" style:view-transition-name="newspaper-sheet">
-	<div class="masthead" style:view-transition-name="newspaper-masthead">
+<div
+	class="newspaper-sheet"
+	style:view-transition-name="newspaper-sheet"
+	style:view-transition-class="newspaper"
+>
+	<div
+		class="masthead"
+		style:view-transition-name="newspaper-masthead"
+		style:view-transition-class="newspaper"
+	>
 		<div class="masthead-top">
 			<span class="masthead-top-col masthead-top-col--start">Est. 2017</span>
 			<span class="masthead-top-col masthead-top-col--center">ItsMillerTime Development</span>
@@ -149,10 +157,15 @@
 			this={mastheadTitleTag}
 			class="masthead-title"
 			style:view-transition-name="newspaper-kicker"
+			style:view-transition-class="newspaper"
 		>
 			{title}
 		</svelte:element>
-		<div class="masthead-subtitle" style:view-transition-name={subtitleTransitionName ?? undefined}>
+		<div
+			class="masthead-subtitle"
+			style:view-transition-name={subtitleTransitionName ?? undefined}
+			style:view-transition-class="newspaper"
+		>
 			"{subtitle}"
 		</div>
 	</div>
@@ -161,6 +174,7 @@
 		class="edition-bar"
 		class:edition-bar--weather={weatherSummary}
 		style:view-transition-name="newspaper-edition"
+		style:view-transition-class="newspaper"
 	>
 		<span class="edition-date">
 			{new Date().toLocaleDateString('en-US', {
@@ -177,13 +191,17 @@
 	</div>
 
 	{#if showFilters}
-		<div class="filter-bar" style:view-transition-name="newspaper-filters">
+		<div
+			class="filter-bar"
+			style:view-transition-name="newspaper-filters"
+			style:view-transition-class="newspaper"
+		>
 			<div class="filter-bar-selects">
 				<div class="filter-select-group">
 					<label class="filter-label" for="newspaper-section-select">Sections</label>
 					<select
 						id="newspaper-section-select"
-						class="filter-select"
+						class="filter-select themed-select"
 						value={selectedCategory || 'all'}
 						onchange={handleCategorySelect}
 					>
@@ -197,7 +215,7 @@
 					<label class="filter-label" for="newspaper-topic-select">Topics</label>
 					<select
 						id="newspaper-topic-select"
-						class="filter-select"
+						class="filter-select themed-select"
 						value={selectedTag || 'all'}
 						onchange={handleTagSelect}
 					>
@@ -264,11 +282,19 @@
 		</div>
 	{/if}
 
-	<div class="main-content" style:view-transition-name="newspaper-main">
+	<div
+		class="main-content"
+		style:view-transition-name="newspaper-main"
+		style:view-transition-class="newspaper"
+	>
 		{@render children()}
 	</div>
 
-	<footer class="newspaper-footer" style:view-transition-name="newspaper-footer">
+	<footer
+		class="newspaper-footer"
+		style:view-transition-name="newspaper-footer"
+		style:view-transition-class="newspaper"
+	>
 		{#if totalPages > 1}
 			<p class="page-info">
 				Showing page {currentPage} of {totalPages} — {totalDocs} articles total
@@ -449,6 +475,12 @@
 	}
 
 	.filter-select {
+		--select-border: 1px solid #333;
+		--select-bg: #f6f4ec;
+		--select-color: #333;
+		--select-accent: #8b0000;
+		--select-rule: 1px solid #ddd;
+		--select-shadow: 3px 3px 0 rgb(0 0 0 / 0.2);
 		width: 100%;
 		min-width: 0;
 		padding: 0.35rem 1.6rem 0.35rem 0.45rem;
@@ -462,7 +494,6 @@
 		font-size: var(--fs-xs);
 		color: #333;
 		cursor: pointer;
-		appearance: none;
 
 		&:focus {
 			outline: 1px solid #8b0000;

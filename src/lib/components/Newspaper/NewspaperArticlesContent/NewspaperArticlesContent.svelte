@@ -409,6 +409,8 @@
 		line-height: var(--newspaper-body-lh);
 		color: #444;
 		text-align: justify;
+		hyphens: auto;
+		hyphenate-limit-chars: 7 3 3;
 		margin: 0;
 	}
 

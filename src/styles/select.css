@@ -1,0 +1,76 @@
+/*
+  Themed dropdown lists (customizable select). Where it isn't supported the browser's own list
+  opens instead. Set the --select-* properties on the select to match its surroundings.
+*/
+.themed-select {
+	appearance: none;
+}
+
+@supports (appearance: base-select) {
+	.themed-select {
+		&,
+		&::picker(select) {
+			appearance: base-select;
+		}
+
+		/* The selects draw their own arrow. */
+		&::picker-icon {
+			display: none;
+		}
+
+		&::picker(select) {
+			/* Open downwards when it fits, not towards whichever side has more room. */
+			position-try-order: normal;
+			margin-block: 0.3rem;
+			padding: 0;
+			max-height: min(20rem, 50dvh);
+			overflow-y: auto;
+			border: var(--select-border, 1px solid var(--color-tertiary-lighter));
+			border-radius: 0;
+			background: var(--select-bg, var(--color-white-lightest));
+			color: var(--select-color, var(--color-tertiary-darkest));
+			box-shadow: var(--select-shadow, 0 6px 16px rgb(0 0 0 / 0.3));
+			scrollbar-color: var(--select-accent, var(--color-primary)) transparent;
+			opacity: 0;
+			transition:
+				opacity 120ms ease,
+				overlay 120ms allow-discrete,
+				display 120ms allow-discrete;
+		}
+
+		&:open::picker(select) {
+			opacity: 1;
+
+			@starting-style {
+				opacity: 0;
+			}
+		}
+
+		& option {
+			gap: 0.5rem;
+			padding: 0.4rem 0.75rem;
+			min-height: 0;
+			cursor: pointer;
+			border-block-end: var(--select-rule, none);
+
+			&:last-of-type {
+				border-block-end: none;
+			}
+
+			&:hover,
+			&:focus-visible {
+				outline: none;
+				background: var(--select-accent, var(--color-primary));
+				color: var(--color-white-lightest);
+			}
+
+			&:checked {
+				font-weight: 700;
+			}
+
+			&::checkmark {
+				color: currentColor;
+			}
+		}
+	}
+}

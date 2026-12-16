@@ -4,11 +4,7 @@ const ROW_HEIGHT_PX = 8;
 
 export function nativeMasonrySupported(): boolean {
 	if (typeof CSS === 'undefined' || typeof CSS.supports !== 'function') return false;
-	return (
-		CSS.supports('display', 'grid-lanes') ||
-		CSS.supports('display', 'masonry') ||
-		CSS.supports('grid-template-rows', 'masonry')
-	);
+	return CSS.supports('display', 'grid-lanes');
 }
 
 /** Dense-pack row span for the CSS grid masonry fallback. */

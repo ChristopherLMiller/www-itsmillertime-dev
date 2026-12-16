@@ -1,7 +1,6 @@
 <script lang="ts">
 	import Lexical from '#lib/components/Lexical/index.ts';
 	import type { LexicalEditorState } from '#lib/lexical/types.ts';
-	import { slide } from 'svelte/transition';
 
 	type TimelineCardProps = {
 		title: string;
@@ -11,12 +10,6 @@
 	};
 
 	const { title, content, isLast = false }: TimelineCardProps = $props();
-
-	let isOpen = $state(false);
-
-	function toggle() {
-		isOpen = !isOpen;
-	}
 </script>
 
 <div class="timeline-item">
@@ -26,18 +19,16 @@
 			<div class="timeline-line"></div>
 		{/if}
 	</div>
-	<div class="timeline-card">
-		<button class="timeline-title" onclick={toggle}>
+	<details class="timeline-card">
+		<summary class="timeline-title">
 			<span class="timeline-title-text">{title}</span>
-			<span class="timeline-toggle">{isOpen ? '−' : '+'}</span>
-		</button>
-		{#if isOpen}
-			<hr class="timeline-divider" transition:slide={{ duration: 300 }} />
-			<div class="timeline-content" transition:slide={{ duration: 300 }}>
-				<Lexical data={content} />
-			</div>
-		{/if}
-	</div>
+			<span class="timeline-toggle" aria-hidden="true"></span>
+		</summary>
+		<hr class="timeline-divider" />
+		<div class="timeline-content">
+			<Lexical data={content} />
+		</div>
+	</details>
 </div>
 
 <style>
@@ -87,7 +78,29 @@
 		border-radius: 4px;
 	}
 
+	/* Slides open where the browser can animate to `auto`; opens at once elsewhere. */
+	@supports (interpolate-size: allow-keywords) {
+		@media (prefers-reduced-motion: no-preference) {
+			.timeline-card {
+				interpolate-size: allow-keywords;
+			}
+
+			.timeline-card::details-content {
+				block-size: 0;
+				overflow: clip;
+				transition:
+					block-size 300ms ease,
+					content-visibility 300ms allow-discrete;
+			}
+
+			.timeline-card[open]::details-content {
+				block-size: auto;
+			}
+		}
+	}
+
 	.timeline-title {
+		list-style: none;
 		width: 100%;
 		background: none;
 		border: none;
@@ -117,6 +130,18 @@
 		line-height: 1;
 		font-family: monospace;
 		font-weight: bold;
+	}
+
+	.timeline-title::-webkit-details-marker {
+		display: none;
+	}
+
+	.timeline-toggle::before {
+		content: '+';
+	}
+
+	.timeline-card[open] .timeline-toggle::before {
+		content: '−';
 	}
 
 	.timeline-divider {

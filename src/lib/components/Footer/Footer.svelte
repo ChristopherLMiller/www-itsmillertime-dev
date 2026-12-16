@@ -203,7 +203,7 @@
 	</div>
 	<div class="bottom-bar">
 		<span>&copy; 2017–{new Date().getFullYear()}</span>
-		<span data-site-footer-version>
+		<span>
 			ItsMillerTime | v{pkg.version}{#if pullRequestNumber}-PR{pullRequestNumber}{/if}
 		</span>
 	</div>
@@ -414,6 +414,7 @@
 	}
 
 	.bottom-bar {
+		view-timeline: --footer-version-bar block;
 		grid-area: footer-bottom-bar;
 		background: var(--color-tertiary-darker);
 		font-size: var(--fs-xs);
