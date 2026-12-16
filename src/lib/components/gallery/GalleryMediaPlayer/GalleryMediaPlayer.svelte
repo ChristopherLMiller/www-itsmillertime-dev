@@ -1,5 +1,6 @@
 <script lang="ts">
 	import 'media-chrome';
+	import 'youtube-video-element';
 	import type { Media } from '#lib/types/payload-types.ts';
 	import { getMediaUrl } from '#lib/utils/media-url/index.ts';
 
@@ -22,11 +23,6 @@
 		return '16 / 9';
 	});
 </script>
-
-<svelte:head>
-	<!-- media-chrome is bundled via npm import above; only the YouTube custom element is CDN. -->
-	<script type="module" src="https://cdn.jsdelivr.net/npm/youtube-video-element@1.1/+esm"></script>
-</svelte:head>
 
 <div
 	class="gallery-media-player {className}"

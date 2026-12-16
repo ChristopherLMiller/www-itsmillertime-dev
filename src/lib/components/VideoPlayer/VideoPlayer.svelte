@@ -1,5 +1,6 @@
 <script lang="ts">
 	import 'media-chrome';
+	import 'youtube-video-element';
 
 	type VideoPlayerProps = {
 		title?: string;
@@ -8,11 +9,6 @@
 
 	let { title, url }: VideoPlayerProps = $props();
 </script>
-
-<svelte:head>
-	<!-- media-chrome is bundled via npm import above; only the YouTube custom element is CDN. -->
-	<script type="module" src="https://cdn.jsdelivr.net/npm/youtube-video-element@1.1/+esm"></script>
-</svelte:head>
 
 <div class="video-player-wrapper">
 	{#if title}

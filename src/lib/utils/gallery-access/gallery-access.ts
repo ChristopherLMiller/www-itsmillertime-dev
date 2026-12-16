@@ -9,7 +9,8 @@ export type GalleryAccessSettings = {
 
 export type GalleryAccessUser = {
 	id?: number | string | null;
-	role?: string[] | null;
+	/** Payload sends a list; a bare Better Auth session sends one string. */
+	role?: string[] | string | null;
 	nsfwFiltering?: string | null;
 };
 
@@ -35,7 +36,7 @@ export function canAccessGallerySettings(
 
 	const visibility = settings.visibility ?? 'ALL';
 	const isNsfw = settings.isNsfw === true;
-	const roles = Array.isArray(user?.role) ? user.role : [];
+	const roles = typeof user?.role === 'string' ? [user.role] : (user?.role ?? []);
 	const isAdmin = roles.includes('admin');
 
 	if (isAdmin) return true;

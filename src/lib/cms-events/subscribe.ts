@@ -1,9 +1,5 @@
-import { invalidate } from '$app/navigation';
 import { browser } from '$app/env';
-import {
-	queryKeysForCmsEvent,
-	svelteInvalidationIdsForCmsEvent
-} from '#lib/cms-events/queryKeysForEvent.ts';
+import { queryKeysForCmsEvent } from '#lib/cms-events/queryKeysForEvent.ts';
 import { toPublicCmsEvent } from '#lib/cms-events/toPublicEvent.ts';
 import type { CmsContentEvent } from '#lib/cms-events/types.ts';
 import { setLiveNowPlaying } from '#lib/listening/liveNowPlaying.svelte.ts';
@@ -14,10 +10,6 @@ import type { QueryClient } from '@tanstack/svelte-query';
 export function applyCmsContentEvent(queryClient: QueryClient, event: CmsContentEvent): void {
 	for (const queryKey of queryKeysForCmsEvent(event)) {
 		void queryClient.invalidateQueries({ queryKey: [...queryKey] });
-	}
-
-	for (const id of svelteInvalidationIdsForCmsEvent(event)) {
-		void invalidate(id);
 	}
 
 	if (event.collection === 'posts') {

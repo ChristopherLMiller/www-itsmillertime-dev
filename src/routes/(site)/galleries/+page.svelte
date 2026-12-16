@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { browser } from '$app/env';
-	import { goto, invalidate, beforeNavigate } from '$app/navigation';
+	import { goto, beforeNavigate } from '$app/navigation';
 	import { page } from '$app/state';
 	import FilmStrip from '#lib/components/gallery/FilmStrip/index.ts';
 	import Paginator from '#lib/components/Paginator/index.ts';
@@ -8,6 +8,7 @@
 	import { galleriesListQueriesMatch } from '#lib/cache/galleryCache.ts';
 	import { galleriesListQueryOptions, queryKeys } from '#lib/query/queries.ts';
 	import { queryPersistRestored, seedServerQueryData } from '#lib/query/seedServerQuery.ts';
+	import { galleryImageDocToDisplayMedia } from '#lib/utils/gallery-image-display/index.ts';
 	import { cssAspectRatioFromDimensions } from '#lib/utils/aspect-ratio/index.ts';
 	import { masonryPack } from '#lib/utils/masonry-pack/index.ts';
 	import type { Media } from '#lib/types/payload-types.ts';
@@ -216,12 +217,21 @@
 		return null;
 	}
 
+	// The server couldn't confirm the session, so this may be the public list only. Ask again.
+	$effect(() => {
+		if (!page.data.sessionUncertain) return;
+		const timer = setTimeout(() => {
+			void queryClient.invalidateQueries({ queryKey: queryKeys.galleriesList(data.query) });
+		}, 2000);
+		return () => clearTimeout(timer);
+	});
+
 	// Refresh gallery list when returning to the tab (e.g. after uploading elsewhere).
 	$effect(() => {
 		if (!browser) return;
 		const handler = () => {
 			if (document.visibilityState === 'visible') {
-				void invalidate('app:galleries-list');
+				void queryClient.invalidateQueries({ queryKey: queryKeys.galleriesList(data.query) });
 			}
 		};
 		document.addEventListener('visibilitychange', handler);
@@ -231,6 +241,10 @@
 	$effect(() => {
 		if (!browser || filteredGalleries.length === 0) return;
 
+		// The extra stack images only appear on hover. Touch devices fetch them on long-press.
+		if (!window.matchMedia('(hover: hover)').matches) return;
+
+		let idleId: number | null = null;
 		let timeoutId: ReturnType<typeof setTimeout> | null = null;
 		let cancelled = false;
 
@@ -239,17 +253,19 @@
 			void preloadAlbumImagesInBackground();
 		};
 
-		// Kick off as soon as the DOM is ready to avoid hover-delay pop.
-		if (document.readyState !== 'loading') {
-			timeoutId = setTimeout(startPreload, 0);
-		} else {
-			document.addEventListener('DOMContentLoaded', startPreload, { once: true });
-		}
+		// Stay out of the way of the covers: one album per request adds up.
+		const schedule = () => {
+			if ('requestIdleCallback' in window) idleId = requestIdleCallback(startPreload);
+			else timeoutId = setTimeout(startPreload, 500);
+		};
+		if (document.readyState === 'complete') schedule();
+		else window.addEventListener('load', schedule, { once: true });
 
 		return () => {
 			cancelled = true;
+			if (idleId !== null) cancelIdleCallback(idleId);
 			if (timeoutId !== null) clearTimeout(timeoutId);
-			document.removeEventListener('DOMContentLoaded', startPreload);
+			window.removeEventListener('load', schedule);
 			cancelPendingPreloads();
 		};
 	});
@@ -289,7 +305,7 @@
 {/if}
 
 <div class="galleries-grid" use:masonryPack>
-	{#each filteredGalleries as gallery (gallery.id)}
+	{#each filteredGalleries as gallery, index (gallery.id)}
 		{@const gid = coverGalleryImageId(gallery)}
 		{@const expanded = expandedAlbumImages[gallery.id]}
 		{@const stackExtraImages = expanded?.images.filter((m) => m.id !== gid) ?? []}
@@ -308,6 +324,11 @@
 				<div class="gallery-link__tilt" style:transform="rotate({landingTilt}deg)">
 					<GalleryLandingPolaroidStack
 						galleryImageId={gid}
+						initialMedia={galleryImageDocToDisplayMedia(
+							gallery.meta?.image,
+							gallery.settings?.isNsfw === true
+						)}
+						priority={index < 3}
 						primaryAspectRatio={coverAspectRatio(gallery)}
 						coverWidth={coverDim.width}
 						coverHeight={coverDim.height}
@@ -339,7 +360,7 @@
 			<label for="per-page-select">Show</label>
 			<select
 				id="per-page-select"
-				class="per-page-select"
+				class="per-page-select themed-select"
 				bind:value={selectedPerPage}
 				onchange={handlePerPageChange}
 			>
@@ -458,18 +479,6 @@
 		}
 	}
 
-	@supports (grid-template-rows: masonry) and (not (display: grid-lanes)) {
-		.galleries-grid {
-			grid-template-rows: masonry;
-		}
-	}
-
-	@supports (display: masonry) and (not (display: grid-lanes)) {
-		.galleries-grid {
-			display: masonry;
-		}
-	}
-
 	@supports (display: grid-lanes) {
 		.galleries-grid {
 			display: grid-lanes;
@@ -549,7 +558,6 @@
 		background-color: var(--color-white-lightest);
 		color: var(--color-primary);
 		cursor: pointer;
-		appearance: none;
 		background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23333' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
 		background-repeat: no-repeat;
 		background-position: right 0.5rem center;

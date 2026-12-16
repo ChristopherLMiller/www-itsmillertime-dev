@@ -129,7 +129,7 @@
 				<label class="stat-cell__label" for="model-manufacturer">Mfr</label>
 				<select
 					id="model-manufacturer"
-					class="stat-cell__select"
+					class="stat-cell__select themed-select"
 					value={selectedManufacturer}
 					onchange={(event) => handleSelectChange('manufacturer', event)}
 				>
@@ -144,7 +144,7 @@
 				<label class="stat-cell__label" for="model-scale">Scale</label>
 				<select
 					id="model-scale"
-					class="stat-cell__select"
+					class="stat-cell__select themed-select"
 					value={selectedScale}
 					onchange={(event) => handleSelectChange('scale', event)}
 				>
@@ -159,7 +159,7 @@
 				<label class="stat-cell__label" for="model-status">Status</label>
 				<select
 					id="model-status"
-					class="stat-cell__select"
+					class="stat-cell__select themed-select"
 					value={selectedStatus}
 					onchange={(event) => handleSelectChange('status', event)}
 				>
@@ -174,7 +174,7 @@
 				<label class="stat-cell__label" for="model-tag">Tag</label>
 				<select
 					id="model-tag"
-					class="stat-cell__select"
+					class="stat-cell__select themed-select"
 					value={selectedTag}
 					onchange={(event) => handleSelectChange('tag', event)}
 				>
@@ -189,7 +189,7 @@
 				<label class="stat-cell__label" for="model-sort">Sort</label>
 				<select
 					id="model-sort"
-					class="stat-cell__select"
+					class="stat-cell__select themed-select"
 					value={selectedSort}
 					onchange={(event) => handleSelectChange('sort', event)}
 				>
@@ -203,7 +203,7 @@
 				<label class="stat-cell__label" for="model-limit">Per page</label>
 				<select
 					id="model-limit"
-					class="stat-cell__select"
+					class="stat-cell__select themed-select"
 					value={selectedLimit}
 					onchange={(event) => handleSelectChange('limit', event)}
 				>
@@ -334,6 +334,8 @@
 	}
 
 	.stat-cell__select {
+		--select-border: 2px solid var(--color-primary-darker);
+		--select-rule: 1px dotted var(--color-tertiary-lighter);
 		width: 100%;
 		min-width: 0;
 		margin: 0;
@@ -349,7 +351,6 @@
 		font-weight: 500;
 		color: var(--color-primary-darkest);
 		cursor: pointer;
-		appearance: none;
 
 		&:focus {
 			outline: none;
@@ -422,18 +423,6 @@
 		align-items: start;
 		justify-content: center;
 		gap: 2rem;
-	}
-
-	@supports (grid-template-rows: masonry) and (not (display: grid-lanes)) {
-		.grid {
-			grid-template-rows: masonry;
-		}
-	}
-
-	@supports (display: masonry) and (not (display: grid-lanes)) {
-		.grid {
-			display: masonry;
-		}
 	}
 
 	@supports (display: grid-lanes) {

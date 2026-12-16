@@ -75,14 +75,6 @@
 		title="ItsMillerTime — Models"
 		href="/models/rss.xml"
 	/>
-	<link rel="preconnect" href="https://fonts.googleapis.com" />
-
-	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
-
-	<link
-		href="https://fonts.googleapis.com/css2?family=Crimson+Text:ital,wght@0,400;0,600;1,400;1,600&family=Oswald:wght@400;500;600&family=Permanent+Marker&family=Roboto:wght@300;400;500&family=Source+Code+Pro:wght@400;500&family=Special+Elite&display=swap"
-		rel="stylesheet"
-	/>
 </svelte:head>
 
 <PersistQueryClientProvider

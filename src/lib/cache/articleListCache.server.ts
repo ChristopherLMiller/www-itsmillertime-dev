@@ -4,6 +4,7 @@ import {
 	type ArticlesListPagination,
 	type ArticlesListQuery
 } from '#lib/cache/articleCache.ts';
+import { cachedForAnonymous } from '#lib/cache/publicCache.server.ts';
 import { getPayloadSDK } from '#lib/payload/sdk.server.ts';
 import type { Post, PostsCategory, PostsTag } from '#lib/types/payload-types.ts';
 import { getLexicalParagraphsUpToWords } from '#lib/utils/lexicalParagraphsUpToWords/index.ts';
@@ -240,5 +241,7 @@ export async function loadArticlesListPageData(
 	options: ArticlesListLoadOptions = {}
 ): Promise<ArticlesListCacheData> {
 	const query = normalizeArticlesQuery(pageRaw, limitRaw, categoryRaw, tagRaw, sortRaw);
-	return fetchArticlesListFromCMS(query, options);
+	return cachedForAnonymous(`articles:${JSON.stringify(query)}`, options, (o) =>
+		fetchArticlesListFromCMS(query, o)
+	);
 }

@@ -7,6 +7,10 @@
 
 	type GalleryLandingPolaroidStackProps = {
 		galleryImageId: number;
+		/** Cover from the album list. Rendered right away, without the per-image fetch. */
+		initialMedia?: Media | null;
+		/** Load the cover eagerly (above the fold) */
+		priority?: boolean;
 		/** Primary polaroid + placeholder aspect ratio (width/height) from server */
 		primaryAspectRatio?: number;
 		coverWidth?: number | null;
@@ -31,6 +35,8 @@
 
 	const {
 		galleryImageId,
+		initialMedia = null,
+		priority = false,
 		primaryAspectRatio = 4 / 3,
 		coverWidth = null,
 		coverHeight = null,
@@ -53,7 +59,8 @@
 	let loadError = $state<string | null>(null);
 
 	const primaryForStack = $derived(
-		primary ??
+		initialMedia ??
+			primary ??
 			buildPlaceholderGalleryMedia({
 				galleryImageId,
 				blurhash: initialBlurhash,
@@ -65,7 +72,7 @@
 	);
 
 	$effect(() => {
-		if (!browser) return;
+		if (!browser || initialMedia) return;
 
 		const id = galleryImageId;
 		let cancelled = false;
@@ -118,6 +125,7 @@
 			{onHoverExpand}
 			{onNavigate}
 			{polaroidResponsiveSizes}
+			{priority}
 			disableContextMenu={true}
 		/>
 	{/key}

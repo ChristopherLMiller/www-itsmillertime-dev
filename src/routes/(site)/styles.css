@@ -1,33 +1,21 @@
 /* Define our layers */
-@layer reset, base, utilites;
+@layer reset, base, utilities;
 
 @import '../../styles/base.css';
 @import '../../styles/reset.css';
 @import '../../styles/variables.css';
+@import '../../styles/font-faces.css';
 @import '../../styles/fonts.css';
 @import '../../styles/utilities.css';
+@import '../../styles/select.css';
 
 ::view-transition-old(root),
 ::view-transition-new(root) {
 	animation-duration: 0.1s;
 }
 
-/* Newspaper layout + article cards — match duration with root navigation */
-::view-transition-old(newspaper-sheet),
-::view-transition-new(newspaper-sheet),
-::view-transition-old(newspaper-masthead),
-::view-transition-new(newspaper-masthead),
-::view-transition-old(newspaper-kicker),
-::view-transition-new(newspaper-kicker),
-::view-transition-old(newspaper-subtitle),
-::view-transition-new(newspaper-subtitle),
-::view-transition-old(newspaper-edition),
-::view-transition-new(newspaper-edition),
-::view-transition-old(newspaper-filters),
-::view-transition-new(newspaper-filters),
-::view-transition-old(newspaper-main),
-::view-transition-new(newspaper-main),
-::view-transition-old(newspaper-footer),
-::view-transition-new(newspaper-footer) {
+/* Newspaper layout: match duration with root navigation */
+::view-transition-old(*.newspaper),
+::view-transition-new(*.newspaper) {
 	animation-duration: 0.1s;
 }

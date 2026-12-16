@@ -127,6 +127,10 @@
 
 		void (async () => {
 			const maplibregl = await import('maplibre-gl');
+			// MapLibre looks for its worker next to its own file, where the build does not put it.
+			const { default: workerUrl } =
+				await import('maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url');
+			maplibregl.setWorkerUrl(workerUrl);
 			await import('maplibre-gl/dist/maplibre-gl.css');
 			if (disposed || !mapContainer) return;
 

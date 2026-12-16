@@ -163,7 +163,7 @@
 	<div
 		class="image-container {className} {hasBorder ? 'border' : ''}"
 		class:nsfw-blur={shouldBlur && !nsfwRevealed}
-		style="position: relative; overflow: hidden; aspect-ratio: {aspectRatioStyle};"
+		style="position: relative; overflow: hidden; aspect-ratio: {aspectRatioStyle}; --image-aspect: {aspectRatioStyle};"
 		style:view-transition-name={transitionName}
 		onmouseenter={() => {
 			if (shouldBlur) nsfwRevealed = true;

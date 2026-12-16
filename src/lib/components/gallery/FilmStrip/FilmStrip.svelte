@@ -10,55 +10,17 @@
 	let { categories, selectedSlug, getHref }: FilmStripProps = $props();
 
 	let framesEl: HTMLDivElement | undefined = $state();
-	let frameRefs: Record<number, HTMLAnchorElement | null> = $state({});
-
-	let indicatorLeft = $state(0);
-	let indicatorWidth = $state(0);
 
 	const items = $derived([
 		{ slug: '', title: 'All' },
 		...categories.map((c) => ({ slug: c.slug ?? '', title: c.title }))
 	]);
 
-	const selectedIndex = $derived(items.findIndex((item) => item.slug === selectedSlug));
-
-	function frameRefAction(node: HTMLAnchorElement, index: number) {
-		frameRefs = { ...frameRefs, [index]: node };
-		return {
-			destroy() {
-				frameRefs = { ...frameRefs, [index]: null };
-			}
-		};
-	}
-
-	function updateIndicatorPosition() {
-		const idx = selectedIndex >= 0 ? selectedIndex : 0;
-		const frame = frameRefs[idx];
-		if (frame && frame.offsetParent) {
-			indicatorLeft = frame.offsetLeft;
-			indicatorWidth = frame.offsetWidth;
-		}
-	}
-
 	$effect(() => {
-		updateIndicatorPosition();
-	});
-
-	$effect(() => {
-		const container = framesEl;
-		if (!container) return;
-		const ro = new ResizeObserver(updateIndicatorPosition);
-		ro.observe(container);
-		return () => ro.disconnect();
-	});
-
-	$effect(() => {
-		const idx = Math.max(0, selectedIndex);
-		const frame = frameRefs[idx];
-		const container = framesEl;
-		if (frame && container) {
-			frame.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
-		}
+		void selectedSlug;
+		framesEl
+			?.querySelector('[aria-current]')
+			?.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
 	});
 </script>
 
@@ -67,17 +29,13 @@
 
 	<div class="film-strip__track">
 		<div class="film-strip__frames" bind:this={framesEl}>
-			<div
-				class="film-strip__indicator"
-				style="left: {indicatorLeft}px; width: {indicatorWidth}px;"
-				aria-hidden="true"
-			></div>
-			{#each items as item, i (item.slug || item.title)}
+			<div class="film-strip__indicator" aria-hidden="true"></div>
+			{#each items as item (item.slug || item.title)}
 				<a
 					href={getHref(item.slug)}
 					class="film-strip__frame"
 					class:film-strip__frame--selected={item.slug === selectedSlug}
-					use:frameRefAction={i}
+					aria-current={item.slug === selectedSlug ? 'page' : undefined}
 				>
 					<span class="film-strip__frame-label">{item.title}</span>
 				</a>
@@ -124,16 +82,37 @@
 	}
 
 	.film-strip__indicator {
-		position: absolute;
-		top: 0;
-		height: 100%;
-		border: 2px solid var(--film-frame-selected);
-		border-radius: 2px;
-		pointer-events: none;
-		transition:
-			left 0.3s ease,
-			width 0.3s ease;
-		z-index: 1;
+		display: none;
+	}
+
+	/* One frame outline that slides to whichever frame is selected. */
+	@supports (left: anchor(left)) {
+		.film-strip__indicator {
+			display: block;
+			position: absolute;
+			position-anchor: --film-strip-selected;
+			left: anchor(left);
+			width: anchor-size(width);
+			top: 0;
+			height: 100%;
+			border: 2px solid var(--film-frame-selected);
+			border-radius: 2px;
+			pointer-events: none;
+			transition:
+				left 0.3s ease,
+				width 0.3s ease;
+			z-index: 1;
+		}
+
+		.film-strip__frame--selected {
+			anchor-name: --film-strip-selected;
+		}
+	}
+
+	@supports not (left: anchor(left)) {
+		.film-strip__frame--selected {
+			border-color: var(--film-frame-selected) !important;
+		}
 	}
 
 	.film-strip__frames {

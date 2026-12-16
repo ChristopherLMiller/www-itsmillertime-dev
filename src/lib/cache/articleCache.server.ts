@@ -3,6 +3,7 @@ import {
 	type ArticlePageMeta,
 	type ArticleRelatedModel
 } from '#lib/cache/articleCache.ts';
+import { cachedForAnonymous } from '#lib/cache/publicCache.server.ts';
 import { getPayloadSDK } from '#lib/payload/sdk.server.ts';
 import type { Post } from '#lib/types/payload-types.ts';
 import { mergeRelatedLinks, toRelatedLinks } from '#lib/utils/relatedResources.ts';
@@ -110,10 +111,10 @@ export type ArticlePageDataResult = {
 	relatedModels: ArticleRelatedModel[];
 };
 
-export async function loadArticlePageData(
+async function fetchArticlePageData(
 	slug: string,
 	origin: string,
-	options: ArticlePageLoadOptions = {}
+	options: ArticlePageLoadOptions
 ): Promise<ArticlePageDataResult | null> {
 	const includeDrafts = options.includeDrafts === true;
 	const articleId = await resolveArticleId(slug, options);
@@ -132,4 +133,14 @@ export async function loadArticlePageData(
 		meta: buildArticlePageMeta(doc, origin, slug),
 		relatedModels
 	};
+}
+
+export function loadArticlePageData(
+	slug: string,
+	origin: string,
+	options: ArticlePageLoadOptions = {}
+): Promise<ArticlePageDataResult | null> {
+	return cachedForAnonymous(`article:${origin}:${slug}`, options, (o) =>
+		fetchArticlePageData(slug, origin, o)
+	);
 }

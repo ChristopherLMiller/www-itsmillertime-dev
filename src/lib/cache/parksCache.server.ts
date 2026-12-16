@@ -1,4 +1,5 @@
 import type { ParksCacheData } from '#lib/cache/parksCache.ts';
+import { cachedForAnonymous } from '#lib/cache/publicCache.server.ts';
 import { getPayloadSDK } from '#lib/payload/sdk.server.ts';
 
 export type ParksLoadOptions = {
@@ -6,7 +7,7 @@ export type ParksLoadOptions = {
 	request?: Request;
 };
 
-export async function loadParksPageData(options: ParksLoadOptions = {}): Promise<ParksCacheData> {
+async function fetchParksPageData(options: ParksLoadOptions): Promise<ParksCacheData> {
 	const { fetch, request } = options;
 	const mapMarkers = await getPayloadSDK(fetch, request).find({
 		collection: 'map-markers',
@@ -23,4 +24,8 @@ export async function loadParksPageData(options: ParksLoadOptions = {}): Promise
 	});
 
 	return { mapMarkers: mapMarkers.docs };
+}
+
+export function loadParksPageData(options: ParksLoadOptions = {}): Promise<ParksCacheData> {
+	return cachedForAnonymous('parks', options, fetchParksPageData);
 }

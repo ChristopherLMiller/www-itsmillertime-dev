@@ -1,12 +1,12 @@
-import { getParentSession } from '#lib/auth/parentSession.ts';
+import { loadSessionFromEvent } from '#lib/auth/loadSession.server.ts';
 import { isAdminRole } from '#lib/auth/requireAdmin.server.ts';
 import { loadModelPageData } from '#lib/cache/modelCache.server.ts';
 import { error } from '@sveltejs/kit';
 import type { PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async (event) => {
-	const { params, url, fetch, request, parent } = event;
-	const session = await getParentSession(parent);
+	const { params, url, fetch, request } = event;
+	const session = await loadSessionFromEvent(event);
 	const includeNotStarted = isAdminRole(session?.user ?? null);
 
 	const initialModel = await loadModelPageData(params.slug, url.origin, {

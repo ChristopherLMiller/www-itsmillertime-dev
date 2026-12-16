@@ -1,13 +1,13 @@
-import { getParentSession } from '#lib/auth/parentSession.ts';
+import { loadSessionFromEvent } from '#lib/auth/loadSession.server.ts';
 import { isAdminRole } from '#lib/auth/requireAdmin.server.ts';
 import { articlesListQueryFromUrl } from '#lib/cache/articleCache.ts';
 import { loadArticlesListPageData } from '#lib/cache/articleListCache.server.ts';
 import type { PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async (event) => {
-	const { url, fetch, request, parent } = event;
+	const { url, fetch, request } = event;
 	const query = articlesListQueryFromUrl(url);
-	const session = await getParentSession(parent);
+	const session = await loadSessionFromEvent(event);
 	const includeDrafts = isAdminRole(session?.user ?? null);
 
 	const initialArticles = await loadArticlesListPageData(

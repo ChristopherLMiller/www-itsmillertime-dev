@@ -3,6 +3,7 @@ import {
 	type ProjectsCacheData,
 	type ProjectsListMeta
 } from '#lib/cache/projectCache.ts';
+import { cachedForAnonymous } from '#lib/cache/publicCache.server.ts';
 import { getPayloadSDK } from '#lib/payload/sdk.server.ts';
 import type { Project } from '#lib/types/payload-types.ts';
 
@@ -47,7 +48,9 @@ export async function loadProjectsPageData(
 	limitRaw: number
 ): Promise<ProjectsPageDataResult> {
 	const { page, limit } = normalizeProjectsQuery(pageRaw, limitRaw);
-	const payload = await fetchProjectsFromCMS(page, limit);
+	const payload = await cachedForAnonymous(`projects:${page}:${limit}`, {}, () =>
+		fetchProjectsFromCMS(page, limit)
+	);
 
 	return {
 		...payload,

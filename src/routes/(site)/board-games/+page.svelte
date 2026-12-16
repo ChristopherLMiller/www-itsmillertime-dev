@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { goto } from '$app/navigation';
+	import { goto, invalidate } from '$app/navigation';
 	import Panel from '#lib/components/Panel/index.ts';
 
 	type BggGame = {
@@ -46,6 +46,25 @@
 
 	$effect(() => {
 		lookupUsername = data.username;
+	});
+
+	const PENDING_POLL_MS = 3000;
+	const MAX_PENDING_POLLS = 10;
+	let pendingPolls = $state(0);
+	const gaveUpWaiting = $derived(data.pending && pendingPolls >= MAX_PENDING_POLLS);
+
+	$effect(() => {
+		void data.username;
+		pendingPolls = 0;
+	});
+
+	/** BGG is preparing the collection: check back until it is ready. */
+	$effect(() => {
+		if (!data.pending || pendingPolls >= MAX_PENDING_POLLS) return;
+		const timer = setTimeout(() => {
+			void invalidate('app:board-games').finally(() => (pendingPolls += 1));
+		}, PENDING_POLL_MS);
+		return () => clearTimeout(timer);
 	});
 
 	/** Reset filters when the loaded collection changes (new fetch / navigation). */
@@ -363,6 +382,14 @@
 			<div class="error-message">
 				<p>{data.error}</p>
 			</div>
+		{:else if gaveUpWaiting}
+			<div class="error-message">
+				<p>BGG took too long to prepare your collection. Please try again later.</p>
+			</div>
+		{:else if data.pending}
+			<div class="loading-message" role="status">
+				<p>BoardGameGeek is preparing this collection…</p>
+			</div>
 		{:else if data.games.length === 0}
 			<div class="loading-message">
 				<p>No games found in collection</p>
@@ -393,7 +420,7 @@
 			{#if !data.error && data.games.length > 0}
 				<div class="filter-group">
 					<label class="filter-label" for="bgg-play-filter">Play status</label>
-					<select id="bgg-play-filter" class="filter-select" bind:value={playFilter}>
+					<select id="bgg-play-filter" class="filter-select themed-select" bind:value={playFilter}>
 						<option value="all">All</option>
 						<option value="played">Played</option>
 						<option value="unplayed">Unplayed</option>
@@ -401,7 +428,11 @@
 				</div>
 				<div class="filter-group">
 					<label class="filter-label" for="bgg-player-count">Players</label>
-					<select id="bgg-player-count" class="filter-select" bind:value={playerCountFilter}>
+					<select
+						id="bgg-player-count"
+						class="filter-select themed-select"
+						bind:value={playerCountFilter}
+					>
 						<option value="all">Any</option>
 						<option value="1">1</option>
 						<option value="2">2</option>
@@ -413,7 +444,7 @@
 				</div>
 				<div class="filter-group">
 					<label class="filter-label" for="bgg-playtime">Play time</label>
-					<select id="bgg-playtime" class="filter-select" bind:value={playtimeFilter}>
+					<select id="bgg-playtime" class="filter-select themed-select" bind:value={playtimeFilter}>
 						<option value="all">Any</option>
 						<option value="30">30 min</option>
 						<option value="60">1 hr</option>
@@ -425,7 +456,7 @@
 				</div>
 				<div class="filter-group">
 					<label class="filter-label" for="bgg-sort">Sort by</label>
-					<select id="bgg-sort" class="filter-select" bind:value={sortBy}>
+					<select id="bgg-sort" class="filter-select themed-select" bind:value={sortBy}>
 						<option value="name-asc">Name (A–Z)</option>
 						<option value="name-desc">Name (Z–A)</option>
 						<option value="plays-desc">Play count (high–low)</option>
@@ -751,10 +782,13 @@
 	}
 
 	.filter-select {
-		padding: 0.45rem 0.5rem;
+		--select-border: 2px solid var(--color-primary);
+		padding: 0.45rem 1.6rem 0.45rem 0.5rem;
 		font-size: 0.85rem;
 		border: 1px solid var(--color-tertiary-lighter);
-		background: var(--color-white-lightest);
+		background: var(--color-white-lightest)
+			url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 12 12'%3E%3Cpath fill='%23333' d='M6 8L1 3h10z'/%3E%3C/svg%3E")
+			no-repeat right 0.5rem center;
 		color: var(--color-tertiary-darkest);
 		cursor: pointer;
 		min-width: 10rem;
@@ -1192,6 +1226,9 @@
 	}
 
 	.game-card-wrap {
+		/* Skip drawing boxes far off screen. The shelf row fixes the size; the margin keeps shadows. */
+		content-visibility: auto;
+		overflow-clip-margin: 3rem;
 		position: relative;
 		box-sizing: border-box;
 		z-index: 2;
@@ -1204,9 +1241,11 @@
 	}
 
 	.game-popover {
-		position: absolute;
+		position: fixed;
+		inset: auto;
 		position-anchor: var(--popover-anchor);
 		position-area: top;
+		position-try-fallbacks: flip-block;
 		margin: 0 0 0.75rem;
 		width: min(15.5rem, 78vw);
 		max-width: calc(100vw - 2rem);
@@ -1224,12 +1263,19 @@
 		transform: translateY(0.35rem);
 		transition:
 			opacity 0.15s ease,
-			transform 0.15s ease;
+			transform 0.15s ease,
+			overlay 0.15s allow-discrete,
+			display 0.15s allow-discrete;
 	}
 
 	.game-popover:popover-open {
 		opacity: 1;
 		transform: translateY(0);
+
+		@starting-style {
+			opacity: 0;
+			transform: translateY(0.35rem);
+		}
 	}
 
 	.game-popover-title {

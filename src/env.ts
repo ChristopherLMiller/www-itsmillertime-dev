@@ -22,7 +22,5 @@ export const variables = defineEnvVars({
 	MEDUSA_PUBLISHABLE_KEY: { schema: (input) => input },
 	MEDUSA_REGION_ID: { schema: (input) => input },
 	PAYLOAD_WEBHOOK_API_KEY: { schema: (input) => input },
-	BGG_API_TOKEN: { schema: (input) => input },
-	CLOCKIFY_API_KEY: { schema: (input) => input },
-	CLOCKIFY_WORKSPACE_ID: { schema: (input) => input }
+	BGG_API_TOKEN: { schema: (input) => input }
 });

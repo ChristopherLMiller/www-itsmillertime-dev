@@ -12,7 +12,8 @@
 
 	const shortname = 'itsmillertimedev';
 
-	let wrapperEl: HTMLDivElement | undefined = $state();
+	/** Disqus brings its advertising partners' trackers, so it only loads when a reader asks. */
+	let loaded = $state(false);
 
 	function mountDisqus() {
 		if (!browser) return;
@@ -44,26 +45,24 @@
 		d.body.appendChild(s);
 	}
 
+	function showComments() {
+		loaded = true;
+		mountDisqus();
+	}
+
 	onMount(() => {
-		if (!browser || !wrapperEl) return;
-
-		// Below-fold: only inject when near viewport so late iframe growth
-		// doesn't compete with above-the-fold CLS measurement.
-		const observer = new IntersectionObserver(
-			(entries) => {
-				if (!entries.some((entry) => entry.isIntersecting)) return;
-				observer.disconnect();
-				mountDisqus();
-			},
-			{ rootMargin: '200px 0px' }
-		);
-		observer.observe(wrapperEl);
-
-		return () => observer.disconnect();
+		// Already loaded earlier in this visit, or the link points at a comment.
+		if (window.DISQUS || /^#(comment-|disqus_thread)/.test(location.hash)) showComments();
 	});
 </script>
 
-<div class="disqus-wrapper" bind:this={wrapperEl}>
+<div class="disqus-wrapper" class:loaded>
+	{#if !loaded}
+		<div class="disqus-prompt">
+			<button type="button" class="font-oswald" onclick={showComments}>Show comments</button>
+			<p>Comments are provided by Disqus, which may use cookies and tracking.</p>
+		</div>
+	{/if}
 	<div id="disqus_thread"></div>
 </div>
 
@@ -74,8 +73,6 @@
 		border: var(--border-width) solid var(--color-tertiary);
 		border-radius: 4px;
 		padding: 1rem;
-		/* Reserve space so embed load doesn't shove the footer */
-		min-height: 24rem;
 
 		:global(a) {
 			background: rgba(228, 228, 228, 1);
@@ -83,7 +80,26 @@
 		}
 	}
 
-	#disqus_thread {
+	.loaded #disqus_thread {
 		min-height: 20rem;
+	}
+
+	.disqus-prompt {
+		text-align: center;
+
+		button {
+			background: var(--color-primary);
+			color: var(--color-white, #fff);
+			border: none;
+			border-radius: 4px;
+			padding: 0.6rem 1.5rem;
+			font-size: 1.2rem;
+			cursor: pointer;
+		}
+
+		p {
+			margin: 0.75rem 0 0;
+			font-size: 0.9rem;
+		}
 	}
 </style>

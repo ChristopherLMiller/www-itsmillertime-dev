@@ -25,6 +25,13 @@ describe('canAccessGallerySettings', () => {
 		).toBe(true);
 	});
 
+	it('accepts the role as a single string (Better Auth session)', () => {
+		const album = { visibility: 'PRIVILEGED' as const, permittedRoles: ['family'] };
+		expect(canAccessGallerySettings(album, { id: 1, role: 'admin' })).toBe(true);
+		expect(canAccessGallerySettings(album, { id: 1, role: 'family' })).toBe(true);
+		expect(canAccessGallerySettings(album, { id: 1, role: 'user' })).toBe(false);
+	});
+
 	it('blocks privileged albums without matching role', () => {
 		expect(
 			canAccessGallerySettings(
