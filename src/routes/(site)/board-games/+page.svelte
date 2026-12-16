@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { goto } from '$app/navigation';
+	import { goto, invalidate } from '$app/navigation';
 	import Panel from '#lib/components/Panel/index.ts';
 
 	type BggGame = {
@@ -46,6 +46,25 @@
 
 	$effect(() => {
 		lookupUsername = data.username;
+	});
+
+	const PENDING_POLL_MS = 3000;
+	const MAX_PENDING_POLLS = 10;
+	let pendingPolls = $state(0);
+	const gaveUpWaiting = $derived(data.pending && pendingPolls >= MAX_PENDING_POLLS);
+
+	$effect(() => {
+		void data.username;
+		pendingPolls = 0;
+	});
+
+	/** BGG is preparing the collection: check back until it is ready. */
+	$effect(() => {
+		if (!data.pending || pendingPolls >= MAX_PENDING_POLLS) return;
+		const timer = setTimeout(() => {
+			void invalidate('app:board-games').finally(() => (pendingPolls += 1));
+		}, PENDING_POLL_MS);
+		return () => clearTimeout(timer);
 	});
 
 	/** Reset filters when the loaded collection changes (new fetch / navigation). */
@@ -362,6 +381,14 @@
 		{#if data.error}
 			<div class="error-message">
 				<p>{data.error}</p>
+			</div>
+		{:else if gaveUpWaiting}
+			<div class="error-message">
+				<p>BGG took too long to prepare your collection. Please try again later.</p>
+			</div>
+		{:else if data.pending}
+			<div class="loading-message" role="status">
+				<p>BoardGameGeek is preparing this collection…</p>
 			</div>
 		{:else if data.games.length === 0}
 			<div class="loading-message">

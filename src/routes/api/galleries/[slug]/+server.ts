@@ -12,6 +12,7 @@ export const GET: RequestHandler = async (event) => {
 		user
 	});
 	if (!result) {
+		if (event.locals.sessionUncertain) error(503, 'Could not confirm your session');
 		throw error(404, 'Album not found');
 	}
 	return json(result);

@@ -25,40 +25,56 @@ export function mergeSessionUser(
 	return { ...sessionUser, ...payloadUser };
 }
 
+async function readPayloadUser(response: Response | null): Promise<Record<string, unknown> | null> {
+	if (!response?.ok) return null;
+	try {
+		return extractPayloadMeUser(await response.json());
+	} catch {
+		return null;
+	}
+}
+
+export type MergedSession = {
+	session: SessionShape;
+	/**
+	 * False when someone is signed in but Payload did not return their user. Roles and the NSFW
+	 * preference live on the Payload user, so access checks on this session cannot be trusted.
+	 */
+	complete: boolean;
+};
+
 /**
  * Combine Better Auth `get-session` with Payload `/users/me`.
  * Payload fields (especially `role`) overwrite the session user when present.
+ * Payload answers 200 with `user: null` when its own session lookup fails, so that retries too.
  */
-export async function sessionFromAuthResponses(
+export async function mergeAuthResponses(
 	sessionResponse: Response | null,
 	meResponse: Response | null,
 	retryMe?: () => Promise<Response | null>
-): Promise<SessionShape> {
-	if (!sessionResponse?.ok) return null;
+): Promise<MergedSession> {
+	if (!sessionResponse?.ok) return { session: null, complete: false };
 
 	let session: SessionShape;
 	try {
 		session = (await sessionResponse.json()) as SessionShape;
 	} catch {
-		return null;
+		return { session: null, complete: false };
 	}
-	if (!session?.user) return session ?? null;
+	if (!session?.user) return { session: session ?? null, complete: true };
 
-	let me = meResponse;
-	if (!me?.ok && retryMe) {
-		try {
-			me = await retryMe();
-		} catch {
-			me = null;
-		}
+	let payloadUser = await readPayloadUser(meResponse);
+	if (!payloadUser && retryMe) {
+		payloadUser = await readPayloadUser(await retryMe().catch(() => null));
 	}
-	if (me?.ok) {
-		try {
-			const payloadMe = await me.json();
-			session.user = mergeSessionUser(session.user, extractPayloadMeUser(payloadMe));
-		} catch {
-			// Payload body unreadable — keep the base session.
-		}
-	}
-	return session;
+	session.user = mergeSessionUser(session.user, payloadUser);
+	return { session, complete: payloadUser !== null };
+}
+
+export async function sessionFromAuthResponses(
+	sessionResponse: Response | null,
+	meResponse: Response | null,
+	retryMe?: () => Promise<Response | null>
+): Promise<SessionShape> {
+	return (await mergeAuthResponses(sessionResponse, meResponse, retryMe)).session;
 }

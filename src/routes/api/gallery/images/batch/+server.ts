@@ -43,17 +43,22 @@ export const GET: RequestHandler = async (event) => {
 	const user = await getMergedSessionUser(event);
 	const sdk = getPayloadSDK(fetch, request);
 
-	const result = await sdk.find({
-		collection: 'gallery-images',
-		where: {
-			id: {
-				in: ids
-			}
-		},
-		limit: ids.length,
-		depth: wantFull ? 1 : 0,
-		pagination: false
-	});
+	const findImages = () =>
+		sdk.find({
+			collection: 'gallery-images',
+			where: {
+				id: {
+					in: ids
+				}
+			},
+			limit: ids.length,
+			depth: wantFull ? 1 : 0,
+			pagination: false
+		});
+
+	let result = await findImages();
+	// The CMS answers as if signed out when its session lookup fails; ask once more.
+	if (user && result.docs.length < ids.length) result = await findImages();
 
 	const allowed = (result.docs ?? []).filter((doc) =>
 		canAccessGallerySettings(doc.settings, user)

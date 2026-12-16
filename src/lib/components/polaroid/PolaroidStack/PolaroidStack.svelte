@@ -24,6 +24,8 @@
 		polaroidResponsiveSizes?: string;
 		/** Block right-click / long-press save menu on images */
 		disableContextMenu?: boolean;
+		/** Load the primary image eagerly */
+		priority?: boolean;
 	};
 
 	const {
@@ -44,7 +46,8 @@
 		onNavigate,
 		primaryAspectRatio = 4 / 3,
 		polaroidResponsiveSizes,
-		disableContextMenu = false
+		disableContextMenu = false,
+		priority = false
 	}: PolaroidStackProps = $props();
 
 	const initialViewportWidth = typeof window !== 'undefined' ? window.innerWidth : 0;
@@ -258,6 +261,7 @@
 					isNsfw={isNsfw || (nsfwImageIds?.has(item.media.id) ?? false)}
 					onNavigate={item.isPrimary ? onNavigate : undefined}
 					{disableContextMenu}
+					priority={item.isPrimary && priority}
 				/>
 			</div>
 		{/if}

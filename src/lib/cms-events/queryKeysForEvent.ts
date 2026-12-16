@@ -39,19 +39,6 @@ export function queryKeysForCmsEvent(event: CmsContentEvent): readonly (readonly
 	}
 }
 
-/** SvelteKit `depends()` names still used by gallery routes during/after migration. */
-export function svelteInvalidationIdsForCmsEvent(event: CmsContentEvent): string[] {
-	switch (event.collection) {
-		case 'gallery-albums':
-		case 'gallery-images':
-		case 'gallery-tags':
-		case 'gallery-categories':
-			return ['app:galleries-list', 'app:gallery-album'];
-		default:
-			return [];
-	}
-}
-
 export function shouldBustLayoutServerCache(event: CmsContentEvent): boolean {
 	return event.collection === 'media';
 }

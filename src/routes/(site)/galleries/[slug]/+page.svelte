@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { browser } from '$app/env';
-	import { invalidate, goto } from '$app/navigation';
+	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { PUBLIC_PAYLOAD_URL } from '$app/env/public';
 	import { isAdminRole } from '#lib/auth/isAdminRole.ts';
@@ -415,7 +415,7 @@
 		if (!browser) return;
 		const handler = () => {
 			if (document.visibilityState === 'visible') {
-				void invalidate('app:gallery-album');
+				void queryClient.invalidateQueries({ queryKey: queryKeys.gallery(data.slug) });
 			}
 		};
 		document.addEventListener('visibilitychange', handler);

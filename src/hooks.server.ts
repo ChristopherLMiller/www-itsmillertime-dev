@@ -1,9 +1,15 @@
 import { error, json, redirect } from '@sveltejs/kit';
-import type { Handle } from '@sveltejs/kit/hooks';
+import type { Handle, ServerInit } from '@sveltejs/kit/hooks';
 import { canAccessAdmin, isProtectedAdminPath } from '#lib/auth/requireAdmin.server.ts';
 import { hasBetterAuthCookie } from '#lib/auth/hasBetterAuthCookie.ts';
 import { loadSessionFromEvent } from '#lib/auth/loadSession.server.ts';
+import { ensureCmsWebhookHub } from '#lib/cms-events/hub.server.ts';
 import { hrefWithCallback } from '#lib/auth/returnTo.ts';
+
+/** Listen for CMS changes from startup: they clear the cache for signed-out visitors. */
+export const init: ServerInit = () => {
+	ensureCmsWebhookHub();
+};
 
 export const handle: Handle = async ({ event, resolve }) => {
 	const start = Date.now();

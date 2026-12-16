@@ -30,6 +30,10 @@ export default defineConfig({
 		})
 	],
 	define: { PKG: pkg },
+	build: {
+		// Small font subsets would otherwise be inlined into the render-blocking CSS.
+		assetsInlineLimit: (file) => (/\.woff2?$/.test(file) ? false : undefined)
+	},
 	server: {
 		fs: {
 			allow: [fileURLToPath(new URL('.', import.meta.url))]
