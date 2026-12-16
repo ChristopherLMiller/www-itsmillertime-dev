@@ -1,7 +1,7 @@
 {
 	"name": "www-itsmillertime-dev",
 	"private": true,
-	"version": "0.52.0",
+	"version": "0.52.1",
 	"type": "module",
 	"scripts": {
 		"dev": "pnpm run fetch-payload-types && vite dev",
@@ -81,7 +81,8 @@
 		"photoswipe": "^5.4.4",
 		"qs-esm": "^8.0.2",
 		"satori": "^0.33.5",
-		"sharp": "^0.35.6"
+		"sharp": "^0.35.6",
+		"youtube-video-element": "^1.9.1"
 	},
 	"imports": {
 		"#lib": "./src/lib/index.js",

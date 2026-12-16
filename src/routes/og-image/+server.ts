@@ -1,5 +1,7 @@
 import satori from 'satori';
 import sharp from 'sharp';
+import { clientKey, createRateLimiter } from '#lib/security/rateLimit.server.ts';
+import { createRenderCache } from '#lib/utils/renderCache.ts';
 import type { RequestHandler } from './$types';
 import { readFileSync } from 'fs';
 import { join } from 'path';
@@ -93,32 +95,38 @@ function createOGImage(text: string) {
 	};
 }
 
-export const GET: RequestHandler = async ({ url }) => {
-	const text = url.searchParams.get('text') || 'itsmillertime.dev';
+/** Longer text would not fit on the card. */
+const MAX_TEXT = 80;
 
-	// Load font
-	const impactLabelFont = loadFont();
+const cards = createRenderCache(50);
+/** Rendering is CPU-heavy and the text is up to the caller, so limit new cards per client. */
+const renderLimiter = createRateLimiter({ limit: 30, windowMs: 60_000 });
+
+async function renderCard(text: string): Promise<Buffer> {
+	const svg = await satori(createOGImage(text) as Parameters<typeof satori>[0], {
+		width: 1200,
+		height: 630,
+		fonts: [{ name: 'ImpactLabel', data: loadFont(), weight: 700, style: 'normal' }]
+	});
+	return sharp(Buffer.from(svg)).png().toBuffer();
+}
+
+export const GET: RequestHandler = async (event) => {
+	const requested = event.url.searchParams.get('text')?.replace(/\s+/g, ' ').trim();
+	const text = (requested || 'itsmillertime.dev').slice(0, MAX_TEXT);
+
+	if (!cards.has(text)) {
+		const retryAfter = renderLimiter(clientKey(event));
+		if (retryAfter > 0) {
+			return new Response('Too many requests', {
+				status: 429,
+				headers: { 'Retry-After': String(retryAfter) }
+			});
+		}
+	}
 
 	try {
-		const markup = createOGImage(text);
-
-		// Generate SVG with satori
-		const svg = await satori(markup as Parameters<typeof satori>[0], {
-			width: 1200,
-			height: 630,
-			fonts: [
-				{
-					name: 'ImpactLabel',
-					data: impactLabelFont!,
-					weight: 700,
-					style: 'normal'
-				}
-			]
-		});
-
-		// Convert SVG to PNG using sharp
-		const png = await sharp(Buffer.from(svg)).png().toBuffer();
-
+		const png = await cards.get(text, () => renderCard(text));
 		return new Response(new Uint8Array(png), {
 			headers: {
 				'Content-Type': 'image/png',
